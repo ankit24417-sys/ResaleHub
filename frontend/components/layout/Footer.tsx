@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck, Lock, Award, FileText, ExternalLink, Mail, Phone, MapPin } from 'lucide-react';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 export const Footer = () => {
   return (
@@ -9,52 +10,61 @@ export const Footer = () => {
       <div className="border-b border-slate-900 bg-slate-900/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center md:text-left">
-            <div className="flex items-center gap-3 justify-center md:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                <Lock className="w-5 h-5" />
+            <ScrollReveal delayMs={0}>
+              <div className="flex items-center gap-3 justify-center md:justify-start">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-white">100% Blind Listings</p>
+                  <p className="text-[11px] text-slate-400">Zero brand or location leaks prior to signed NDA</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-black uppercase tracking-wider text-white">100% Blind Listings</p>
-                <p className="text-[11px] text-slate-400">Zero brand or location leaks prior to signed NDA</p>
-              </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex items-center gap-3 justify-center md:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                <ShieldCheck className="w-5 h-5" />
+            <ScrollReveal delayMs={75}>
+              <div className="flex items-center gap-3 justify-center md:justify-start">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-white">Vetted Buyers Only</p>
+                  <p className="text-[11px] text-slate-400">Audited net worth & liquid capital pre-qualifications</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-black uppercase tracking-wider text-white">Vetted Buyers Only</p>
-                <p className="text-[11px] text-slate-400">Audited net worth & liquid capital pre-qualifications</p>
-              </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex items-center gap-3 justify-center md:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                <Award className="w-5 h-5" />
+            <ScrollReveal delayMs={150}>
+              <div className="flex items-center gap-3 justify-center md:justify-start">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-white">Franchisor Aligned</p>
+                  <p className="text-[11px] text-slate-400">Direct integration with corporate brand transfer desks</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-black uppercase tracking-wider text-white">Franchisor Aligned</p>
-                <p className="text-[11px] text-slate-400">Direct integration with corporate brand transfer desks</p>
-              </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex items-center gap-3 justify-center md:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                <FileText className="w-5 h-5" />
+            <ScrollReveal delayMs={225}>
+              <div className="flex items-center gap-3 justify-center md:justify-start">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-white">Bank-Grade VDR</p>
+                  <p className="text-[11px] text-slate-400">Full 3-year P&L, lease, and asset schedules</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-black uppercase tracking-wider text-white">Bank-Grade VDR</p>
-                <p className="text-[11px] text-slate-400">Full 3-year P&L, lease, and asset schedules</p>
-              </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>
 
       {/* Main Sitemap Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+        <ScrollReveal direction="up" delayMs={60}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           
           {/* Brand Info & Mission */}
           <div className="lg:col-span-2 space-y-4">
@@ -188,6 +198,7 @@ export const Footer = () => {
           </div>
 
         </div>
+        </ScrollReveal>
 
         {/* Regulatory Disclaimers & Copyright */}
         <div className="mt-14 pt-8 border-t border-slate-900 text-[11px] text-slate-500 space-y-4">

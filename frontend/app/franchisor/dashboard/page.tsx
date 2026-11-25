@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -171,60 +172,69 @@ export default function FranchisorDashboardPage() {
         
         {/* Metric Cards Ribbon */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Active Store Transfers
-              </span>
-              <p className="font-black text-3xl text-slate-900 mt-1">{candidates.length} Candidates</p>
-              <p className="text-[11px] text-emerald-600 font-bold mt-0.5">Brand transfer queue</p>
+          <ScrollReveal delayMs={0}>
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between h-full">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Active Store Transfers
+                </span>
+                <p className="font-black text-3xl text-slate-900 mt-1">{candidates.length} Candidates</p>
+                <p className="text-[11px] text-emerald-600 font-bold mt-0.5">Brand transfer queue</p>
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
+                <Building className="w-6 h-6" />
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
-              <Building className="w-6 h-6" />
-            </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Annual Royalty Protected
-              </span>
-              <p className="font-black text-3xl text-emerald-600 mt-1">{formatCurrency(annualRoyaltyProtected)}</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Recurring system revenues</p>
+          <ScrollReveal delayMs={80}>
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between h-full">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Annual Royalty Protected
+                </span>
+                <p className="font-black text-3xl text-emerald-600 mt-1">{formatCurrency(annualRoyaltyProtected)}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Recurring system revenues</p>
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold border border-emerald-200">
+                <TrendingUp className="w-6 h-6" />
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold border border-emerald-200">
-              <TrendingUp className="w-6 h-6" />
-            </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Average Buyer Liquidity
-              </span>
-              <p className="font-black text-3xl text-slate-900 mt-1">{formatCurrency(avgLiquidity)}</p>
-              <p className="text-[11px] text-emerald-600 font-bold mt-0.5">&gt; 30% Asking Price Rule</p>
+          <ScrollReveal delayMs={160}>
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between h-full">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Average Buyer Liquidity
+                </span>
+                <p className="font-black text-3xl text-slate-900 mt-1">{formatCurrency(avgLiquidity)}</p>
+                <p className="text-[11px] text-emerald-600 font-bold mt-0.5">&gt; 30% Asking Price Rule</p>
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
+                <DollarSign className="w-6 h-6" />
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
-              <DollarSign className="w-6 h-6" />
-            </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Escrow Transfer Fees
-              </span>
-              <p className="font-black text-3xl text-slate-900 mt-1">{formatCurrency(escrowTransferFees)}</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Guaranteed closing escrow</p>
+          <ScrollReveal delayMs={240}>
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center justify-between h-full">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Escrow Transfer Fees
+                </span>
+                <p className="font-black text-3xl text-slate-900 mt-1">{formatCurrency(escrowTransferFees)}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Guaranteed closing escrow</p>
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Transfer Pipeline Section */}
+        <ScrollReveal direction="up" delayMs={60}>
         <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-2xl space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-4">
             <div>
@@ -261,11 +271,11 @@ export default function FranchisorDashboardPage() {
             </div>
           ) : (
             <div className="space-y-6">
-              {candidates.map((c) => {
+              {candidates.map((c, idx) => {
                 const candidateId = c._id || c.id || '';
                 return (
+              <ScrollReveal key={candidateId} delayMs={Math.min(idx, 4) * 80}>
               <div
-                key={candidateId}
                 className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500/50 transition-all space-y-5"
               >
                 {/* Top Info */}
@@ -387,12 +397,14 @@ export default function FranchisorDashboardPage() {
                   </div>
                 </div>
               </div>
+              </ScrollReveal>
               );
               })}
             </div>
           )}
 
         </div>
+        </ScrollReveal>
 
       </div>
     </div>

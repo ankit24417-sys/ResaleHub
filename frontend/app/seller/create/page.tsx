@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { PageHeader } from '@/components/common/PageHeader';
+import { TerritoryMap } from '@/components/marketplace/TerritoryMap';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   ShieldCheck,
   Building2,
@@ -29,6 +31,38 @@ const CATEGORIES = [
   'B2B Services',
   'Retail & Specialized',
 ];
+
+const METRO_PRESETS = [
+  { label: 'Denver Metro, CO', lat: '39.7550', lng: '-104.9850', state: 'CO' },
+  { label: 'Austin Corridor, TX', lat: '30.2672', lng: '-97.7431', state: 'TX' },
+  { label: 'Dallas / Fort Worth, TX', lat: '32.7767', lng: '-96.7970', state: 'TX' },
+  { label: 'Phoenix Metro, AZ', lat: '33.4484', lng: '-112.0740', state: 'AZ' },
+  { label: 'New York Metro, NY', lat: '40.7128', lng: '-74.0060', state: 'NY' },
+  { label: 'Charlotte Metro, NC', lat: '35.2271', lng: '-80.8431', state: 'NC' },
+];
+
+function buildGeoJsonPolygonFromCenter(
+  centerLat: number,
+  centerLng: number,
+  radiusMiles: number,
+  sides = 8
+): number[][][] {
+  const safeLat = Number.isFinite(centerLat) ? centerLat : 39.755;
+  const safeLng = Number.isFinite(centerLng) ? centerLng : -104.985;
+  const safeRadius = Math.max(1, Math.min(50, Number.isFinite(radiusMiles) ? radiusMiles : 5));
+  const latDelta = safeRadius / 69.0;
+  const lngDelta = safeRadius / (69.0 * Math.max(0.2, Math.cos((safeLat * Math.PI) / 180)));
+
+  const ring: number[][] = [];
+  for (let i = 0; i < sides; i++) {
+    const angle = (i / sides) * Math.PI * 2;
+    const lng = Number((safeLng + Math.cos(angle) * lngDelta).toFixed(5));
+    const lat = Number((safeLat + Math.sin(angle) * latDelta).toFixed(5));
+    ring.push([lng, lat]);
+  }
+  ring.push([...ring[0]]);
+  return [ring];
+}
 
 export default function SellerCreatePage() {
   const router = useRouter();
@@ -72,7 +106,20 @@ export default function SellerCreatePage() {
     minimumNetWorthRequirement: '450000',
     trainingDurationWeeks: '3',
     territoryZone: 'Standard 5-Mile Protected Radius',
+    centerLat: '39.7550',
+    centerLng: '-104.9850',
+    radiusMiles: '5',
   });
+
+  const computedTerritory = useMemo(
+    () =>
+      buildGeoJsonPolygonFromCenter(
+        Number(formData.centerLat),
+        Number(formData.centerLng),
+        Number(formData.radiusMiles)
+      ),
+    [formData.centerLat, formData.centerLng, formData.radiusMiles]
+  );
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -130,15 +177,7 @@ export default function SellerCreatePage() {
       teaserSummary: formData.teaserSummary,
       imageUrl: formData.imageUrl,
       highlights,
-      territoryCoordinates: [
-        [
-          [-105.02, 39.73],
-          [-104.95, 39.73],
-          [-104.95, 39.78],
-          [-105.02, 39.78],
-          [-105.02, 39.73],
-        ],
-      ],
+      territoryCoordinates: computedTerritory,
       privateData: {
         brandName: formData.brandName,
         legalEntity: formData.legalEntity || `${formData.brandName} Operating LLC`,
@@ -247,26 +286,28 @@ export default function SellerCreatePage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         
         {/* Step Progression Bar */}
-        <div className="mb-12">
-          <div className="grid grid-cols-5 gap-2 sm:gap-4 text-center">
-            {stepsHeader.map((s) => (
-              <div key={s.num} className="space-y-2">
-                <div
-                  className={`h-2 rounded-full transition-all ${
-                    currentStep >= s.num ? 'bg-emerald-500' : 'bg-slate-200'
-                  }`}
-                />
-                <span
-                  className={`text-[10px] font-black uppercase tracking-wider block truncate ${
-                    currentStep === s.num ? 'text-slate-900' : 'text-slate-400'
-                  }`}
-                >
-                  {s.num}. {s.title}
-                </span>
-              </div>
-            ))}
+        <ScrollReveal direction="down">
+          <div className="mb-12">
+            <div className="grid grid-cols-5 gap-2 sm:gap-4 text-center">
+              {stepsHeader.map((s) => (
+                <div key={s.num} className="space-y-2">
+                  <div
+                    className={`h-2 rounded-full transition-all ${
+                      currentStep >= s.num ? 'bg-emerald-500' : 'bg-slate-200'
+                    }`}
+                  />
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-wider block truncate ${
+                      currentStep === s.num ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    {s.num}. {s.title}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Error Alert */}
         {error && (
@@ -277,7 +318,8 @@ export default function SellerCreatePage() {
         )}
 
         {/* Wizard Card Surface */}
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
+        <ScrollReveal direction="up" delayMs={80}>
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
           
           {/* STEP 1: BLIND TEASER IDENTITY */}
           {currentStep === 1 && (
@@ -643,6 +685,86 @@ export default function SellerCreatePage() {
                   </select>
                 </div>
               </div>
+
+              {/* Dynamic GeoJSON Territory Parameters + Live 3D Three.js Preview */}
+              <div className="pt-4 border-t border-slate-100 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
+                      Spatial Territory Builder
+                    </span>
+                    <h4 className="font-black text-sm text-slate-900 uppercase">
+                      Configure Protected GeoJSON Polygon
+                    </h4>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {METRO_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            centerLat: preset.lat,
+                            centerLng: preset.lng,
+                            state: preset.state,
+                            region: prev.region || preset.label,
+                          }))
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-[10px] font-bold text-slate-700 border border-slate-200 transition-colors"
+                      >
+                        {preset.label.split(',')[0]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
+                      Center Latitude
+                    </label>
+                    <input
+                      type="number"
+                      step="0.001"
+                      value={formData.centerLat}
+                      onChange={(e) => handleChange('centerLat', e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
+                      Center Longitude
+                    </label>
+                    <input
+                      type="number"
+                      step="0.001"
+                      value={formData.centerLng}
+                      onChange={(e) => handleChange('centerLng', e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
+                      Protected Radius (Miles)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={formData.radiusMiles}
+                      onChange={(e) => handleChange('radiusMiles', e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <TerritoryMap
+                  region={formData.region || `${formData.centerLat}, ${formData.centerLng}`}
+                  brandName={formData.brandName || 'Confidential Territory Preview'}
+                  coordinates={computedTerritory}
+                />
+              </div>
             </div>
           )}
 
@@ -775,7 +897,8 @@ export default function SellerCreatePage() {
             )}
           </div>
 
-        </div>
+          </div>
+        </ScrollReveal>
 
       </div>
     </div>

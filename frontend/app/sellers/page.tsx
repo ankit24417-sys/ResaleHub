@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   ShieldAlert,
   Lock,
@@ -87,31 +88,34 @@ export default function SellersPage() {
       <section id="calculator" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           
-          <div className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest border border-emerald-200">
-              <Calculator className="w-3.5 h-3.5" />
-              <span>Real-Time M&A Multiple Model</span>
-            </div>
-            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
-              ESTIMATE YOUR <span className="text-emerald-500">RESALE VALUE</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Franchise resales trade on a multiple of Seller's Discretionary Earnings (SDE) or adjusted EBITDA. Calculate your expected exit valuation instantly using current market transaction benchmarks.
-            </p>
+          <ScrollReveal direction="right" className="lg:col-span-5">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest border border-emerald-200">
+                <Calculator className="w-3.5 h-3.5" />
+                <span>Real-Time M&A Multiple Model</span>
+              </div>
+              <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
+                ESTIMATE YOUR <span className="text-emerald-500">RESALE VALUE</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                Franchise resales trade on a multiple of Seller's Discretionary Earnings (SDE) or adjusted EBITDA. Calculate your expected exit valuation instantly using current market transaction benchmarks.
+              </p>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-              <p className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                Discretionary Owner Add-Backs
-              </p>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
-                Remember to add back owner salary, personal vehicle allowances, health benefits, and one-time non-recurring expenses to your net net income to determine true SDE cash flow.
-              </p>
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                <p className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  Discretionary Owner Add-Backs
+                </p>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Remember to add back owner salary, personal vehicle allowances, health benefits, and one-time non-recurring expenses to your net net income to determine true SDE cash flow.
+                </p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Calculator Card */}
-          <div className="lg:col-span-7 bg-white rounded-3xl p-8 border border-slate-200 shadow-2xl">
+          <ScrollReveal direction="left" delayMs={100} className="lg:col-span-7">
+            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-2xl">
             <div className="space-y-6">
               
               {/* Annual Gross Revenue */}
@@ -212,7 +216,8 @@ export default function SellersPage() {
               </div>
 
             </div>
-          </div>
+            </div>
+          </ScrollReveal>
 
         </div>
       </section>
@@ -221,66 +226,76 @@ export default function SellersPage() {
       <section className="py-20 bg-slate-950 text-white border-y border-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-              The Franchise Resale Privacy Protocol
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl uppercase tracking-tight">
-              4 NON-NEGOTIABLE <span className="text-emerald-500">PRIVACY SHIELDS</span>
-            </h2>
-            <p className="mt-3 text-sm text-slate-400 font-medium">
-              We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
-            </p>
-          </div>
+          <ScrollReveal direction="up">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
+                The Franchise Resale Privacy Protocol
+              </span>
+              <h2 className="mt-2 font-black text-3xl sm:text-4xl uppercase tracking-tight">
+                4 NON-NEGOTIABLE <span className="text-emerald-500">PRIVACY SHIELDS</span>
+              </h2>
+              <p className="mt-3 text-sm text-slate-400 font-medium">
+                We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
+              </p>
+            </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
-                <Lock className="w-5 h-5" />
+            <ScrollReveal delayMs={0} className="h-full">
+              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
+                  Blind Geographical Teasers
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Listings are cataloged only by broader metro regions (e.g., "North Denver Metro, CO") with zero address or unit numbers visible publicly.
+                </p>
               </div>
-              <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
-                Blind Geographical Teasers
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Listings are cataloged only by broader metro regions (e.g., "North Denver Metro, CO") with zero address or unit numbers visible publicly.
-              </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
-                <ShieldAlert className="w-5 h-5" />
+            <ScrollReveal delayMs={80} className="h-full">
+              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
+                  Mandatory Legal NDAs
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Every prospective buyer must sign a binding NDA with severe liquidated damages before viewing store brand identity or financials.
+                </p>
               </div>
-              <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
-                Mandatory Legal NDAs
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Every prospective buyer must sign a binding NDA with severe liquidated damages before viewing store brand identity or financials.
-              </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
-                <FileSpreadsheet className="w-5 h-5" />
+            <ScrollReveal delayMs={160} className="h-full">
+              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+                  <FileSpreadsheet className="w-5 h-5" />
+                </div>
+                <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
+                  Redacted Due Diligence
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Employee names and sensitive vendor account numbers are redacted in all P&Ls and tax schedules until an executed LOI is delivered.
+                </p>
               </div>
-              <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
-                Redacted Due Diligence
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Employee names and sensitive vendor account numbers are redacted in all P&Ls and tax schedules until an executed LOI is delivered.
-              </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
-                <Building className="w-5 h-5" />
+            <ScrollReveal delayMs={240} className="h-full">
+              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+                  <Building className="w-5 h-5" />
+                </div>
+                <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
+                  Zero Landlord Notification
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Commercial landlords are only engaged at the lease assignment stage after full buyer approval and franchisor certification.
+                </p>
               </div>
-              <h3 className="font-black text-sm text-white uppercase tracking-tight mb-2">
-                Zero Landlord Notification
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Commercial landlords are only engaged at the lease assignment stage after full buyer approval and franchisor certification.
-              </p>
-            </div>
+            </ScrollReveal>
           </div>
 
         </div>
@@ -288,42 +303,44 @@ export default function SellersPage() {
 
       {/* 4. Seller Process Timeline */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-            Predictable Closing Milestones
-          </span>
-          <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
-            THE 60-DAY SELLER <span className="text-emerald-500">ROADMAP</span>
-          </h2>
-        </div>
+        <ScrollReveal direction="up">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
+              Predictable Closing Milestones
+            </span>
+            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+              THE 60-DAY SELLER <span className="text-emerald-500">ROADMAP</span>
+            </h2>
+          </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {timelineSteps.map((s, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-lg relative flex flex-col justify-between"
-            >
-              <div>
-                <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-950 text-emerald-400 mb-4">
-                  {s.phase}
-                </span>
-                <h3 className="font-black text-base text-slate-900 uppercase tracking-tight mb-2">
-                  {s.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {s.desc}
-                </p>
+            <ScrollReveal key={idx} delayMs={idx * 80} className="h-full">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200 shadow-lg relative flex flex-col justify-between">
+                <div>
+                  <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-950 text-emerald-400 mb-4">
+                    {s.phase}
+                  </span>
+                  <h3 className="font-black text-base text-slate-900 uppercase tracking-tight mb-2">
+                    {s.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {s.desc}
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-[10px] font-bold text-emerald-600">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>On-schedule execution</span>
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-[10px] font-bold text-emerald-600">
-                <Clock className="w-3.5 h-3.5" />
-                <span>On-schedule execution</span>
-              </div>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
 
         {/* Studio Launch CTA Box */}
-        <div className="mt-16 bg-gradient-to-r from-slate-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+        <ScrollReveal direction="scale" delayMs={80}>
+          <div className="mt-16 bg-gradient-to-r from-slate-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
           <div className="relative z-10 max-w-2xl mx-auto">
             <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
               Interactive Seller Portal
@@ -344,7 +361,8 @@ export default function SellersPage() {
               </Link>
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
       </section>
 
     </div>

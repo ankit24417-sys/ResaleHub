@@ -4,6 +4,7 @@ import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   Lock,
   Mail,
@@ -92,19 +93,22 @@ function LoginContent() {
   return (
     <div className="relative max-w-md w-full mx-auto space-y-8">
       {/* Page Title & Subhead (redundant logo removed since navbar displays it) */}
-      <div className="text-center pt-2">
-        <h1 className="font-black text-3xl sm:text-4xl uppercase tracking-tight text-white">
-          {activeTab === 'login' ? 'LOGIN' : 'CREATE ACCOUNT'}
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-slate-400 font-medium">
-          {activeTab === 'login'
-            ? 'Access confidential franchise resales, digital NDAs, and Virtual Data Rooms.'
-            : 'Register for verified buyer, seller, franchisor, or advisor deal room access.'}
-        </p>
-      </div>
+      <ScrollReveal direction="down">
+        <div className="text-center pt-2">
+          <h1 className="font-black text-3xl sm:text-4xl uppercase tracking-tight text-white">
+            {activeTab === 'login' ? 'LOGIN' : 'CREATE ACCOUNT'}
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-slate-400 font-medium">
+            {activeTab === 'login'
+              ? 'Access confidential franchise resales, digital NDAs, and Virtual Data Rooms.'
+              : 'Register for verified buyer, seller, franchisor, or advisor deal room access.'}
+          </p>
+        </div>
+      </ScrollReveal>
 
       {/* Tab Toggle: Login / Create Account */}
-      <div className="flex rounded-2xl bg-slate-900/90 p-1.5 border border-slate-800 shadow-lg">
+      <ScrollReveal direction="up" delayMs={60}>
+        <div className="flex rounded-2xl bg-slate-900/90 p-1.5 border border-slate-800 shadow-lg">
         <button
           type="button"
           onClick={() => {
@@ -133,10 +137,12 @@ function LoginContent() {
         >
           Create Account
         </button>
-      </div>
+        </div>
+      </ScrollReveal>
 
       {/* 1-Click Demo Accounts Selector */}
-      <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2.5 backdrop-blur-sm">
+      <ScrollReveal direction="up" delayMs={110}>
+        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2.5 backdrop-blur-sm">
         <div className="flex items-center gap-1.5 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Instant Demo Quick-Switch</span>
@@ -175,7 +181,8 @@ function LoginContent() {
             <span className="text-[9px] text-emerald-400 font-extrabold uppercase">1-Click</span>
           </button>
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
 
       {/* Error Alert */}
       {error && (
@@ -185,7 +192,8 @@ function LoginContent() {
       )}
 
       {/* Main Form Surface */}
-      <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-2xl">
+      <ScrollReveal direction="up" delayMs={160}>
+        <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-2xl">
         {activeTab === 'login' ? (
           /* LOGIN FORM */
           <form onSubmit={handleLoginSubmit} className="space-y-4">
@@ -399,7 +407,8 @@ function LoginContent() {
             </div>
           </form>
         )}
-      </div>
+        </div>
+      </ScrollReveal>
     </div>
   );
 }
@@ -417,15 +426,17 @@ export default function LoginPage() {
       />
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
 
-      <Suspense
-        fallback={
-          <div className="text-center text-white text-xs uppercase tracking-widest font-black">
-            Loading Portal...
-          </div>
-        }
-      >
-        <LoginContent />
-      </Suspense>
+      <div className="relative z-10">
+        <Suspense
+          fallback={
+            <div className="text-center text-white text-xs uppercase tracking-widest font-black">
+              Loading Portal...
+            </div>
+          }
+        >
+          <LoginContent />
+        </Suspense>
+      </div>
     </div>
   );
 }

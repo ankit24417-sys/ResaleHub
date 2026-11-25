@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   Phone,
   Mail,
@@ -44,35 +45,42 @@ export default function ContactPage() {
         
         {/* Security & Compliance Badges Strip */}
         <div className="mb-16 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
-            <Lock className="w-5 h-5 text-emerald-500" />
-            <div className="text-left">
-              <p className="text-xs font-black uppercase text-slate-900 tracking-wider">256-Bit Encrypted VDR</p>
-              <p className="text-[10px] text-slate-500 font-medium">Bank-grade digital data rooms</p>
+          <ScrollReveal delayMs={0}>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
+              <Lock className="w-5 h-5 text-emerald-500" />
+              <div className="text-left">
+                <p className="text-xs font-black uppercase text-slate-900 tracking-wider">256-Bit Encrypted VDR</p>
+                <p className="text-[10px] text-slate-500 font-medium">Bank-grade digital data rooms</p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-emerald-500" />
-            <div className="text-left">
-              <p className="text-xs font-black uppercase text-slate-900 tracking-wider">SOC-2 Type II Certified</p>
-              <p className="text-[10px] text-slate-500 font-medium">Audited information security controls</p>
+          <ScrollReveal delayMs={80}>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
+              <ShieldCheck className="w-5 h-5 text-emerald-500" />
+              <div className="text-left">
+                <p className="text-xs font-black uppercase text-slate-900 tracking-wider">SOC-2 Type II Certified</p>
+                <p className="text-[10px] text-slate-500 font-medium">Audited information security controls</p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
-            <Award className="w-5 h-5 text-emerald-500" />
-            <div className="text-left">
-              <p className="text-xs font-black uppercase text-slate-900 tracking-wider">IBBA & M&A Source Member</p>
-              <p className="text-[10px] text-slate-500 font-medium">Certified business intermediary standards</p>
+          <ScrollReveal delayMs={160}>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
+              <Award className="w-5 h-5 text-emerald-500" />
+              <div className="text-left">
+                <p className="text-xs font-black uppercase text-slate-900 tracking-wider">IBBA & M&A Source Member</p>
+                <p className="text-[10px] text-slate-500 font-medium">Certified business intermediary standards</p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
           {/* Contact Details & Regional Offices */}
-          <div className="lg:col-span-5 space-y-8">
+          <ScrollReveal direction="right" className="lg:col-span-5">
+            <div className="space-y-8">
             <div>
               <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
                 Direct Inquiries
@@ -135,9 +143,11 @@ export default function ContactPage() {
             </div>
 
           </div>
+          </ScrollReveal>
 
           {/* Submission Form */}
-          <div className="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
+          <ScrollReveal direction="left" delayMs={100} className="lg:col-span-7">
+            <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
             {submitted ? (
               <div className="text-center py-16 space-y-4">
                 <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
@@ -246,7 +256,8 @@ export default function ContactPage() {
                 </button>
               </form>
             )}
-          </div>
+            </div>
+          </ScrollReveal>
 
         </div>
 

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Search, Filter, RotateCcw, Building2, MapPin, DollarSign, Award } from 'lucide-react';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 export interface FilterState {
   search: string;
@@ -71,7 +72,8 @@ export const SearchFilters = ({
 
   return (
     <div className="-mt-10 md:-mt-14 relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 md:p-6 transition-all">
+      <ScrollReveal direction="up" delayMs={80}>
+        <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 md:p-6 transition-all">
         
         {/* Top Control Bar */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-slate-100">
@@ -217,7 +219,8 @@ export const SearchFilters = ({
 
         </div>
 
-      </div>
+        </div>
+      </ScrollReveal>
     </div>
   );
 };

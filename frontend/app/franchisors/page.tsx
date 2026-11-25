@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -93,93 +94,102 @@ export default function FranchisorsPage() {
 
       {/* 2. Enterprise Overview Matrix */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-            Brand Governance Infrastructure
-          </span>
-          <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
-            WHY LEADING BRANDS PARTNER WITH <span className="text-emerald-500">RESALEHUB</span>
-          </h2>
-          <p className="mt-3 text-sm text-slate-600 font-medium">
-            Franchise transfers are notoriously vulnerable to poor operator handoffs and unapproved sales. We bring order and strict compliance to the resale lifecycle.
-          </p>
-        </div>
+        <ScrollReveal direction="up">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
+              Brand Governance Infrastructure
+            </span>
+            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+              WHY LEADING BRANDS PARTNER WITH <span className="text-emerald-500">RESALEHUB</span>
+            </h2>
+            <p className="mt-3 text-sm text-slate-600 font-medium">
+              Franchise transfers are notoriously vulnerable to poor operator handoffs and unapproved sales. We bring order and strict compliance to the resale lifecycle.
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
-              <ShieldCheck className="w-6 h-6" />
+          <ScrollReveal delayMs={0} className="h-full">
+            <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
+                Zero Unqualified Operators
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                Every buyer must surpass your brand's specific liquidity, net worth, and criminal background standards before being presented for discovery interviews.
+              </p>
             </div>
-            <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
-              Zero Unqualified Operators
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              Every buyer must surpass your brand's specific liquidity, net worth, and criminal background standards before being presented for discovery interviews.
-            </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
-              <TrendingUp className="w-6 h-6" />
+          <ScrollReveal delayMs={90} className="h-full">
+            <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
+                Royalty Continuity Preservation
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                Prevent revenue drops from tired or retiring franchisees. Transition underperforming stores to well-capitalized, growth-oriented multi-unit operators.
+              </p>
             </div>
-            <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
-              Royalty Continuity Preservation
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              Prevent revenue drops from tired or retiring franchisees. Transition underperforming stores to well-capitalized, growth-oriented multi-unit operators.
-            </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
-              <FileCheck className="w-6 h-6" />
+          <ScrollReveal delayMs={180} className="h-full">
+            <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
+                <FileCheck className="w-6 h-6" />
+              </div>
+              <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
+                Remodel & PIP Enforcement
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                Tie resale transfer approval to Property Improvement Plans (PIP) and mandatory equipment upgrades funded through buyer escrow deposits.
+              </p>
             </div>
-            <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
-              Remodel & PIP Enforcement
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              Tie resale transfer approval to Property Improvement Plans (PIP) and mandatory equipment upgrades funded through buyer escrow deposits.
-            </p>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 3. 6-Stage Approval Workflow */}
       <section id="workflow" className="py-20 bg-slate-950 text-white border-y border-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-              Transfer Workflow Automation
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl uppercase tracking-tight">
-              6-STAGE CORPORATE <span className="text-emerald-500">APPROVAL PIPELINE</span>
-            </h2>
-            <p className="mt-3 text-sm text-slate-400 font-medium">
-              Maintain full audit trails for legal compliance and franchise disclosure alignment.
-            </p>
-          </div>
+          <ScrollReveal direction="up">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
+                Transfer Workflow Automation
+              </span>
+              <h2 className="mt-2 font-black text-3xl sm:text-4xl uppercase tracking-tight">
+                6-STAGE CORPORATE <span className="text-emerald-500">APPROVAL PIPELINE</span>
+              </h2>
+              <p className="mt-3 text-sm text-slate-400 font-medium">
+                Maintain full audit trails for legal compliance and franchise disclosure alignment.
+              </p>
+            </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {workflowStages.map((st) => (
-              <div
-                key={st.step}
-                className="bg-slate-900/90 rounded-2xl p-7 border border-slate-800 shadow-xl relative"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-black text-emerald-400 tracking-tight">
-                    {st.step}
-                  </span>
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                    Stage {st.step}
-                  </span>
+            {workflowStages.map((st, idx) => (
+              <ScrollReveal key={st.step} delayMs={(idx % 3) * 80} className="h-full">
+                <div className="h-full bg-slate-900/90 rounded-2xl p-7 border border-slate-800 shadow-xl relative">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-2xl font-black text-emerald-400 tracking-tight">
+                      {st.step}
+                    </span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                      Stage {st.step}
+                    </span>
+                  </div>
+                  <h3 className="font-black text-base text-white uppercase tracking-tight mb-2">
+                    {st.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {st.desc}
+                  </p>
                 </div>
-                <h3 className="font-black text-base text-white uppercase tracking-tight mb-2">
-                  {st.title}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  {st.desc}
-                </p>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -187,7 +197,8 @@ export default function FranchisorsPage() {
 
       {/* 4. Demo Request Form */}
       <section id="demo-form" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
+        <ScrollReveal direction="up">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
             <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
               Franchisor Partnership Desk
@@ -298,7 +309,8 @@ export default function FranchisorsPage() {
               </button>
             </form>
           )}
-        </div>
+          </div>
+        </ScrollReveal>
       </section>
     </div>
   );

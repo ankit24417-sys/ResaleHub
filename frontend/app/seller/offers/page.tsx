@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   FileCheck,
   Check,
@@ -135,19 +136,21 @@ export default function SellerOffersPage() {
       )}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-8">
-          <div>
-            <h2 className="font-black text-2xl text-slate-900 uppercase tracking-tight">
-              INCOMING PURCHASE OFFERS (LOIs)
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Review legally binding purchase offers submitted through the Virtual Data Room.
-            </p>
+        <ScrollReveal direction="up">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-8">
+            <div>
+              <h2 className="font-black text-2xl text-slate-900 uppercase tracking-tight">
+                INCOMING PURCHASE OFFERS (LOIs)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Review legally binding purchase offers submitted through the Virtual Data Room.
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase border border-emerald-200">
+              {offers.length} Active Offers
+            </span>
           </div>
-          <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase border border-emerald-200">
-            {offers.length} Active Offers
-          </span>
-        </div>
+        </ScrollReveal>
 
         {loading ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm">
@@ -172,9 +175,9 @@ export default function SellerOffersPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {offers.map((offer) => (
+            {offers.map((offer, idx) => (
+              <ScrollReveal key={offer._id || offer.id} delayMs={Math.min(idx, 4) * 80}>
               <div
-                key={offer._id || offer.id}
                 className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6"
               >
                 {/* Header */}
@@ -273,6 +276,7 @@ export default function SellerOffersPage() {
                   </div>
                 </div>
               </div>
+              </ScrollReveal>
             ))}
           </div>
         )}

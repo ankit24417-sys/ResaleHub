@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { TerritoryMap } from '@/components/marketplace/TerritoryMap';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   Lock,
   Unlock,
@@ -345,7 +346,7 @@ export default function ListingDetailPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-slate-400 mb-4">
             <Link href="/" className="hover:text-emerald-400">Resales</Link>
@@ -435,6 +436,7 @@ export default function ListingDetailPage() {
       {/* 2. FR-BUY-01: Automated 30% Financial Qualification Status Banner */}
       {isAuthenticated && askingPrice > 0 && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+          <ScrollReveal direction="up">
           {isQualifiedBuyer ? (
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
               <div className="flex items-center gap-3">
@@ -483,6 +485,7 @@ export default function ListingDetailPage() {
               </button>
             </div>
           )}
+          </ScrollReveal>
         </div>
       )}
 
@@ -494,7 +497,8 @@ export default function ListingDetailPage() {
           <div className="lg:col-span-7 space-y-8">
             
             {/* Operational Summary */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
+            <ScrollReveal direction="up">
+              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight">
                   EXECUTIVE BUSINESS SUMMARY
@@ -522,13 +526,15 @@ export default function ListingDetailPage() {
                   ))}
                 </div>
               </div>
-            </div>
+              </div>
+            </ScrollReveal>
 
             {/* UNLOCKED VIRTUAL DATA ROOM (When NDA is signed) */}
             {ndaSigned && listing.privateData ? (
-              <div className="space-y-8 animate-in fade-in duration-500">
+              <div className="space-y-8">
                 
                 {/* 1. Audited 3-Year P&L Breakdown Table */}
+                <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/20 shadow-2xl space-y-6">
                   <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                     <div>
@@ -599,15 +605,19 @@ export default function ListingDetailPage() {
                     </table>
                   </div>
                 </div>
+                </ScrollReveal>
 
                 {/* GeoJSON Spatial Territory Visualization */}
-                <TerritoryMap
-                  region={listing.region}
-                  brandName={listing.privateData.brandName}
-                  coordinates={listing.territory?.coordinates}
-                />
+                <ScrollReveal direction="up" delayMs={60}>
+                  <TerritoryMap
+                    region={listing.region}
+                    brandName={listing.privateData.brandName}
+                    coordinates={listing.territory?.coordinates}
+                  />
+                </ScrollReveal>
 
                 {/* 2. Franchisor Transfer Requirements & Approval Stages */}
+                <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
                   <div className="pb-4 border-b border-slate-100">
                     <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
@@ -664,8 +674,10 @@ export default function ListingDetailPage() {
                     </div>
                   </div>
                 </div>
+                </ScrollReveal>
 
                 {/* 3. Real Estate Lease Specifications */}
+                <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
                   <div className="pb-4 border-b border-slate-100">
                     <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
@@ -703,8 +715,10 @@ export default function ListingDetailPage() {
                     </div>
                   </div>
                 </div>
+                </ScrollReveal>
 
                 {/* 4. Downloadable Due Diligence Vault */}
+                <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
                   <div className="pb-4 border-b border-slate-100">
                     <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
@@ -746,6 +760,7 @@ export default function ListingDetailPage() {
                     ))}
                   </div>
                 </div>
+                </ScrollReveal>
 
               </div>
             ) : null}
@@ -754,10 +769,11 @@ export default function ListingDetailPage() {
 
           {/* Right Column: NDA Signing Pad OR Unlocked Deal Room Actions */}
           <div className="lg:col-span-5 space-y-8">
-            
+            <div className="sticky top-28">
+              <ScrollReveal direction="left" delayMs={100}>
             {!ndaSigned ? (
               /* Digital NDA Execution Pad */
-              <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/40 shadow-2xl sticky top-28 space-y-6">
+              <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/40 shadow-2xl space-y-6">
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest border border-emerald-200 mb-3">
                     <ShieldCheck className="w-3.5 h-3.5" />
@@ -882,7 +898,7 @@ export default function ListingDetailPage() {
               </div>
             ) : (
               /* Already Signed: Action Center & Contact Broker */
-              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6 sticky top-28">
+              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center">
                     <Check className="w-5 h-5 stroke-[3]" />
@@ -939,6 +955,8 @@ export default function ListingDetailPage() {
                 </div>
               </div>
             )}
+              </ScrollReveal>
+            </div>
 
           </div>
 
