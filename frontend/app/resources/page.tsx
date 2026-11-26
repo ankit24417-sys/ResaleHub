@@ -63,7 +63,6 @@ export default function ResourcesPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
-        badge="Research & M&A Publications"
         title="FRANCHISE RESALE"
         highlightWord="KNOWLEDGE CENTER"
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."
@@ -84,10 +83,7 @@ export default function ResourcesPage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Institutional Research
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
               DOWNLOADABLE GUIDES & <span className="text-emerald-500">M&A REPORTS</span>
             </h2>
           </div>
@@ -135,9 +131,6 @@ export default function ResourcesPage() {
             
             <ScrollReveal direction="right" className="lg:col-span-6">
               <div className="space-y-6">
-                <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-                  Legal Architecture
-                </span>
                 <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
                   DIGITAL NON-DISCLOSURE <span className="text-emerald-500">AGREEMENT (NDA)</span>
                 </h2>
@@ -209,10 +202,7 @@ export default function ResourcesPage() {
       <section id="faq" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center mb-12">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Legal & Regulatory Knowledge
-            </span>
-            <h2 className="mt-2 font-black text-3xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl text-slate-900 uppercase tracking-tight">
               LEGAL TRANSFER <span className="text-emerald-500">DOCUMENTATION FAQ</span>
             </h2>
           </div>

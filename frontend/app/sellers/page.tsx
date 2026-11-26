@@ -7,7 +7,6 @@ import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   ShieldAlert,
   Lock,
-  Calculator,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -62,7 +61,6 @@ export default function SellersPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
-        badge="Confidential M&A Advisory"
         title="SELL YOUR FRANCHISE"
         highlightWord="CONFIDENTIALLY"
         subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
@@ -90,10 +88,6 @@ export default function SellersPage() {
           
           <ScrollReveal direction="right" className="lg:col-span-5">
             <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest border border-emerald-200">
-                <Calculator className="w-3.5 h-3.5" />
-                <span>Real-Time M&A Multiple Model</span>
-              </div>
               <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
                 ESTIMATE YOUR <span className="text-emerald-500">RESALE VALUE</span>
               </h2>
@@ -228,10 +222,7 @@ export default function SellersPage() {
           
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-                The Franchise Resale Privacy Protocol
-              </span>
-              <h2 className="mt-2 font-black text-3xl sm:text-4xl uppercase tracking-tight">
+              <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
                 4 NON-NEGOTIABLE <span className="text-emerald-500">PRIVACY SHIELDS</span>
               </h2>
               <p className="mt-3 text-sm text-slate-400 font-medium">
@@ -305,10 +296,7 @@ export default function SellersPage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Predictable Closing Milestones
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
               THE 60-DAY SELLER <span className="text-emerald-500">ROADMAP</span>
             </h2>
           </div>
@@ -342,10 +330,7 @@ export default function SellersPage() {
         <ScrollReveal direction="scale" delayMs={80}>
           <div className="mt-16 bg-gradient-to-r from-slate-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
           <div className="relative z-10 max-w-2xl mx-auto">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-              Interactive Seller Portal
-            </span>
-            <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight mt-2">
+            <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
               READY TO BUILD YOUR <span className="text-emerald-500">BLIND LISTING?</span>
             </h3>
             <p className="mt-3 text-xs sm:text-sm text-slate-300">

@@ -81,9 +81,6 @@ export const TerritoryMap = ({
     <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-            Exclusive Franchise Territory
-          </span>
           <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
             GEOJSON SPATIAL BOUNDARY
           </h3>

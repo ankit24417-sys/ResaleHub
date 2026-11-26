@@ -124,10 +124,6 @@ export default function HomePage() {
         <ScrollReveal direction="up">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-4 border-b border-slate-200">
           <div>
-            <div className="flex items-center gap-2 text-emerald-600 font-extrabold text-xs uppercase tracking-widest mb-1.5">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Gated Marketplace</span>
-            </div>
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               CURRENT BLIND <span className="text-emerald-500">RESALE LISTINGS</span>
             </h2>
@@ -219,10 +215,7 @@ export default function HomePage() {
           
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-                Transaction Integrity Architecture
-              </span>
-              <h2 className="mt-2 font-black text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight">
+              <h2 className="font-black text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight">
                 HOW RESALEHUB GUARDS <span className="text-emerald-500">CONFIDENTIALITY</span>
               </h2>
               <p className="mt-4 text-sm sm:text-base text-slate-400 font-medium">
@@ -299,10 +292,7 @@ export default function HomePage() {
       <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Dedicated Stakeholder Portals
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
               BUILT FOR THE ENTIRE <span className="text-emerald-500">M&A ECOSYSTEM</span>
             </h2>
           </div>

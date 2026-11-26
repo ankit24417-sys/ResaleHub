@@ -36,7 +36,6 @@ export default function ConsultantsPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
-        badge="Co-Brokerage & Advisor Alliance"
         title="BROKER & CONSULTANT"
         highlightWord="PARTNERSHIPS"
         subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."
@@ -62,10 +61,7 @@ export default function ConsultantsPage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Professional Co-Op Model
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
               WHY M&A BROKERS CO-BROKE WITH <span className="text-emerald-500">RESALEHUB</span>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
@@ -124,10 +120,7 @@ export default function ConsultantsPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="text-center mb-12">
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-                Clear & Transparent Compensation
-              </span>
-              <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+              <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
                 COMMISSION SPLIT <span className="text-emerald-500">STRUCTURE</span>
               </h2>
             </div>
@@ -175,10 +168,7 @@ export default function ConsultantsPage() {
         <ScrollReveal direction="up">
           <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Co-Op Partner Network
-            </span>
-            <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight mt-1">
+            <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
               JOIN AS CERTIFIED <span className="text-emerald-500">ADVISOR</span>
             </h3>
             <p className="text-xs text-slate-600 mt-2 font-medium">

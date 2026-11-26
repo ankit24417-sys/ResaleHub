@@ -70,7 +70,6 @@ export default function FranchisorsPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
-        badge="Enterprise Brand Portal"
         title="CORPORATE TRANSFER"
         highlightWord="MANAGEMENT"
         subtitle="Protect system-wide brand equity and eliminate dark store risk. Centralize candidate audits, transfer approvals, and fee collections in one automated portal."
@@ -96,10 +95,7 @@ export default function FranchisorsPage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Brand Governance Infrastructure
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
               WHY LEADING BRANDS PARTNER WITH <span className="text-emerald-500">RESALEHUB</span>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
@@ -158,10 +154,7 @@ export default function FranchisorsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-400">
-                Transfer Workflow Automation
-              </span>
-              <h2 className="mt-2 font-black text-3xl sm:text-4xl uppercase tracking-tight">
+              <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
                 6-STAGE CORPORATE <span className="text-emerald-500">APPROVAL PIPELINE</span>
               </h2>
               <p className="mt-3 text-sm text-slate-400 font-medium">
@@ -200,10 +193,7 @@ export default function FranchisorsPage() {
         <ScrollReveal direction="up">
           <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Franchisor Partnership Desk
-            </span>
-            <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight mt-1">
+            <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
               REQUEST ENTERPRISE <span className="text-emerald-500">PORTAL DEMO</span>
             </h3>
             <p className="text-xs text-slate-600 mt-2 font-medium">

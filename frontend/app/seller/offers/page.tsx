@@ -111,7 +111,6 @@ export default function SellerOffersPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <PageHeader
-        badge="Seller Review Console"
         title="PURCHASE OFFERS &"
         highlightWord="LOI PIPELINE"
         subtitle="Evaluate purchase offers, down payment structures, and financing contingencies submitted by verified buyers who executed NDAs."

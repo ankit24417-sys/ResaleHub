@@ -22,13 +22,6 @@ export const HeroBanner = () => {
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b0a_1px,transparent_1px),linear-gradient(to_bottom,#1e293b0a_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        
-        {/* Top Trust Eyebrow */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-widest mb-8 backdrop-blur-sm">
-          <Shield className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
-          <span>Institutional Franchise Resale Brokerage</span>
-        </div>
-
         {/* Main Headline with Montserrat Hierarchy & Emerald Anchor */}
         <h1 className="font-black text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white uppercase tracking-tight leading-[1.08] max-w-5xl mx-auto">
           THE INSTITUTIONAL PLATFORM FOR{' '}

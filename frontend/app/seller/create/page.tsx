@@ -276,7 +276,6 @@ export default function SellerCreatePage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Header */}
       <PageHeader
-        badge="Seller Listing Studio"
         title="BUILD YOUR"
         highlightWord="BLIND RESALE"
         subtitle="Our guided studio recasts your financials, sets territory boundaries, and prepares your confidential blind teaser for high-net-worth buyers."
@@ -690,9 +689,6 @@ export default function SellerCreatePage() {
               <div className="pt-4 border-t border-slate-100 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                      Spatial Territory Builder
-                    </span>
                     <h4 className="font-black text-sm text-slate-900 uppercase">
                       Configure Protected GeoJSON Polygon
                     </h4>

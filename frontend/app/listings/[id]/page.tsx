@@ -9,7 +9,6 @@ import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   Lock,
   Unlock,
-  ShieldCheck,
   FileText,
   Building,
   MapPin,
@@ -538,9 +537,6 @@ export default function ListingDetailPage() {
                 <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/20 shadow-2xl space-y-6">
                   <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                        Certified Financial Schedule
-                      </span>
                       <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
                         ANNUAL PROFIT & LOSS BREAKDOWN
                       </h3>
@@ -620,9 +616,6 @@ export default function ListingDetailPage() {
                 <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
                   <div className="pb-4 border-b border-slate-100">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                      Corporate Brand Guidelines
-                    </span>
                     <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
                       FRANCHISOR TRANSFER PROTOCOL
                     </h3>
@@ -680,9 +673,6 @@ export default function ListingDetailPage() {
                 <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
                   <div className="pb-4 border-b border-slate-100">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                      Premises Specifications
-                    </span>
                     <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
                       COMMERCIAL LEASE TERMS
                     </h3>
@@ -721,9 +711,6 @@ export default function ListingDetailPage() {
                 <ScrollReveal direction="up">
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
                   <div className="pb-4 border-b border-slate-100">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                      Encrypted Document Vault
-                    </span>
                     <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
                       DUE DILIGENCE DOSSIERS
                     </h3>
@@ -775,10 +762,6 @@ export default function ListingDetailPage() {
               /* Digital NDA Execution Pad */
               <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/40 shadow-2xl space-y-6">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest border border-emerald-200 mb-3">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Legally Binding Digital NDA (FR-BUY-02)</span>
-                  </div>
                   <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
                     EXECUTE NDA TO UNLOCK <span className="text-emerald-500">DATA ROOM</span>
                   </h3>
@@ -1047,9 +1030,6 @@ export default function ListingDetailPage() {
           <div className="bg-white rounded-3xl p-8 max-w-lg w-full border border-slate-200 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                  Definitive Acquisition Document
-                </span>
                 <h3 className="font-black text-xl text-slate-900 uppercase">
                   SUBMIT PURCHASE OFFER (LOI)
                 </h3>

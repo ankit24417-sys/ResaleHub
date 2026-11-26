@@ -2,7 +2,6 @@ import React, { ReactNode } from 'react';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 interface PageHeaderProps {
-  badge?: string;
   title: string;
   highlightWord?: string;
   subtitle: string;
@@ -11,7 +10,6 @@ interface PageHeaderProps {
 }
 
 export const PageHeader = ({
-  badge,
   title,
   highlightWord,
   subtitle,
@@ -30,13 +28,6 @@ export const PageHeader = ({
       {/* Hero Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24 text-center">
         <ScrollReveal direction="up" durationMs={650}>
-          {badge && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-widest mb-6 backdrop-blur-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              {badge}
-            </div>
-          )}
-
           <h1 className="font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-tight max-w-4xl mx-auto">
             {title}{' '}
             {highlightWord && (

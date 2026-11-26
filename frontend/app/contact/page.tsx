@@ -34,7 +34,6 @@ export default function ContactPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
-        badge="Direct Executive Communications"
         title="CONNECT WITH OUR"
         highlightWord="M&A TEAM"
         subtitle="Speak directly with licensed franchise intermediaries, certified business appraisers, and franchisor transfer directors in complete confidence."
@@ -82,10 +81,7 @@ export default function ContactPage() {
           <ScrollReveal direction="right" className="lg:col-span-5">
             <div className="space-y-8">
             <div>
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-                Direct Inquiries
-              </span>
-              <h2 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight mt-1">
+              <h2 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
                 EXECUTIVE <span className="text-emerald-500">HEADQUARTERS</span>
               </h2>
               <p className="mt-3 text-xs text-slate-600 leading-relaxed font-normal">

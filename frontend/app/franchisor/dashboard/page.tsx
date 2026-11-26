@@ -151,7 +151,6 @@ export default function FranchisorDashboardPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Header */}
       <PageHeader
-        badge="Franchisor Corporate Desk (FR-FRA-01 / 02)"
         title="CORPORATE TRANSFER"
         highlightWord="PIPELINE"
         subtitle="Manage brand compliance, audit incoming buyer capital, and execute sequential 4-stage transfer approvals across your franchise system."
@@ -238,9 +237,6 @@ export default function FranchisorDashboardPage() {
         <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-2xl space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                PRD 4-Step Sequential State Machine
-              </span>
               <h3 className="font-black text-2xl text-slate-900 uppercase tracking-tight">
                 TRANSFER MILESTONE APPROVAL QUEUE
               </h3>

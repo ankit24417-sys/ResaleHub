@@ -72,7 +72,6 @@ export default function BuyersPage() {
     <div className="min-h-screen bg-slate-50">
       {/* 1. Unsplash Executive Backdrop Hero Header */}
       <PageHeader
-        badge="Qualified Buyer Services"
         title="BUYER RESALE"
         highlightWord="SERVICES"
         subtitle="Skip ground-up delays. Acquire established, cash-flowing franchise resale operations with existing customer bases, tenured staff, and immediate cash distributions."
@@ -98,10 +97,7 @@ export default function BuyersPage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Institutional Acquisition Path
-            </span>
-            <h2 className="mt-2 font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
               THE 4-STEP BUYER <span className="text-emerald-500">ONBOARDING GUIDE</span>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
@@ -150,9 +146,6 @@ export default function BuyersPage() {
             
             <ScrollReveal direction="right" className="lg:col-span-5">
               <div className="space-y-6">
-                <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-                  Underwriting Standards
-                </span>
                 <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
                   FRANCHISOR BUYER <span className="text-emerald-500">PRE-QUALIFICATION</span>
                 </h2>
@@ -212,10 +205,7 @@ export default function BuyersPage() {
       <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center mb-12">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600">
-              Frequently Asked Questions
-            </span>
-            <h2 className="mt-2 font-black text-3xl text-slate-900 uppercase tracking-tight">
+            <h2 className="font-black text-3xl text-slate-900 uppercase tracking-tight">
               BUYING A FRANCHISE RESALE <span className="text-emerald-500">FAQ</span>
             </h2>
           </div>
