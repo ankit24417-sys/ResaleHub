@@ -58,9 +58,12 @@ export default function SellersPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
+        fullHeight
+        scrollTarget="#calculator"
+        scrollLabel="Scroll Down for Valuation & Privacy Roadmap ↓"
         title="SELL YOUR FRANCHISE"
         highlightWord="CONFIDENTIALLY"
         subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
@@ -83,7 +86,10 @@ export default function SellersPage() {
       </PageHeader>
 
       {/* 2. Interactive Valuation Calculator */}
-      <section id="calculator" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        id="calculator"
+        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           
           <ScrollReveal direction="right" className="lg:col-span-5">

@@ -33,9 +33,12 @@ export default function ConsultantsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
+        fullHeight
+        scrollTarget="#coop-model"
+        scrollLabel="Scroll Down for Commission Splits & Registration ↓"
         title="BROKER & CONSULTANT"
         highlightWord="PARTNERSHIPS"
         subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."
@@ -58,7 +61,10 @@ export default function ConsultantsPage() {
       </PageHeader>
 
       {/* 2. Co-Brokerage Value Props */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        id="coop-model"
+        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">

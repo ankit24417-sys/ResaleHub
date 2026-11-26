@@ -67,9 +67,12 @@ export default function FranchisorsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
+        fullHeight
+        scrollTarget="#brand-governance"
+        scrollLabel="Scroll Down for Pipeline & Portal Demo ↓"
         title="CORPORATE TRANSFER"
         highlightWord="MANAGEMENT"
         subtitle="Protect system-wide brand equity and eliminate dark store risk. Centralize candidate audits, transfer approvals, and fee collections in one automated portal."
@@ -92,7 +95,10 @@ export default function FranchisorsPage() {
       </PageHeader>
 
       {/* 2. Enterprise Overview Matrix */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        id="brand-governance"
+        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">

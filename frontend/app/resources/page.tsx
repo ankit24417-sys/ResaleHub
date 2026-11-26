@@ -60,14 +60,32 @@ export default function ResourcesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
+        fullHeight
+        scrollTarget="#resources-guides"
+        scrollLabel="Scroll Down for Guides, NDA & FAQ ↓"
         title="FRANCHISE RESALE"
         highlightWord="KNOWLEDGE CENTER"
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."
         bgImageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
-      />
+      >
+        <div className="flex flex-col sm:flex-row gap-4">
+          <a
+            href="#resources-guides"
+            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+          >
+            BROWSE GUIDES &amp; REPORTS
+          </a>
+          <a
+            href="#nda-terms"
+            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+          >
+            VIEW NDA SPECIFICATION
+          </a>
+        </div>
+      </PageHeader>
 
       {/* Download Alert Toast */}
       {downloadSuccess && (
@@ -80,7 +98,10 @@ export default function ResourcesPage() {
       )}
 
       {/* 2. Downloadable Guides Grid */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        id="resources-guides"
+        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">

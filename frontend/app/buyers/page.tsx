@@ -69,9 +69,12 @@ export default function BuyersPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       {/* 1. Unsplash Executive Backdrop Hero Header */}
       <PageHeader
+        fullHeight
+        scrollTarget="#buyer-guide"
+        scrollLabel="Scroll Down for Onboarding & Qualification ↓"
         title="BUYER RESALE"
         highlightWord="SERVICES"
         subtitle="Skip ground-up delays. Acquire established, cash-flowing franchise resale operations with existing customer bases, tenured staff, and immediate cash distributions."
@@ -94,7 +97,10 @@ export default function BuyersPage() {
       </PageHeader>
 
       {/* 2. Step-by-Step Buyer Onboarding Flow */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        id="buyer-guide"
+        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
