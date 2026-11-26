@@ -74,7 +74,7 @@ export default function FranchisorsPage() {
         title="CORPORATE TRANSFER"
         highlightWord="MANAGEMENT"
         subtitle="Protect system-wide brand equity and eliminate dark store risk. Centralize candidate audits, transfer approvals, and fee collections in one automated portal."
-        bgImageUrl="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="https://images.unsplash.com/photo-1617761141732-d481912af1a9?auto=format&fit=crop&w=1920&q=80"
       >
         <div className="flex flex-col sm:flex-row gap-4">
           <a

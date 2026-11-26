@@ -38,7 +38,7 @@ export default function ContactPage() {
         title="CONNECT WITH OUR"
         highlightWord="M&A TEAM"
         subtitle="Speak directly with licensed franchise intermediaries, certified business appraisers, and franchisor transfer directors in complete confidence."
-        bgImageUrl="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1920&q=80"
       >
         <div className="flex flex-col sm:flex-row gap-4">
           <a

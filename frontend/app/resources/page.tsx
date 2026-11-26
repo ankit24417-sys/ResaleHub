@@ -67,7 +67,7 @@ export default function ResourcesPage() {
         title="FRANCHISE RESALE"
         highlightWord="KNOWLEDGE CENTER"
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."
-        bgImageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1920&q=80"
       >
         <div className="flex flex-col sm:flex-row gap-4">
           <a

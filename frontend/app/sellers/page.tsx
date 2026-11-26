@@ -65,7 +65,7 @@ export default function SellersPage() {
         title="SELL YOUR FRANCHISE"
         highlightWord="CONFIDENTIALLY"
         subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
-        bgImageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1920&q=80"
       >
         <div className="flex flex-col sm:flex-row gap-4">
           <Link

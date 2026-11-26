@@ -40,7 +40,7 @@ export default function ConsultantsPage() {
         title="BROKER & CONSULTANT"
         highlightWord="PARTNERSHIPS"
         subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."
-        bgImageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1920&q=80"
       >
         <div className="flex flex-col sm:flex-row gap-4">
           <a
