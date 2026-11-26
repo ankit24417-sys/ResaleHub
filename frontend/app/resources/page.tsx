@@ -69,16 +69,16 @@ export default function ResourcesPage() {
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."
         bgImageUrl="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1920&q=80"
       >
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
             href="#resources-guides"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             BROWSE GUIDES &amp; REPORTS
           </a>
           <a
             href="#nda-terms"
-            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
           >
             VIEW NDA SPECIFICATION
           </a>
@@ -87,7 +87,7 @@ export default function ResourcesPage() {
 
       {/* Download Alert Toast */}
       {downloadSuccess && (
-        <div className="sticky top-24 z-40 max-w-md mx-auto my-4 p-4 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center justify-between animate-in fade-in">
+        <div className="sticky top-20 sm:top-24 z-40 max-w-md mx-4 sm:mx-auto my-4 p-3.5 sm:p-4 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center justify-between animate-in fade-in">
           <span>{downloadSuccess}</span>
           <button onClick={() => setDownloadSuccess(null)} className="ml-2 font-black">
             ✕
@@ -98,28 +98,28 @@ export default function ResourcesPage() {
       {/* 2. Downloadable Guides Grid */}
       <section
         id="resources-guides"
-        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               DOWNLOADABLE GUIDES & <span className="text-emerald-500">M&A REPORTS</span>
             </h2>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {guides.map((g, idx) => (
             <ScrollReveal key={g.id} delayMs={(idx % 2) * 90} className="h-full">
-              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl flex flex-col justify-between hover:shadow-2xl transition-all">
+              <div className="h-full bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xl flex flex-col justify-between hover:shadow-2xl transition-all">
                 <div>
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                       {g.category}
                     </span>
                     <span className="text-[11px] font-bold text-slate-400">{g.size}</span>
                   </div>
-                  <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight mb-2">
+                  <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight mb-2">
                     {g.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-normal">
@@ -127,11 +127,11 @@ export default function ResourcesPage() {
                   </p>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <span className="text-[11px] text-slate-400 font-medium">{g.reads}</span>
                   <button
                     onClick={() => handleDownload(g.title)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 hover:bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-md"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 hover:bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-md"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Download Guide</span>
@@ -144,14 +144,14 @@ export default function ResourcesPage() {
       </section>
 
       {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+      <section id="nda-terms" className="py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             <ScrollReveal direction="right" className="lg:col-span-6">
               <div className="space-y-6">
-                <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
+                <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                   DIGITAL NON-DISCLOSURE{' '}
                   <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
                     AGREEMENT (NDA)

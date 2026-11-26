@@ -152,20 +152,20 @@ export default function SellerOffersPage() {
         </ScrollReveal>
 
         {loading ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-slate-200 shadow-sm">
             <div className="w-10 h-10 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin mx-auto mb-3" />
             <p className="font-black text-xs uppercase tracking-widest text-slate-500">
               Loading Purchase Offers from Database...
             </p>
           </div>
         ) : error ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-rose-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-rose-200 shadow-sm">
             <AlertCircle className="w-12 h-12 text-rose-400 mx-auto mb-3" />
             <h3 className="font-black text-base text-slate-900 uppercase">Unable to Load Offers</h3>
             <p className="text-xs text-slate-500 mt-1">{error}</p>
           </div>
         ) : offers.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-slate-200 shadow-sm">
             <FileCheck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <h3 className="font-black text-base text-slate-900 uppercase">No Offers Received Yet</h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -177,7 +177,7 @@ export default function SellerOffersPage() {
             {offers.map((offer, idx) => (
               <ScrollReveal key={offer._id || offer.id} delayMs={Math.min(idx, 4) * 80}>
               <div
-                className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6"
+                className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-6"
               >
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-4">
@@ -204,17 +204,17 @@ export default function SellerOffersPage() {
                 </div>
 
                 {/* Offer Metrics */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200">
                   <div>
                     <span className="text-[10px] font-black uppercase text-slate-400 block">Offer Amount</span>
-                    <p className="font-black text-2xl text-slate-900 mt-0.5">
+                    <p className="font-black text-xl sm:text-2xl text-slate-900 mt-0.5">
                       {formatCurrency(offer.offerAmount)}
                     </p>
                   </div>
 
                   <div>
                     <span className="text-[10px] font-black uppercase text-slate-400 block">Cash Down Payment</span>
-                    <p className="font-black text-2xl text-emerald-600 mt-0.5">
+                    <p className="font-black text-xl sm:text-2xl text-emerald-600 mt-0.5">
                       {formatCurrency(offer.cashDownPayment)}
                     </p>
                   </div>
@@ -239,7 +239,7 @@ export default function SellerOffersPage() {
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-black text-slate-400 uppercase">Prospective Buyer</span>
                     <p className="font-bold text-slate-900 mt-0.5">{offer.buyerName} ({offer.company})</p>
-                    <p className="text-[11px] text-slate-500">{offer.buyerEmail}</p>
+                    <p className="text-[11px] text-slate-500 break-all">{offer.buyerEmail}</p>
                   </div>
 
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
@@ -254,12 +254,12 @@ export default function SellerOffersPage() {
                     Contingencies: Franchisor Approval, Lease Assignment, CPA Audit
                   </span>
 
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto">
                     <button
                       type="button"
                       disabled={offer.status === 'rejected'}
                       onClick={() => handleUpdateStatus(offer._id || offer.id!, 'rejected')}
-                      className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 font-black text-xs uppercase tracking-wider transition-colors disabled:opacity-50"
+                      className="flex-1 sm:flex-none px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 font-black text-xs uppercase tracking-wider transition-colors disabled:opacity-50"
                     >
                       Reject Offer
                     </button>
@@ -267,7 +267,7 @@ export default function SellerOffersPage() {
                       type="button"
                       disabled={offer.status === 'accepted'}
                       onClick={() => handleUpdateStatus(offer._id || offer.id!, 'accepted')}
-                      className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-wider transition-colors shadow-md disabled:opacity-50 flex items-center gap-1.5"
+                      className="flex-1 sm:flex-none px-5 py-2.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-wider transition-colors shadow-md disabled:opacity-50 flex items-center justify-center gap-1.5"
                     >
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                       <span>Accept LOI</span>

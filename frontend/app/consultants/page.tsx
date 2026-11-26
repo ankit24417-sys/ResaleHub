@@ -42,16 +42,16 @@ export default function ConsultantsPage() {
         subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."
         bgImageUrl="https://images.unsplash.com/photo-1596897799374-fe2e678c63f1?auto=format&fit=crop&w=1920&q=80"
       >
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
             href="#register"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             REGISTER AS ADVISOR
           </a>
           <a
             href="#splits"
-            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
           >
             COMMISSION SPLIT SCHEDULE
           </a>
@@ -61,11 +61,11 @@ export default function ConsultantsPage() {
       {/* 2. Co-Brokerage Value Props */}
       <section
         id="coop-model"
-        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               WHY M&A BROKERS CO-BROKE WITH <span className="text-emerald-500">RESALEHUB</span>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
@@ -74,9 +74,9 @@ export default function ConsultantsPage() {
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           <ScrollReveal delayMs={0} className="h-full">
-            <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
+            <div className="h-full bg-white rounded-2xl p-6 lg:p-8 border border-slate-200 shadow-xl">
               <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
                 <Handshake className="w-6 h-6" />
               </div>
@@ -90,7 +90,7 @@ export default function ConsultantsPage() {
           </ScrollReveal>
 
           <ScrollReveal delayMs={90} className="h-full">
-            <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
+            <div className="h-full bg-white rounded-2xl p-6 lg:p-8 border border-slate-200 shadow-xl">
               <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
                 <ShieldCheck className="w-6 h-6" />
               </div>
@@ -104,7 +104,7 @@ export default function ConsultantsPage() {
           </ScrollReveal>
 
           <ScrollReveal delayMs={180} className="h-full">
-            <div className="h-full bg-white rounded-2xl p-8 border border-slate-200 shadow-xl">
+            <div className="h-full bg-white rounded-2xl p-6 lg:p-8 border border-slate-200 shadow-xl">
               <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
                 <Award className="w-6 h-6" />
               </div>
@@ -120,45 +120,45 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 3. Commission Split Comparison Schedule */}
-      <section id="splits" className="py-20 bg-white border-y border-slate-200">
+      <section id="splits" className="py-14 sm:py-20 bg-white border-y border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
-            <div className="text-center mb-12">
-              <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+            <div className="text-center mb-10 sm:mb-12">
+              <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
                 COMMISSION SPLIT <span className="text-emerald-500">STRUCTURE</span>
               </h2>
             </div>
           </ScrollReveal>
 
           <ScrollReveal direction="up" delayMs={80}>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse rounded-2xl overflow-hidden shadow-xl border border-slate-200">
+            <div className="overflow-x-auto rounded-2xl shadow-xl border border-slate-200">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-950 text-white text-xs font-black uppercase tracking-wider">
-                    <th className="py-4 px-6">Transaction Enterprise Value</th>
-                    <th className="py-4 px-6">Total Success Fee</th>
-                    <th className="py-4 px-6 text-emerald-400">Your Co-Op Commission (50%)</th>
-                    <th className="py-4 px-6">Escrow Settlement</th>
+                  <tr className="bg-slate-950 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider whitespace-nowrap">
+                    <th className="py-3.5 px-4 sm:py-4 sm:px-6">Transaction Enterprise Value</th>
+                    <th className="py-3.5 px-4 sm:py-4 sm:px-6">Total Success Fee</th>
+                    <th className="py-3.5 px-4 sm:py-4 sm:px-6 text-emerald-400">Your Co-Op Commission (50%)</th>
+                    <th className="py-3.5 px-4 sm:py-4 sm:px-6">Escrow Settlement</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-xs text-slate-700 bg-white">
+                <tbody className="divide-y divide-slate-200 text-xs text-slate-700 bg-white whitespace-nowrap">
                   <tr className="hover:bg-slate-50">
-                    <td className="py-4 px-6 font-bold text-slate-900">$500,000 – $1,000,000</td>
-                    <td className="py-4 px-6">10.0% ($50k – $100k)</td>
-                    <td className="py-4 px-6 font-black text-emerald-600">$25,000 – $50,000</td>
-                    <td className="py-4 px-6">Direct Wire at Closing</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-bold text-slate-900">$500,000 – $1,000,000</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">10.0% ($50k – $100k)</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-black text-emerald-600">$25,000 – $50,000</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">Direct Wire at Closing</td>
                   </tr>
                   <tr className="hover:bg-slate-50">
-                    <td className="py-4 px-6 font-bold text-slate-900">$1,000,000 – $2,500,000</td>
-                    <td className="py-4 px-6">8.0% ($80k – $200k)</td>
-                    <td className="py-4 px-6 font-black text-emerald-600">$40,000 – $100,000</td>
-                    <td className="py-4 px-6">Direct Wire at Closing</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-bold text-slate-900">$1,000,000 – $2,500,000</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">8.0% ($80k – $200k)</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-black text-emerald-600">$40,000 – $100,000</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">Direct Wire at Closing</td>
                   </tr>
                   <tr className="hover:bg-slate-50">
-                    <td className="py-4 px-6 font-bold text-slate-900">$2,500,000+ (Multi-Unit)</td>
-                    <td className="py-4 px-6">6.0% – 7.0%</td>
-                    <td className="py-4 px-6 font-black text-emerald-600">$75,000 – $250,000+</td>
-                    <td className="py-4 px-6">Direct Wire at Closing</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-bold text-slate-900">$2,500,000+ (Multi-Unit)</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">6.0% – 7.0%</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-black text-emerald-600">$75,000 – $250,000+</td>
+                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">Direct Wire at Closing</td>
                   </tr>
                 </tbody>
               </table>
@@ -168,9 +168,9 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 4. Advisor Registration Form */}
-      <section id="register" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="register" className="py-14 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
-          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
+          <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
             <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
               JOIN AS CERTIFIED <span className="text-emerald-500">ADVISOR</span>

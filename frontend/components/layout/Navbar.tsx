@@ -40,32 +40,32 @@ export const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between gap-2 h-16 sm:h-20">
           
           {/* Brand Logo & Authority Badge */}
-          <Link href="/" className="flex items-center gap-3 group focus:outline-none">
-            <div className="w-11 h-11 rounded-xl bg-slate-950 flex items-center justify-center text-emerald-400 border border-slate-800 shadow-md group-hover:border-emerald-500/50 group-hover:shadow-emerald-500/10 transition-all">
-              <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none min-w-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-slate-950 flex items-center justify-center text-emerald-400 border border-slate-800 shadow-md group-hover:border-emerald-500/50 group-hover:shadow-emerald-500/10 transition-all">
+              <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-black text-xl tracking-tight text-slate-950 uppercase leading-none group-hover:text-emerald-600 transition-colors">
+            <div className="flex flex-col min-w-0">
+              <span className="font-black text-lg sm:text-xl tracking-tight text-slate-950 uppercase leading-none group-hover:text-emerald-600 transition-colors">
                 RESALE<span className="text-emerald-500">HUB</span>
               </span>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mt-1">
+              <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider sm:tracking-widest text-slate-400 mt-0.5 sm:mt-1 truncate">
                 Franchise M&A Brokerage
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-8">
+          <nav className="hidden lg:flex items-center lg:space-x-4 xl:space-x-8">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`text-xs font-extrabold uppercase tracking-widest transition-all duration-200 relative py-2 ${
+                  className={`text-[11px] xl:text-xs font-extrabold uppercase tracking-wider xl:tracking-widest whitespace-nowrap transition-all duration-200 relative py-2 ${
                     active
                       ? 'text-emerald-600'
                       : 'text-slate-700 hover:text-emerald-600'
@@ -178,7 +178,7 @@ export const Navbar = () => {
               <div className="flex items-center gap-3">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-4 xl:px-6 py-2 xl:py-2.5 rounded-full text-[11px] xl:text-xs font-extrabold uppercase tracking-wider xl:tracking-widest whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <Lock className="w-3.5 h-3.5 stroke-[2.5]" />
                   LOGIN / CREATE ACCOUNT
@@ -188,11 +188,11 @@ export const Navbar = () => {
           </div>
 
           {/* Mobile Menu Hamburger */}
-          <div className="flex lg:hidden items-center gap-3">
+          <div className="flex lg:hidden items-center gap-2 sm:gap-3 shrink-0">
             {!isAuthenticated && (
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-widest bg-emerald-500 text-white"
+                className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider sm:tracking-widest bg-emerald-500 text-white whitespace-nowrap"
               >
                 Login
               </Link>
@@ -211,7 +211,7 @@ export const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-4 pb-6 space-y-3 shadow-2xl">
+        <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-4 pb-6 space-y-3 shadow-2xl mobile-nav-drawer overflow-y-auto overscroll-contain">
           <div className="flex flex-col space-y-1">
             {NAV_ITEMS.map((item) => (
               <Link

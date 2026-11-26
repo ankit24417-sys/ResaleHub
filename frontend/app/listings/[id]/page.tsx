@@ -352,14 +352,14 @@ export default function ListingDetailPage() {
             <ChevronRight className="w-3 h-3 text-slate-600" />
             <span className="text-emerald-400">{listing.category}</span>
             <ChevronRight className="w-3 h-3 text-slate-600" />
-            <span className="truncate max-w-[200px] text-slate-300">
+            <span className="truncate max-w-[140px] sm:max-w-[240px] text-slate-300">
               {ndaSigned && listing.privateData ? listing.privateData.brandName : listing.publicTitle}
             </span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-500 text-slate-950">
                   {listing.category}
                 </span>
@@ -380,7 +380,7 @@ export default function ListingDetailPage() {
                 )}
               </div>
 
-              <h1 className="font-black text-2xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-white leading-tight">
+              <h1 className="font-black text-2xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-white leading-tight break-words">
                 {ndaSigned && listing.privateData ? (
                   <span>
                     {listing.privateData.brandName}{' '}
@@ -392,21 +392,21 @@ export default function ListingDetailPage() {
               </h1>
 
               {ndaSigned && listing.privateData && (
-                <p className="mt-2 text-xs text-slate-300 font-bold flex items-center gap-2">
-                  <Building className="w-4 h-4 text-emerald-400" />
-                  {listing.privateData.exactAddress}, {listing.privateData.city}, {listing.state} {listing.privateData.zipCode}
+                <p className="mt-2 text-xs text-slate-300 font-bold flex items-start sm:items-center gap-2">
+                  <Building className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+                  <span>{listing.privateData.exactAddress}, {listing.privateData.city}, {listing.state} {listing.privateData.zipCode}</span>
                 </p>
               )}
             </div>
 
             {/* Financial Header Box */}
-            <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 backdrop-blur-md min-w-[280px]">
+            <div className="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 backdrop-blur-md w-full md:w-auto md:min-w-[280px]">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Asking Price
                   </span>
-                  <span className="font-black text-2xl text-white tracking-tight">
+                  <span className="font-black text-xl sm:text-2xl text-white tracking-tight">
                     {formatCurrency(listing.askingPrice)}
                   </span>
                 </div>
@@ -414,7 +414,7 @@ export default function ListingDetailPage() {
                   <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Annual Cash Flow (SDE)
                   </span>
-                  <span className="font-black text-2xl text-emerald-400 tracking-tight">
+                  <span className="font-black text-xl sm:text-2xl text-emerald-400 tracking-tight">
                     {formatCurrency(listing.cashFlow)}
                   </span>
                 </div>
@@ -426,7 +426,7 @@ export default function ListingDetailPage() {
 
       {/* Notification Toast */}
       {notification && (
-        <div className="sticky top-24 z-50 max-w-xl mx-auto my-4 p-4 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shadow-2xl flex items-center justify-between animate-in fade-in">
+        <div className="sticky top-20 sm:top-24 z-50 max-w-xl mx-4 sm:mx-auto my-4 p-3.5 sm:p-4 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shadow-2xl flex items-center justify-between animate-in fade-in">
           <span>{notification}</span>
           <button onClick={() => setNotification(null)} className="ml-2 font-black">✕</button>
         </div>
@@ -489,16 +489,16 @@ export default function ListingDetailPage() {
       )}
 
       {/* 3. Main Body Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
           
           {/* Left Column: Summary, Highlights, VDR Data */}
-          <div className="lg:col-span-7 space-y-8">
+          <div className="lg:col-span-7 space-y-6 sm:space-y-8">
             
             {/* Operational Summary */}
             <ScrollReveal direction="up">
-              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
                 <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight">
                   EXECUTIVE BUSINESS SUMMARY
                 </h3>
@@ -530,18 +530,18 @@ export default function ListingDetailPage() {
 
             {/* UNLOCKED VIRTUAL DATA ROOM (When NDA is signed) */}
             {ndaSigned && listing.privateData ? (
-              <div className="space-y-8">
+              <div className="space-y-6 sm:space-y-8">
                 
                 {/* 1. Audited 3-Year P&L Breakdown Table */}
                 <ScrollReveal direction="up">
-                <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/20 shadow-2xl space-y-6">
-                  <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border-2 border-emerald-500/20 shadow-2xl space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
                     <div>
-                      <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
+                      <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
                         ANNUAL PROFIT & LOSS BREAKDOWN
                       </h3>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                    <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                       SDE Reconciled
                     </span>
                   </div>
@@ -614,14 +614,14 @@ export default function ListingDetailPage() {
 
                 {/* 2. Franchisor Transfer Requirements & Approval Stages */}
                 <ScrollReveal direction="up">
-                <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-6">
                   <div className="pb-4 border-b border-slate-100">
-                    <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
+                    <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
                       FRANCHISOR TRANSFER PROTOCOL
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
                     <div>
                       <span className="text-[10px] font-black uppercase text-slate-400 block">Transfer Fee</span>
                       <p className="font-black text-sm text-slate-900 mt-0.5">
@@ -659,8 +659,8 @@ export default function ListingDetailPage() {
                         '3. Corporate Interview & Brand Culture Evaluation',
                         '4. Final Franchise Agreement Sign-off & Escrow Settlement',
                       ].map((st, i) => (
-                        <div key={i} className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs font-bold text-slate-800">
-                          <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                        <div key={i} className="flex items-start sm:items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs font-bold text-slate-800">
+                          <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5 sm:mt-0" />
                           <span>{st}</span>
                         </div>
                       ))}
@@ -671,14 +671,14 @@ export default function ListingDetailPage() {
 
                 {/* 3. Real Estate Lease Specifications */}
                 <ScrollReveal direction="up">
-                <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-4">
                   <div className="pb-4 border-b border-slate-100">
-                    <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
+                    <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
                       COMMERCIAL LEASE TERMS
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
                       <span className="text-[10px] font-black text-slate-400 uppercase">Monthly Rent (NNN)</span>
                       <p className="font-black text-base text-slate-900 mt-0.5">
@@ -709,9 +709,9 @@ export default function ListingDetailPage() {
 
                 {/* 4. Downloadable Due Diligence Vault */}
                 <ScrollReveal direction="up">
-                <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-4">
                   <div className="pb-4 border-b border-slate-100">
-                    <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
+                    <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
                       DUE DILIGENCE DOSSIERS
                     </h3>
                   </div>
@@ -720,14 +720,14 @@ export default function ListingDetailPage() {
                     {listing.privateData.documents.map((doc, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200"
+                        className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 shrink-0 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
                             <FileText className="w-5 h-5" />
                           </div>
-                          <div>
-                            <p className="font-black text-xs text-slate-900 uppercase tracking-tight">
+                          <div className="min-w-0">
+                            <p className="font-black text-xs text-slate-900 uppercase tracking-tight break-words">
                               {doc.title}
                             </p>
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -755,14 +755,14 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Right Column: NDA Signing Pad OR Unlocked Deal Room Actions */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="sticky top-28">
+          <div className="lg:col-span-5 space-y-6 sm:space-y-8">
+            <div className="lg:sticky lg:top-24 xl:top-28">
               <ScrollReveal direction="left" delayMs={100}>
             {!ndaSigned ? (
               /* Digital NDA Execution Pad */
-              <div className="bg-white rounded-3xl p-8 border-2 border-emerald-500/40 shadow-2xl space-y-6">
+              <div className="bg-white rounded-3xl p-5 sm:p-8 border-2 border-emerald-500/40 shadow-2xl space-y-6">
                 <div>
-                  <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
+                  <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
                     EXECUTE NDA TO UNLOCK <span className="text-emerald-500">DATA ROOM</span>
                   </h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -791,7 +791,7 @@ export default function ListingDetailPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
                         Corporate Entity
@@ -881,9 +881,9 @@ export default function ListingDetailPage() {
               </div>
             ) : (
               /* Already Signed: Action Center & Contact Broker */
-              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6">
+              <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-6">
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                  <div className="w-10 h-10 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center">
                     <Check className="w-5 h-5 stroke-[3]" />
                   </div>
                   <div>
@@ -948,10 +948,10 @@ export default function ListingDetailPage() {
 
       {/* PROOF OF FUNDS UPDATE MODAL (FR-BUY-01) */}
       {proofModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-black text-lg text-slate-900 uppercase">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/75 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white rounded-3xl p-5 sm:p-8 max-w-md w-full my-auto border border-slate-200 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <h3 className="font-black text-base sm:text-lg text-slate-900 uppercase">
                 SUBMIT PROOF OF FUNDS
               </h3>
               <button
@@ -1003,7 +1003,7 @@ export default function ListingDetailPage() {
                 </div>
               </div>
 
-              <div className="pt-2 flex gap-3">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row gap-3">
                 <button
                   type="button"
                   onClick={() => setProofModalOpen(false)}
@@ -1026,11 +1026,11 @@ export default function ListingDetailPage() {
 
       {/* PURCHASE OFFER (LOI) SUBMISSION MODAL */}
       {offerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl p-8 max-w-lg w-full border border-slate-200 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/75 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white rounded-3xl p-5 sm:p-8 max-w-lg w-full my-auto border border-slate-200 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
-                <h3 className="font-black text-xl text-slate-900 uppercase">
+                <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase">
                   SUBMIT PURCHASE OFFER (LOI)
                 </h3>
               </div>
@@ -1053,7 +1053,7 @@ export default function ListingDetailPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmitOffer} className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
                       Offer Purchase Price ($ USD)
@@ -1081,7 +1081,7 @@ export default function ListingDetailPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
                       Financing Structure

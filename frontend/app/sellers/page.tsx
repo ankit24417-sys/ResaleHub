@@ -67,16 +67,16 @@ export default function SellersPage() {
         subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
         bgImageUrl="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=80"
       >
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <Link
             href="/seller/create"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             LAUNCH SELLER STUDIO
           </Link>
           <a
             href="#calculator"
-            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
           >
             FREE VALUATION CALCULATOR
           </a>
@@ -86,13 +86,13 @@ export default function SellersPage() {
       {/* 2. Interactive Valuation Calculator */}
       <section
         id="calculator"
-        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           
           <ScrollReveal direction="right" className="lg:col-span-5">
             <div className="space-y-5">
-              <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
+              <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
                 ESTIMATE YOUR <span className="text-emerald-500">RESALE VALUE</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
@@ -113,7 +113,7 @@ export default function SellersPage() {
 
           {/* Calculator Card */}
           <ScrollReveal direction="left" delayMs={100} className="lg:col-span-7">
-            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-2xl">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-2xl">
             <div className="space-y-6">
               
               {/* Annual Gross Revenue */}
@@ -163,7 +163,7 @@ export default function SellersPage() {
                 <label className="text-xs font-black uppercase tracking-wider text-slate-900 block mb-2">
                   Industry Multiple Benchmark
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                   {[
                     { label: 'QSR / Food', val: 3.5 },
                     { label: 'Fitness & Auto', val: 3.2 },
@@ -186,11 +186,11 @@ export default function SellersPage() {
               </div>
 
               {/* Valuation Result Panel */}
-              <div className="pt-6 border-t border-slate-100 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+              <div className="pt-5 sm:pt-6 border-t border-slate-100 bg-slate-50 p-4 sm:p-6 rounded-2xl border border-slate-100">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block mb-1">
                   Estimated Resale Market Valuation
                 </span>
-                <p className="font-black text-3xl sm:text-4xl text-slate-900 tracking-tight">
+                <p className="font-black text-2xl sm:text-4xl text-slate-900 tracking-tight">
                   {formatCurrency(averageVal)}
                 </p>
                 <p className="text-xs font-bold text-emerald-600 mt-1">
@@ -221,13 +221,13 @@ export default function SellersPage() {
       </section>
 
       {/* 3. Blind Listing Privacy Guarantees */}
-      <section className="py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+      <section className="py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
+            <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+              <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                 4 NON-NEGOTIABLE{' '}
                 <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
                   PRIVACY SHIELDS
@@ -301,16 +301,16 @@ export default function SellersPage() {
       </section>
 
       {/* 4. Seller Process Timeline */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               THE 60-DAY SELLER <span className="text-emerald-500">ROADMAP</span>
             </h2>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {timelineSteps.map((s, idx) => (
             <ScrollReveal key={idx} delayMs={idx * 80} className="h-full">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200 shadow-lg relative flex flex-col justify-between">
@@ -336,7 +336,7 @@ export default function SellersPage() {
 
         {/* Studio Launch CTA Box */}
         <ScrollReveal direction="scale" delayMs={80}>
-          <div className="mt-16 bg-slate-950 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+          <div className="mt-12 sm:mt-16 bg-slate-950 rounded-3xl p-6 sm:p-10 lg:p-12 text-white text-center shadow-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
           <div className="relative z-10 max-w-2xl mx-auto">
             <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
@@ -348,10 +348,10 @@ export default function SellersPage() {
             <p className="mt-3 text-xs sm:text-sm text-slate-300">
               Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.
             </p>
-            <div className="mt-8">
+            <div className="mt-7 sm:mt-8">
               <Link
                 href="/seller/create"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
               >
                 <span>LAUNCH SELLER LISTING STUDIO</span>
                 <ArrowRight className="w-4 h-4 stroke-[3]" />

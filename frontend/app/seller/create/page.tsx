@@ -282,21 +282,21 @@ export default function SellerCreatePage() {
         bgImageUrl="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80"
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         
         {/* Step Progression Bar */}
         <ScrollReveal direction="down">
-          <div className="mb-12">
-            <div className="grid grid-cols-5 gap-2 sm:gap-4 text-center">
+          <div className="mb-8 sm:mb-12">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-4 text-center">
               {stepsHeader.map((s) => (
-                <div key={s.num} className="space-y-2">
+                <div key={s.num} className="space-y-1.5 sm:space-y-2">
                   <div
                     className={`h-2 rounded-full transition-all ${
                       currentStep >= s.num ? 'bg-emerald-500' : 'bg-slate-200'
                     }`}
                   />
                   <span
-                    className={`text-[10px] font-black uppercase tracking-wider block truncate ${
+                    className={`hidden sm:block text-[10px] font-black uppercase tracking-wider truncate ${
                       currentStep === s.num ? 'text-slate-900' : 'text-slate-400'
                     }`}
                   >
@@ -305,12 +305,15 @@ export default function SellerCreatePage() {
                 </div>
               ))}
             </div>
+            <p className="sm:hidden mt-2 text-center text-[11px] font-black uppercase tracking-wider text-slate-700">
+              Step {currentStep} of {stepsHeader.length}: {stepsHeader[currentStep - 1]?.title}
+            </p>
           </div>
         </ScrollReveal>
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-8 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold flex items-center gap-2">
+          <div className="mb-6 sm:mb-8 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
@@ -318,7 +321,7 @@ export default function SellerCreatePage() {
 
         {/* Wizard Card Surface */}
         <ScrollReveal direction="up" delayMs={80}>
-          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl">
+          <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl">
           
           {/* STEP 1: BLIND TEASER IDENTITY */}
           {currentStep === 1 && (
@@ -327,7 +330,7 @@ export default function SellerCreatePage() {
                 <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
                   Step 1 of 5
                 </span>
-                <h3 className="font-black text-2xl text-slate-900 uppercase tracking-tight">
+                <h3 className="font-black text-xl sm:text-2xl text-slate-900 uppercase tracking-tight">
                   PUBLIC BLIND TEASER IDENTITY
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
@@ -580,7 +583,7 @@ export default function SellerCreatePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
                     City
@@ -827,7 +830,7 @@ export default function SellerCreatePage() {
                       {formData.exactAddress}, {formData.city}
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     <div className="p-2.5 rounded-lg bg-white border border-emerald-100">
                       <span className="text-[9px] font-black uppercase text-slate-400 block">Asking Price</span>
                       <span className="font-black text-slate-900">${Number(formData.askingPrice).toLocaleString()}</span>
@@ -851,25 +854,25 @@ export default function SellerCreatePage() {
           )}
 
           {/* Wizard Action Controls */}
-          <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+          <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
             {currentStep > 1 ? (
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs uppercase tracking-wider transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs uppercase tracking-wider transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
               </button>
             ) : (
-              <div />
+              <div className="hidden sm:block" />
             )}
 
             {currentStep < 5 ? (
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all shadow-md"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all shadow-md"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -879,7 +882,7 @@ export default function SellerCreatePage() {
                 type="button"
                 disabled={submitting}
                 onClick={handlePublish}
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest transition-all shadow-xl disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest transition-all shadow-xl disabled:opacity-50"
               >
                 {submitting ? (
                   <span>Publishing Listing...</span>

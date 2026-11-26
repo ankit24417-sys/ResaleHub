@@ -78,16 +78,16 @@ export default function BuyersPage() {
         subtitle="Skip ground-up delays. Acquire established, cash-flowing franchise resale operations with existing customer bases, tenured staff, and immediate cash distributions."
         bgImageUrl="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1920&q=80"
       >
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <Link
             href="/#listings-grid"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             BROWSE ACTIVE RESALES
           </Link>
           <Link
             href="/login"
-            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
           >
             VERIFY BUYER PROFILE
           </Link>
@@ -97,11 +97,11 @@ export default function BuyersPage() {
       {/* 2. Step-by-Step Buyer Onboarding Flow */}
       <section
         id="buyer-guide"
-        className="scroll-mt-20 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               THE 4-STEP BUYER <span className="text-emerald-500">ONBOARDING GUIDE</span>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
@@ -110,12 +110,12 @@ export default function BuyersPage() {
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-8">
           {steps.map((st, idx) => {
             const Icon = st.icon;
             return (
               <ScrollReveal key={st.num} delayMs={idx * 80} className="h-full">
-                <div className="h-full bg-white rounded-2xl p-7 border border-slate-100 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between">
+                <div className="h-full bg-white rounded-2xl p-6 sm:p-7 border border-slate-100 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-6">
                       <span className="text-2xl font-black text-emerald-600 tracking-tight">
@@ -206,10 +206,10 @@ export default function BuyersPage() {
       </section>
 
       {/* 4. Buyer FAQ Section */}
-      <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-14 sm:py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
-          <div className="text-center mb-12">
-            <h2 className="font-black text-3xl text-slate-900 uppercase tracking-tight">
+          <div className="text-center mb-10 sm:mb-12">
+            <h2 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
               BUYING A FRANCHISE RESALE <span className="text-emerald-500">FAQ</span>
             </h2>
           </div>
@@ -217,9 +217,9 @@ export default function BuyersPage() {
 
         <div className="space-y-4">
           <ScrollReveal delayMs={0}>
-            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-md">
-              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" />
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-100 shadow-md">
+              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-start sm:items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
                 Why buy an existing franchise resale instead of starting a new location?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -229,9 +229,9 @@ export default function BuyersPage() {
           </ScrollReveal>
 
           <ScrollReveal delayMs={80}>
-            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-md">
-              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" />
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-100 shadow-md">
+              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-start sm:items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
                 Who pays the franchisor transfer fee?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -241,9 +241,9 @@ export default function BuyersPage() {
           </ScrollReveal>
 
           <ScrollReveal delayMs={160}>
-            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-md">
-              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" />
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-100 shadow-md">
+              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-start sm:items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
                 What documents will I receive in the Virtual Data Room?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -254,10 +254,10 @@ export default function BuyersPage() {
         </div>
 
         <ScrollReveal delayMs={100}>
-          <div className="mt-12 text-center">
+          <div className="mt-10 sm:mt-12 text-center">
             <Link
               href="/#listings-grid"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
             >
               <span>VIEW ACTIVE BLIND RESALES</span>
               <ArrowRight className="w-4 h-4 stroke-[3]" />

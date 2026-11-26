@@ -26,6 +26,31 @@
   }
 }
 
+/* Prevent horizontal overflow without breaking position: sticky on Navbar & side panels */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Consistent viewport-filling hero height across mobile address bars (dvh), tablets, and laptops */
+.hero-viewport-height {
+  min-height: calc(100vh - 4rem);
+  min-height: calc(100dvh - 4rem);
+}
+
+.mobile-nav-drawer {
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+}
+
+@media (min-width: 640px) {
+  .hero-viewport-height {
+    min-height: calc(100vh - 5rem);
+    min-height: calc(100dvh - 5rem);
+  }
+}
+
 @layer utilities {
   /* Landing hero central emerald-to-teal spotlight over deep dark slate vignette */
   .bg-landing-hero-gradient {

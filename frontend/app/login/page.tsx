@@ -147,7 +147,7 @@ function LoginContent() {
           <Sparkles className="w-3.5 h-3.5" />
           <span>Instant Demo Quick-Switch</span>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => handleDemoClick('buyer')}
@@ -193,7 +193,7 @@ function LoginContent() {
 
       {/* Main Form Surface */}
       <ScrollReveal direction="up" delayMs={160}>
-        <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-2xl">
+        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-2xl">
         {activeTab === 'login' ? (
           /* LOGIN FORM */
           <form onSubmit={handleLoginSubmit} className="space-y-4">
@@ -316,7 +316,7 @@ function LoginContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
                   Your Primary Role
@@ -347,7 +347,7 @@ function LoginContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
                   Liquid Capital
@@ -415,7 +415,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="hero-viewport-height bg-slate-950 flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Unsplash Backdrop with Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity transform scale-105 pointer-events-none"

@@ -71,17 +71,17 @@ export const SearchFilters = ({
     filters.priceRange !== 'All Prices';
 
   return (
-    <div className="-mt-10 md:-mt-14 relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
+    <div className="-mt-8 sm:-mt-10 md:-mt-14 relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
       <ScrollReveal direction="up" delayMs={80}>
         <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 md:p-6 transition-all">
         
         {/* Top Control Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
               <Filter className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 FILTER CONFIDENTIAL RESALES
               </h3>
@@ -94,7 +94,7 @@ export const SearchFilters = ({
           {hasActiveFilters && (
             <button
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 hover:text-rose-600 transition-colors"
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 hover:text-rose-600 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -103,10 +103,10 @@ export const SearchFilters = ({
         </div>
 
         {/* Filter Input Grid */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-5 gap-3">
           
           {/* Keyword Search */}
-          <div className="relative">
+          <div className="relative md:col-span-3 lg:col-span-1">
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Keyword Search
             </label>
@@ -123,7 +123,7 @@ export const SearchFilters = ({
           </div>
 
           {/* Category Dropdown */}
-          <div>
+          <div className="md:col-span-3 lg:col-span-1">
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Sector / Category
             </label>
@@ -147,7 +147,7 @@ export const SearchFilters = ({
           </div>
 
           {/* Franchise Brand Dropdown (FR-BUY-03) */}
-          <div>
+          <div className="md:col-span-2 lg:col-span-1">
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Franchise Brand
             </label>
@@ -171,7 +171,7 @@ export const SearchFilters = ({
           </div>
 
           {/* State / Region Dropdown */}
-          <div>
+          <div className="md:col-span-2 lg:col-span-1">
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Target State
             </label>
@@ -195,7 +195,7 @@ export const SearchFilters = ({
           </div>
 
           {/* Price Range Filter */}
-          <div>
+          <div className="sm:col-span-2 md:col-span-2 lg:col-span-1">
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Asking Price Tier
             </label>

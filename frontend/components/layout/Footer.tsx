@@ -9,7 +9,7 @@ export const Footer = () => {
       {/* Top Value Assurance Ribbon */}
       <div className="border-b border-slate-900 bg-slate-900/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center md:text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center md:text-left">
             <ScrollReveal delayMs={0}>
               <div className="flex items-center gap-3 justify-center md:justify-start">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -62,12 +62,12 @@ export const Footer = () => {
       </div>
 
       {/* Main Sitemap Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <ScrollReveal direction="up" delayMs={60}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 sm:gap-10">
           
           {/* Brand Info & Mission */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="sm:col-span-2 md:col-span-3 lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 border border-slate-700">
                 <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
@@ -205,9 +205,9 @@ export const Footer = () => {
           <p className="leading-relaxed">
             <strong className="text-slate-400">Brokerage & Compliance Disclaimer:</strong> ResaleHub is a specialized commercial M&A marketing and transaction platform. All franchise listing summaries and teaser financials are provided by sellers and certified by third-party accountants. Prospective buyers must execute a binding Non-Disclosure Agreement (NDA) and conduct independent accounting, operational, and legal due diligence before making any purchase commitment. All brand trademarks (e.g. Jersey Mike's, Anytime Fitness, AAMCO) are the proprietary property of their respective franchisors.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 text-center sm:text-left">
             <p>© {new Date().getFullYear()} ResaleHub Technologies LLC / FranTransfer. All rights reserved.</p>
-            <div className="flex items-center space-x-6 text-slate-400">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-6 gap-y-2 text-slate-400">
               <Link href="/resources" className="hover:text-emerald-400">Privacy Policy</Link>
               <Link href="/resources" className="hover:text-emerald-400">Terms of Service</Link>
               <Link href="/resources" className="hover:text-emerald-400">Digital NDA Agreement</Link>

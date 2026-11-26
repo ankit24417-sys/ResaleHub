@@ -21,7 +21,7 @@ export const PageHeader = ({
   return (
     <div
       className={`relative bg-slate-950 overflow-hidden border-b border-slate-900 ${
-        fullHeight ? 'min-h-[calc(100vh-5rem)] flex items-center justify-center' : ''
+        fullHeight ? 'hero-viewport-height flex items-center justify-center' : ''
       }`}
     >
       {/* Background Unsplash image with dark slate gradient & luminosity overlay */}
@@ -34,11 +34,11 @@ export const PageHeader = ({
       {/* Hero Content */}
       <div
         className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center ${
-          fullHeight ? 'py-12 md:py-16' : 'py-20 lg:py-24'
+          fullHeight ? 'py-10 sm:py-14 md:py-16' : 'py-14 sm:py-20 lg:py-24'
         }`}
       >
         <ScrollReveal direction="up" durationMs={650}>
-          <h1 className="font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-tight max-w-4xl mx-auto">
+          <h1 className="font-black text-[26px] sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-[1.12] max-w-4xl mx-auto break-words">
             {title}{' '}
             {highlightWord && (
               <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
@@ -47,11 +47,11 @@ export const PageHeader = ({
             )}
           </h1>
 
-          <p className="mt-5 text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto font-medium leading-relaxed">
+          <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto font-medium leading-relaxed">
             {subtitle}
           </p>
 
-          {children && <div className="mt-8 flex justify-center">{children}</div>}
+          {children && <div className="mt-7 sm:mt-8 flex justify-center w-full">{children}</div>}
         </ScrollReveal>
       </div>
     </div>

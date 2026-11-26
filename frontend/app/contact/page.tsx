@@ -40,16 +40,16 @@ export default function ContactPage() {
         subtitle="Speak directly with licensed franchise intermediaries, certified business appraisers, and franchisor transfer directors in complete confidence."
         bgImageUrl="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1920&q=80"
       >
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
             href="#inquiry-form"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             SEND CONFIDENTIAL INQUIRY
           </a>
           <a
             href="tel:+18008407372"
-            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
           >
             CALL +1 (800) 840-7372
           </a>
@@ -58,13 +58,13 @@ export default function ContactPage() {
 
       <div
         id="contact-content"
-        className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20"
+        className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20"
       >
         {/* Security & Compliance Badges Strip */}
-        <div className="mb-12 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+        <div className="mb-10 sm:mb-12 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center">
           <ScrollReveal delayMs={0}>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
-              <Lock className="w-5 h-5 text-emerald-500" />
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-start sm:justify-center gap-3">
+              <Lock className="w-5 h-5 text-emerald-500 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-black uppercase text-slate-900 tracking-wider">256-Bit Encrypted VDR</p>
                 <p className="text-[10px] text-slate-500 font-medium">Bank-grade digital data rooms</p>
@@ -73,8 +73,8 @@ export default function ContactPage() {
           </ScrollReveal>
 
           <ScrollReveal delayMs={80}>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-emerald-500" />
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-start sm:justify-center gap-3">
+              <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-black uppercase text-slate-900 tracking-wider">SOC-2 Type II Certified</p>
                 <p className="text-[10px] text-slate-500 font-medium">Audited information security controls</p>
@@ -83,8 +83,8 @@ export default function ContactPage() {
           </ScrollReveal>
 
           <ScrollReveal delayMs={160}>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3">
-              <Award className="w-5 h-5 text-emerald-500" />
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-start sm:justify-center gap-3">
+              <Award className="w-5 h-5 text-emerald-500 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-black uppercase text-slate-900 tracking-wider">IBBA & M&A Source Member</p>
                 <p className="text-[10px] text-slate-500 font-medium">Certified business intermediary standards</p>
@@ -93,7 +93,7 @@ export default function ContactPage() {
           </ScrollReveal>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           
           {/* Contact Details & Regional Offices */}
           <ScrollReveal direction="right" className="lg:col-span-5">
@@ -136,7 +136,7 @@ export default function ContactPage() {
               <h4 className="text-xs font-black uppercase tracking-widest text-slate-900 mb-4">
                 Regional M&A Hubs
               </h4>
-              <div className="grid grid-cols-2 gap-4 text-xs text-slate-600">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs text-slate-600">
                 <div className="p-4 rounded-xl bg-slate-100 border border-slate-200">
                   <p className="font-black text-slate-900 uppercase">New York City</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">100 Wall St, 24th Floor</p>
@@ -163,7 +163,7 @@ export default function ContactPage() {
           <ScrollReveal direction="left" delayMs={100} className="lg:col-span-7">
             <div
               id="inquiry-form"
-              className="scroll-mt-24 bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-2xl"
+              className="scroll-mt-24 bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl"
             >
             {submitted ? (
               <div className="text-center py-16 space-y-4">

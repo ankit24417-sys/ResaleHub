@@ -78,23 +78,23 @@ export const TerritoryMap = ({
   const formattedLng = `${Math.abs(projected.centroidLng).toFixed(4)}° ${projected.centroidLng >= 0 ? 'E' : 'W'}`;
 
   return (
-    <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-4">
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
         <div>
-          <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
+          <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
             GEOJSON SPATIAL BOUNDARY
           </h3>
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <Shield className="w-3 h-3" />
+            <Shield className="w-3 h-3 shrink-0" />
             {brandName} Protected Rights
           </span>
         </div>
       </div>
 
       {/* Styled Spatial Territory Map Container */}
-      <div className="relative h-72 sm:h-80 w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex flex-col justify-between p-6">
+      <div className="relative min-h-[18rem] sm:min-h-[20rem] w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex flex-col justify-between gap-3 p-4 sm:p-6">
         {/* Subtle Map Grid Pattern */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#3341551a_1px,transparent_1px),linear-gradient(to_bottom,#3341551a_1px,transparent_1px)] bg-[size:2rem_2rem] pointer-events-none" />
 
@@ -132,23 +132,23 @@ export const TerritoryMap = ({
         </svg>
 
         {/* Top Info Overlay */}
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <div className="bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 text-xs">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-slate-900/90 backdrop-blur-md px-3 sm:px-3.5 py-2 rounded-xl border border-slate-800 text-xs">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">
               Market Corridor
             </span>
             <p className="font-bold text-white flex items-center gap-1.5 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+              <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               {region}
             </p>
           </div>
 
-          <div className="bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 text-right text-xs">
+          <div className="bg-slate-900/90 backdrop-blur-md px-3 sm:px-3.5 py-2 rounded-xl border border-slate-800 sm:text-right text-xs">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">
               Boundary Type
             </span>
-            <p className="font-bold text-emerald-400 flex items-center gap-1 justify-end mt-0.5">
-              <Layers className="w-3.5 h-3.5" />
+            <p className="font-bold text-emerald-400 flex items-center gap-1 sm:justify-end mt-0.5">
+              <Layers className="w-3.5 h-3.5 shrink-0" />
               GeoJSON 2dsphere ({projected.vertexCount} pts)
             </p>
           </div>
@@ -156,7 +156,7 @@ export const TerritoryMap = ({
 
         {/* Center Target Indicator */}
         <div className="relative z-10 text-center pointer-events-none">
-          <div className="inline-block bg-slate-950/90 backdrop-blur-md px-4 py-1.5 rounded-full border border-emerald-500/40 shadow-lg text-[11px] font-bold text-slate-200">
+          <div className="inline-block bg-slate-950/90 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-full border border-emerald-500/40 shadow-lg text-[10px] sm:text-[11px] font-bold text-slate-200">
             Store Location & Protected Non-Compete Buffer (~{projected.spanKm} km span)
           </div>
         </div>
