@@ -73,8 +73,6 @@ export default function BuyersPage() {
       {/* 1. Unsplash Executive Backdrop Hero Header */}
       <PageHeader
         fullHeight
-        scrollTarget="#buyer-guide"
-        scrollLabel="Scroll Down for Onboarding & Qualification ↓"
         title="BUYER RESALE"
         highlightWord="SERVICES"
         subtitle="Skip ground-up delays. Acquire established, cash-flowing franchise resale operations with existing customer bases, tenured staff, and immediate cash distributions."

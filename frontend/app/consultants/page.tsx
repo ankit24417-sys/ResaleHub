@@ -37,8 +37,6 @@ export default function ConsultantsPage() {
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
-        scrollTarget="#coop-model"
-        scrollLabel="Scroll Down for Commission Splits & Registration ↓"
         title="BROKER & CONSULTANT"
         highlightWord="PARTNERSHIPS"
         subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."

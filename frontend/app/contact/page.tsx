@@ -40,35 +40,18 @@ export default function ContactPage() {
         subtitle="Speak directly with licensed franchise intermediaries, certified business appraisers, and franchisor transfer directors in complete confidence."
         bgImageUrl="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80"
       >
-        <div className="flex flex-col items-center gap-8">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <a
-              href="#inquiry-form"
-              className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
-            >
-              SEND CONFIDENTIAL INQUIRY
-            </a>
-            <a
-              href="tel:+18008407372"
-              className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
-            >
-              CALL +1 (800) 840-7372
-            </a>
-          </div>
-
+        <div className="flex flex-col sm:flex-row gap-4">
           <a
-            href="#contact-content"
-            className="inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-emerald-400 transition-colors"
+            href="#inquiry-form"
+            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-emerald-500" />
-              Mon–Fri 8AM–7PM EST
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-500" />
-              NYC • Denver • Austin • DFW
-            </span>
-            <span className="text-emerald-400">Scroll Down for Offices &amp; Form ↓</span>
+            SEND CONFIDENTIAL INQUIRY
+          </a>
+          <a
+            href="tel:+18008407372"
+            className="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+          >
+            CALL +1 (800) 840-7372
           </a>
         </div>
       </PageHeader>

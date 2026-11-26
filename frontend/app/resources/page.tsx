@@ -64,8 +64,6 @@ export default function ResourcesPage() {
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
-        scrollTarget="#resources-guides"
-        scrollLabel="Scroll Down for Guides, NDA & FAQ ↓"
         title="FRANCHISE RESALE"
         highlightWord="KNOWLEDGE CENTER"
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."

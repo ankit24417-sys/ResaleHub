@@ -71,8 +71,6 @@ export default function FranchisorsPage() {
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
-        scrollTarget="#brand-governance"
-        scrollLabel="Scroll Down for Pipeline & Portal Demo ↓"
         title="CORPORATE TRANSFER"
         highlightWord="MANAGEMENT"
         subtitle="Protect system-wide brand equity and eliminate dark store risk. Centralize candidate audits, transfer approvals, and fee collections in one automated portal."

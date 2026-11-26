@@ -62,8 +62,6 @@ export default function SellersPage() {
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
-        scrollTarget="#calculator"
-        scrollLabel="Scroll Down for Valuation & Privacy Roadmap ↓"
         title="SELL YOUR FRANCHISE"
         highlightWord="CONFIDENTIALLY"
         subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
