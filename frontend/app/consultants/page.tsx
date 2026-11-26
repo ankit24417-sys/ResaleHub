@@ -33,7 +33,7 @@ export default function ConsultantsPage() {
   };
 
   return (
-    <div className="bg-surface-gradient">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
@@ -45,7 +45,7 @@ export default function ConsultantsPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#register"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
             REGISTER AS ADVISOR
           </a>
@@ -120,7 +120,7 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 3. Commission Split Comparison Schedule */}
-      <section id="splits" className="py-20 bg-section-tint border-y border-slate-200">
+      <section id="splits" className="py-20 bg-white border-y border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="text-center mb-12">

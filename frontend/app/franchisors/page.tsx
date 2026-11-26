@@ -67,7 +67,7 @@ export default function FranchisorsPage() {
   ];
 
   return (
-    <div className="bg-surface-gradient">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
@@ -79,7 +79,7 @@ export default function FranchisorsPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#demo-form"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
             REQUEST CORPORATE DEMO
           </a>
@@ -154,7 +154,7 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 3. 6-Stage Approval Workflow */}
-      <section id="workflow" className="py-20 bg-dark-section-gradient text-white border-y border-slate-900">
+      <section id="workflow" className="py-20 bg-slate-950 text-white border-y border-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">

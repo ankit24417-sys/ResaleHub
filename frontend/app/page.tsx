@@ -104,7 +104,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-gradient">
+    <div className="min-h-screen bg-slate-50">
       
       {/* 1. Hero Banner */}
       <HeroBanner />
@@ -203,20 +203,24 @@ export default function HomePage() {
       </section>
 
       {/* 4. The 3-Tier Confidentiality Protocol */}
-      <section className="bg-dark-section-gradient py-24 text-white border-y border-slate-900 relative overflow-hidden">
+      <section className="bg-slate-950 py-24 text-white border-y border-slate-900 relative overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-luminosity"
+          className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')",
           }}
         />
+        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="font-black text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight">
-                HOW RESALEHUB GUARDS <span className="text-emerald-500">CONFIDENTIALITY</span>
+                HOW RESALEHUB GUARDS{' '}
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                  CONFIDENTIALITY
+                </span>
               </h2>
               <p className="mt-4 text-sm sm:text-base text-slate-400 font-medium">
                 We eliminate the catastrophic risks of leaked listings. Your employees, customers, and competitors never learn you are selling until closing.
@@ -421,11 +425,15 @@ export default function HomePage() {
       </section>
 
       {/* 6. Bottom Institutional CTA Strip */}
-      <section className="bg-dark-section-gradient py-16 text-center border-t border-slate-900 text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <section className="bg-slate-950 py-16 text-center border-t border-slate-900 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6">
           <ScrollReveal direction="up">
             <h2 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
-              READY TO ACQUIRE OR EXIT A <span className="text-emerald-500">FRANCHISE?</span>
+              READY TO ACQUIRE OR EXIT A{' '}
+              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                FRANCHISE?
+              </span>
             </h2>
             <p className="mt-3 text-xs sm:text-sm text-slate-300 font-medium">
               Join over 1,200 verified buyers and franchise owners conducting confidential transactions.
@@ -433,7 +441,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/login"
-                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/20 transition-all"
               >
                 Create Confidential Account
               </Link>

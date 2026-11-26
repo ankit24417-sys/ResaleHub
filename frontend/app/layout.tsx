@@ -33,7 +33,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={montserrat.variable}>
-      <body className="font-sans antialiased bg-surface-gradient text-slate-900 flex flex-col min-h-screen selection:bg-emerald-500 selection:text-white">
+      <body className="font-sans antialiased bg-slate-50 text-slate-900 flex flex-col min-h-screen selection:bg-emerald-500 selection:text-white">
         <AuthProvider>
           <Navbar />
           <main className="flex-grow">{children}</main>

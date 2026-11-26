@@ -60,7 +60,7 @@ export default function ResourcesPage() {
   };
 
   return (
-    <div className="bg-surface-gradient">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
@@ -72,7 +72,7 @@ export default function ResourcesPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#resources-guides"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
             BROWSE GUIDES &amp; REPORTS
           </a>
@@ -144,7 +144,7 @@ export default function ResourcesPage() {
       </section>
 
       {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="py-20 bg-dark-section-gradient text-white border-y border-slate-900">
+      <section id="nda-terms" className="py-20 bg-slate-950 text-white border-y border-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             

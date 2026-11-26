@@ -109,7 +109,7 @@ export default function SellerOffersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-gradient">
+    <div className="min-h-screen bg-slate-50">
       <PageHeader
         title="PURCHASE OFFERS &"
         highlightWord="LOI PIPELINE"

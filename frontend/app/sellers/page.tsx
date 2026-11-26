@@ -58,7 +58,7 @@ export default function SellersPage() {
   ];
 
   return (
-    <div className="bg-surface-gradient">
+    <div className="bg-slate-50">
       {/* 1. Hero Header */}
       <PageHeader
         fullHeight
@@ -70,7 +70,7 @@ export default function SellersPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
             href="/seller/create"
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
             LAUNCH SELLER STUDIO
           </Link>
@@ -221,7 +221,7 @@ export default function SellersPage() {
       </section>
 
       {/* 3. Blind Listing Privacy Guarantees */}
-      <section className="py-20 bg-dark-section-gradient text-white border-y border-slate-900">
+      <section className="py-20 bg-slate-950 text-white border-y border-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up">
@@ -332,7 +332,7 @@ export default function SellersPage() {
 
         {/* Studio Launch CTA Box */}
         <ScrollReveal direction="scale" delayMs={80}>
-          <div className="mt-16 bg-dark-section-gradient border border-emerald-500/20 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+          <div className="mt-16 bg-gradient-to-r from-slate-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
           <div className="relative z-10 max-w-2xl mx-auto">
             <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
               READY TO BUILD YOUR <span className="text-emerald-500">BLIND LISTING?</span>
@@ -343,7 +343,7 @@ export default function SellersPage() {
             <div className="mt-8">
               <Link
                 href="/seller/create"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
               >
                 <span>LAUNCH SELLER LISTING STUDIO</span>
                 <ArrowRight className="w-4 h-4 stroke-[3]" />

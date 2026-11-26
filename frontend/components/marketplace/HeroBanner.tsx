@@ -10,22 +10,24 @@ export const HeroBanner = () => {
     <section className="relative bg-slate-950 overflow-hidden pt-12 pb-24 md:pb-32 border-b border-slate-900">
       {/* Background Unsplash Container with Luminosity Blend & Gradient */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
+        className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
         style={{
           backgroundImage:
             "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80')",
         }}
       />
-      <div className="absolute inset-0 bg-hero-gradient pointer-events-none" />
+      <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
 
       {/* Decorative Grid Lines */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b0a_1px,transparent_1px),linear-gradient(to_bottom,#1e293b0a_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Main Headline with Montserrat Hierarchy & Emerald Anchor */}
+        {/* Main Headline with Montserrat Hierarchy & Emerald-Cyan Gradient Anchor */}
         <h1 className="font-black text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white uppercase tracking-tight leading-[1.08] max-w-5xl mx-auto">
           THE INSTITUTIONAL PLATFORM FOR{' '}
-          <span className="text-emerald-500">FRANCHISE RESALES</span>
+          <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+            FRANCHISE RESALES
+          </span>
         </h1>
 
         {/* Subtitle */}
@@ -38,7 +40,7 @@ export const HeroBanner = () => {
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
             href="#listings-grid"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-500/20 hover:shadow-emerald-500/40 transition-all duration-200 hover:-translate-y-0.5"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 hover:shadow-cyan-400/35 transition-all duration-200 hover:-translate-y-0.5"
           >
             BROWSE ACTIVE RESALES
             <ArrowRight className="w-4 h-4 stroke-[3]" />
