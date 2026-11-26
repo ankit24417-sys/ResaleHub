@@ -6,6 +6,7 @@ interface PageHeaderProps {
   highlightWord?: string;
   subtitle: string;
   bgImageUrl?: string;
+  fullHeight?: boolean;
   children?: ReactNode;
 }
 
@@ -14,10 +15,15 @@ export const PageHeader = ({
   highlightWord,
   subtitle,
   bgImageUrl = 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80',
+  fullHeight = false,
   children,
 }: PageHeaderProps) => {
   return (
-    <div className="relative bg-slate-950 overflow-hidden border-b border-slate-900">
+    <div
+      className={`relative bg-slate-950 overflow-hidden border-b border-slate-900 ${
+        fullHeight ? 'min-h-[calc(100vh-5rem)] flex items-center justify-center' : ''
+      }`}
+    >
       {/* Background Unsplash image with dark slate gradient & luminosity overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
@@ -26,7 +32,11 @@ export const PageHeader = ({
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
 
       {/* Hero Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24 text-center">
+      <div
+        className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center ${
+          fullHeight ? 'py-12 md:py-16' : 'py-20 lg:py-24'
+        }`}
+      >
         <ScrollReveal direction="up" durationMs={650}>
           <h1 className="font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-tight max-w-4xl mx-auto">
             {title}{' '}
