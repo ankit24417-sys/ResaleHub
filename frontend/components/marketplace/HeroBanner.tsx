@@ -13,7 +13,7 @@ export const HeroBanner = () => {
         className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
         style={{
           backgroundImage:
-            "url('https://images.unsplash.com/photo-1453284441168-8780c9f52097?auto=format&fit=crop&w=1920&q=80')",
+            "url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1920&q=80')",
         }}
       />
       <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
