@@ -26,10 +26,10 @@ export const PageHeader = ({
     >
       {/* Background Unsplash image with dark slate gradient & luminosity overlay */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
+        className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
         style={{ backgroundImage: `url('${bgImageUrl}')` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
 
       {/* Hero Content */}
       <div
@@ -41,7 +41,9 @@ export const PageHeader = ({
           <h1 className="font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-tight max-w-4xl mx-auto">
             {title}{' '}
             {highlightWord && (
-              <span className="text-emerald-500">{highlightWord}</span>
+              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                {highlightWord}
+              </span>
             )}
           </h1>
 

@@ -70,7 +70,7 @@ export default function SellersPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
             href="/seller/create"
-            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             LAUNCH SELLER STUDIO
           </Link>
@@ -221,13 +221,17 @@ export default function SellersPage() {
       </section>
 
       {/* 3. Blind Listing Privacy Guarantees */}
-      <section className="py-20 bg-slate-950 text-white border-y border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
-                4 NON-NEGOTIABLE <span className="text-emerald-500">PRIVACY SHIELDS</span>
+                4 NON-NEGOTIABLE{' '}
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                  PRIVACY SHIELDS
+                </span>
               </h2>
               <p className="mt-3 text-sm text-slate-400 font-medium">
                 We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
@@ -332,10 +336,14 @@ export default function SellersPage() {
 
         {/* Studio Launch CTA Box */}
         <ScrollReveal direction="scale" delayMs={80}>
-          <div className="mt-16 bg-gradient-to-r from-slate-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+          <div className="mt-16 bg-slate-950 rounded-3xl p-8 sm:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
           <div className="relative z-10 max-w-2xl mx-auto">
             <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
-              READY TO BUILD YOUR <span className="text-emerald-500">BLIND LISTING?</span>
+              READY TO BUILD YOUR{' '}
+              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                BLIND LISTING?
+              </span>
             </h3>
             <p className="mt-3 text-xs sm:text-sm text-slate-300">
               Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.
@@ -343,7 +351,7 @@ export default function SellersPage() {
             <div className="mt-8">
               <Link
                 href="/seller/create"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
               >
                 <span>LAUNCH SELLER LISTING STUDIO</span>
                 <ArrowRight className="w-4 h-4 stroke-[3]" />

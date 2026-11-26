@@ -45,7 +45,7 @@ export default function ConsultantsPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#register"
-            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             REGISTER AS ADVISOR
           </a>

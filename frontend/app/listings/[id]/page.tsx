@@ -343,7 +343,7 @@ export default function ListingDetailPage() {
           className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
           style={{ backgroundImage: `url('${listing.imageUrl}')` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950" />
+        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}

@@ -424,7 +424,7 @@ export default function LoginPage() {
             "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')",
         }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
 
       <div className="relative z-10">
         <Suspense

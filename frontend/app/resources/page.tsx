@@ -72,7 +72,7 @@ export default function ResourcesPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#resources-guides"
-            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             BROWSE GUIDES &amp; REPORTS
           </a>
@@ -144,14 +144,18 @@ export default function ResourcesPage() {
       </section>
 
       {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="py-20 bg-slate-950 text-white border-y border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="nda-terms" className="py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             <ScrollReveal direction="right" className="lg:col-span-6">
               <div className="space-y-6">
                 <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
-                  DIGITAL NON-DISCLOSURE <span className="text-emerald-500">AGREEMENT (NDA)</span>
+                  DIGITAL NON-DISCLOSURE{' '}
+                  <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                    AGREEMENT (NDA)
+                  </span>
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
                   Every deal room on ResaleHub is protected by our standard v2.4 Franchise Resale Confidentiality Agreement. Binding liquidated damages, restrictive covenant non-solicits, and IP-verified digital execution prevent unauthorized leaks.

@@ -119,7 +119,7 @@ export default function SellerOffersPage() {
         <div className="flex gap-4">
           <Link
             href="/seller/create"
-            className="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md"
+            className="px-6 py-3 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md shadow-teal-500/20 transition-all"
           >
             Create New Resale Listing
           </Link>

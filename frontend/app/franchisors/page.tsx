@@ -79,7 +79,7 @@ export default function FranchisorsPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#demo-form"
-            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
           >
             REQUEST CORPORATE DEMO
           </a>
@@ -154,12 +154,16 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 3. 6-Stage Approval Workflow */}
-      <section id="workflow" className="py-20 bg-slate-950 text-white border-y border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="workflow" className="py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="font-black text-3xl sm:text-4xl uppercase tracking-tight">
-                6-STAGE CORPORATE <span className="text-emerald-500">APPROVAL PIPELINE</span>
+                6-STAGE CORPORATE{' '}
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                  APPROVAL PIPELINE
+                </span>
               </h2>
               <p className="mt-3 text-sm text-slate-400 font-medium">
                 Maintain full audit trails for legal compliance and franchise disclosure alignment.
