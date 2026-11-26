@@ -31,7 +31,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-surface-gradient">
       {/* 1. Full-Viewport Hero Header */}
       <PageHeader
         fullHeight
@@ -43,7 +43,7 @@ export default function ContactPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <a
             href="#inquiry-form"
-            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
             SEND CONFIDENTIAL INQUIRY
           </a>

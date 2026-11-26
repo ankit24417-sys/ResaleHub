@@ -5,9 +5,9 @@ import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 export const Footer = () => {
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
+    <footer className="bg-dark-section-gradient text-slate-300 border-t border-slate-800">
       {/* Top Value Assurance Ribbon */}
-      <div className="border-b border-slate-900 bg-slate-900/50">
+      <div className="border-b border-emerald-500/10 bg-slate-900/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center md:text-left">
             <ScrollReveal delayMs={0}>

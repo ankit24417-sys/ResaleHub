@@ -303,7 +303,7 @@ export default function ListingDetailPage() {
 
   if (isLoading || loading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-dark-section-gradient text-white flex items-center justify-center">
         <div className="text-center space-y-3">
           <div className="w-12 h-12 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin mx-auto" />
           <p className="font-black text-xs uppercase tracking-widest text-emerald-400">
@@ -316,7 +316,7 @@ export default function ListingDetailPage() {
 
   if (error || !listing) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface-gradient flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 text-center shadow-xl">
           <AlertTriangle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
           <h2 className="font-black text-xl text-slate-900 uppercase">Opportunity Not Found</h2>
@@ -335,7 +335,7 @@ export default function ListingDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-surface-gradient">
       
       {/* 1. Header Banner */}
       <div className="relative bg-slate-950 text-white py-16 border-b border-slate-900 overflow-hidden">
@@ -343,7 +343,7 @@ export default function ListingDetailPage() {
           className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
           style={{ backgroundImage: `url('${listing.imageUrl}')` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950" />
+        <div className="absolute inset-0 bg-hero-gradient" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}

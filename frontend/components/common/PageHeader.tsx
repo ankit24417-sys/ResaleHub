@@ -29,7 +29,7 @@ export const PageHeader = ({
         className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
         style={{ backgroundImage: `url('${bgImageUrl}')` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-hero-gradient pointer-events-none" />
 
       {/* Hero Content */}
       <div

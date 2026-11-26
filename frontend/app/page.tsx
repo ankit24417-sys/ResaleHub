@@ -104,7 +104,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-surface-gradient">
       
       {/* 1. Hero Banner */}
       <HeroBanner />
@@ -203,7 +203,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. The 3-Tier Confidentiality Protocol */}
-      <section className="bg-slate-950 py-24 text-white border-y border-slate-900 relative overflow-hidden">
+      <section className="bg-dark-section-gradient py-24 text-white border-y border-slate-900 relative overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-luminosity"
           style={{
@@ -421,7 +421,7 @@ export default function HomePage() {
       </section>
 
       {/* 6. Bottom Institutional CTA Strip */}
-      <section className="bg-slate-950 py-16 text-center border-t border-slate-900 text-white">
+      <section className="bg-dark-section-gradient py-16 text-center border-t border-slate-900 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <ScrollReveal direction="up">
             <h2 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
@@ -433,7 +433,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/login"
-                className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
               >
                 Create Confidential Account
               </Link>

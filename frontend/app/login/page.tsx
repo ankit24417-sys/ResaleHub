@@ -415,7 +415,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen bg-dark-section-gradient flex flex-col justify-center py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Unsplash Backdrop with Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity transform scale-105 pointer-events-none"
@@ -424,7 +424,7 @@ export default function LoginPage() {
             "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')",
         }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-hero-gradient pointer-events-none" />
 
       <div className="relative z-10">
         <Suspense

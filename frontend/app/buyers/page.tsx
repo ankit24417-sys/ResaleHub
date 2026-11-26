@@ -69,7 +69,7 @@ export default function BuyersPage() {
   ];
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-surface-gradient">
       {/* 1. Unsplash Executive Backdrop Hero Header */}
       <PageHeader
         fullHeight
@@ -81,7 +81,7 @@ export default function BuyersPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
             href="/#listings-grid"
-            className="px-8 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
+            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all"
           >
             BROWSE ACTIVE RESALES
           </Link>
@@ -144,7 +144,7 @@ export default function BuyersPage() {
       </section>
 
       {/* 3. Pre-Qualification Criteria Checklist */}
-      <section id="qualification" className="py-20 bg-white border-y border-slate-200">
+      <section id="qualification" className="py-20 bg-section-tint border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
