@@ -48,6 +48,21 @@ export const registerUser = async (req, res) => {
       });
     }
 
+    if (String(password).length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long.',
+      });
+    }
+
+    const allowedPublicRoles = ['buyer', 'seller', 'franchisor', 'consultant'];
+    if (!allowedPublicRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid account role specified.',
+      });
+    }
+
     const normalizedEmail = email.toLowerCase().trim();
     const userExists = await User.findOne({ email: normalizedEmail });
 

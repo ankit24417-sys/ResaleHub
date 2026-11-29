@@ -1,8 +1,43 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import Listing from '../models/Listing.js';
 import NdaAgreement from '../models/NdaAgreement.js';
 import User from '../models/User.js';
 import { JWT_SECRET } from '../middlewares/authMiddleware.js';
+
+const BROKEN_LISTING_IMAGE_URL = 'photo-1486006920555-c77dce18193b';
+const DEFAULT_GENERIC_RESTAURANT_URL =
+  'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80';
+
+const DEFAULT_CATEGORY_IMAGES = {
+  'Food & Beverage': DEFAULT_GENERIC_RESTAURANT_URL,
+  'Fitness & Wellness':
+    'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+  'Automotive Services':
+    'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=1200&q=80',
+  'Commercial & Home Services':
+    'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80',
+  'Health & Medical':
+    'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=1200&q=80',
+  'B2B Services':
+    'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+  'Retail & Specialized':
+    'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80',
+};
+
+const resolveListingImageUrl = (rawUrl, category) => {
+  const categoryFallback =
+    DEFAULT_CATEGORY_IMAGES[category] ||
+    'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80';
+
+  if (!rawUrl || rawUrl.includes(BROKEN_LISTING_IMAGE_URL)) {
+    return categoryFallback;
+  }
+  if (rawUrl === DEFAULT_GENERIC_RESTAURANT_URL && category && category !== 'Food & Beverage') {
+    return categoryFallback;
+  }
+  return rawUrl;
+};
 
 // Helper to resolve authenticated user from token against MongoDB
 const getUserFromRequest = async (req) => {
@@ -35,17 +70,22 @@ export const getPublicTeasers = async (req, res) => {
       filter.category = category;
     }
     if (brand && brand !== 'All Brands') {
-      andConditions.push({
-        $or: [
-          { 'privateData.brandName': { $regex: brand, $options: 'i' } },
-          { publicTitle: { $regex: brand, $options: 'i' } },
-        ],
-      });
+      if (isAuthenticated) {
+        andConditions.push({
+          $or: [
+            { 'privateData.brandName': { $regex: brand, $options: 'i' } },
+            { publicTitle: { $regex: brand, $options: 'i' } },
+          ],
+        });
+      } else {
+        // Prevent unauthenticated visitors from deanonymizing confidential brandName via filter
+        andConditions.push({ publicTitle: { $regex: brand, $options: 'i' } });
+      }
     }
     if (state && state !== 'All States') {
       filter.state = state.toUpperCase();
     }
-    if (minPrice || maxPrice) {
+    if (isAuthenticated && (minPrice || maxPrice)) {
       filter.askingPrice = {};
       if (minPrice) filter.askingPrice.$gte = Number(minPrice);
       if (maxPrice) filter.askingPrice.$lte = Number(maxPrice);
@@ -72,6 +112,7 @@ export const getPublicTeasers = async (req, res) => {
     const formattedTeasers = listings.map((l) => {
       const listingObj = l.toObject();
       delete listingObj.privateData;
+      const safeImageUrl = resolveListingImageUrl(listingObj.imageUrl, listingObj.category);
 
       if (!isAuthenticated) {
         return {
@@ -83,7 +124,7 @@ export const getPublicTeasers = async (req, res) => {
           establishedYear: listingObj.establishedYear,
           employeeCount: listingObj.employeeCount,
           teaserSummary: listingObj.teaserSummary,
-          imageUrl: listingObj.imageUrl,
+          imageUrl: safeImageUrl,
           highlights: listingObj.highlights,
           isGated: true,
           askingPrice: null,
@@ -94,6 +135,7 @@ export const getPublicTeasers = async (req, res) => {
 
       return {
         ...listingObj,
+        imageUrl: safeImageUrl,
         isGated: false,
       };
     });
@@ -116,6 +158,13 @@ export const getPublicTeasers = async (req, res) => {
 export const getListingById = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Franchise listing not found.',
+      });
+    }
+
     const currentUser = req.user || (await getUserFromRequest(req));
     const isAuthenticated = !!currentUser;
 
@@ -129,6 +178,7 @@ export const getListingById = async (req, res) => {
     }
 
     const listingObj = listing.toObject();
+    listingObj.imageUrl = resolveListingImageUrl(listingObj.imageUrl, listingObj.category);
 
     // Check if user has executed NDA in MongoDB
     let ndaSigned = false;
@@ -233,6 +283,15 @@ export const createListing = async (req, res) => {
       });
     }
 
+    const numericAskingPrice = Number(askingPrice);
+    const numericCashFlow = Number(cashFlow);
+    if (!Number.isFinite(numericAskingPrice) || numericAskingPrice <= 0 || !Number.isFinite(numericCashFlow) || numericCashFlow < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Asking price and cash flow must be valid positive numbers.',
+      });
+    }
+
     const territory = territoryCoordinates
       ? {
           type: 'Polygon',
@@ -245,17 +304,15 @@ export const createListing = async (req, res) => {
       category,
       region,
       state: state.toUpperCase(),
-      askingPrice: Number(askingPrice),
-      cashFlow: Number(cashFlow),
-      grossRevenue: Number(grossRevenue || askingPrice * 1.5),
+      askingPrice: numericAskingPrice,
+      cashFlow: numericCashFlow,
+      grossRevenue: Number(grossRevenue || numericAskingPrice * 1.5),
       inventory: Number(inventory),
       establishedYear: Number(establishedYear),
       employeeCount: Number(employeeCount),
       status: 'active',
       teaserSummary,
-      imageUrl:
-        imageUrl ||
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+      imageUrl: resolveListingImageUrl(imageUrl, category),
       highlights: highlights.length > 0 ? highlights : ['High-traffic commercial location', 'Turnkey management team'],
       territory,
       privateData: privateData || {

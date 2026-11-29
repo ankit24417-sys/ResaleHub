@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import PDFDocument from 'pdfkit';
 import NdaAgreement from '../models/NdaAgreement.js';
 import Listing from '../models/Listing.js';
@@ -12,6 +13,21 @@ export const signNda = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Listing ID, full legal name, and signature are required to execute the NDA.',
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(listingId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Target franchise listing not found.',
+      });
+    }
+
+    const listingExists = await Listing.exists({ _id: listingId });
+    if (!listingExists) {
+      return res.status(404).json({
+        success: false,
+        message: 'Target franchise listing not found.',
       });
     }
 
@@ -68,6 +84,10 @@ export const checkNdaStatus = async (req, res) => {
     const { listingId } = req.params;
     const userId = req.user?._id;
 
+    if (!mongoose.Types.ObjectId.isValid(listingId)) {
+      return res.status(404).json({ success: false, message: 'Listing not found.' });
+    }
+
     if (!userId) {
       return res.json({ success: true, hasSigned: false });
     }
@@ -107,6 +127,10 @@ export const downloadNdaPdf = async (req, res) => {
   try {
     const { listingId } = req.params;
     const userId = req.user._id;
+
+    if (!mongoose.Types.ObjectId.isValid(listingId)) {
+      return res.status(404).json({ success: false, message: 'Listing not found.' });
+    }
 
     const agreement = await NdaAgreement.findOne({
       buyer: userId,

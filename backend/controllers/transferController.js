@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import TransferApplication from '../models/TransferApplication.js';
 
 export const getTransfers = async (req, res) => {
@@ -22,6 +23,13 @@ export const getTransfers = async (req, res) => {
 export const advanceTransferStage = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Transfer application not found.',
+      });
+    }
+
     const transfer = await TransferApplication.findById(id);
 
     if (!transfer) {

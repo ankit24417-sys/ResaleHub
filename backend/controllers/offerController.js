@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Offer from '../models/Offer.js';
 import Listing from '../models/Listing.js';
 import NdaAgreement from '../models/NdaAgreement.js';
@@ -16,10 +17,34 @@ export const createOffer = async (req, res) => {
 
     const userId = req.user._id;
 
-    if (!listingId || !offerAmount || !cashDownPayment) {
+    if (!listingId || !offerAmount || cashDownPayment === undefined || cashDownPayment === null) {
       return res.status(400).json({
         success: false,
         message: 'Listing ID, Offer Amount, and Cash Down Payment are required.',
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(listingId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Franchise listing not found.',
+      });
+    }
+
+    const numericOfferAmount = Number(offerAmount);
+    const numericCashDown = Number(cashDownPayment);
+    if (!Number.isFinite(numericOfferAmount) || numericOfferAmount <= 0 || !Number.isFinite(numericCashDown) || numericCashDown < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Offer Amount and Cash Down Payment must be valid positive amounts.',
+      });
+    }
+
+    const listing = await Listing.findById(listingId);
+    if (!listing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Franchise listing not found.',
       });
     }
 
@@ -38,8 +63,7 @@ export const createOffer = async (req, res) => {
       });
     }
 
-    const listing = await Listing.findById(listingId);
-    const listingTitle = listing ? listing.publicTitle : 'Confidential Franchise Resale';
+    const listingTitle = listing.publicTitle || 'Confidential Franchise Resale';
 
     const newOffer = await Offer.create({
       buyer: userId,
@@ -48,10 +72,10 @@ export const createOffer = async (req, res) => {
       company: req.user.company || 'Private Investor',
       listing: listingId,
       listingTitle,
-      offerAmount: Number(offerAmount),
-      cashDownPayment: Number(cashDownPayment),
+      offerAmount: numericOfferAmount,
+      cashDownPayment: numericCashDown,
       financingType,
-      closingTimelineDays: Number(closingTimelineDays),
+      closingTimelineDays: Number(closingTimelineDays) || 60,
       contingencies: contingencies || [
         'Franchisor Transfer & Brand Approval',
         'Commercial Lease Assignment Consent',
@@ -78,7 +102,24 @@ export const createOffer = async (req, res) => {
 export const getOffersByListing = async (req, res) => {
   try {
     const { listingId } = req.params;
-    const offers = await Offer.find({ listing: listingId }).sort({ createdAt: -1 });
+    if (!mongoose.Types.ObjectId.isValid(listingId)) {
+      return res.status(404).json({ success: false, message: 'Listing not found.' });
+    }
+
+    const listing = await Listing.findById(listingId).select('seller');
+    if (!listing) {
+      return res.status(404).json({ success: false, message: 'Listing not found.' });
+    }
+
+    const isOwnerOrAdmin =
+      req.user.role === 'admin' ||
+      (listing.seller && listing.seller.toString() === req.user._id.toString());
+
+    const query = isOwnerOrAdmin
+      ? { listing: listingId }
+      : { listing: listingId, buyer: req.user._id };
+
+    const offers = await Offer.find(query).sort({ createdAt: -1 });
     return res.json({ success: true, count: offers.length, offers });
   } catch (err) {
     console.error('Error fetching listing offers:', err);
@@ -118,14 +159,31 @@ export const updateOfferStatus = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, message: 'Offer not found.' });
+    }
+
     if (!['submitted', 'under_review', 'accepted', 'countered', 'rejected'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid offer status.' });
     }
 
-    const offer = await Offer.findByIdAndUpdate(id, { status }, { new: true });
+    const offer = await Offer.findById(id);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'Offer not found.' });
     }
+
+    if (req.user.role !== 'admin') {
+      const listing = await Listing.findById(offer.listing).select('seller');
+      if (!listing || listing.seller?.toString() !== req.user._id.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: Only the listing owner can update offers on this listing.',
+        });
+      }
+    }
+
+    offer.status = status;
+    await offer.save();
 
     return res.json({ success: true, message: `Offer marked as ${status}.`, offer });
   } catch (err) {
