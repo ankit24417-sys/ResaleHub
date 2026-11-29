@@ -31,7 +31,6 @@ interface AuthContextType {
     liquidCapital?: number;
   }) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
-  quickLogin: (role: 'buyer' | 'seller' | 'franchisor' | 'consultant') => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -179,18 +178,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const quickLogin = async (role: 'buyer' | 'seller' | 'franchisor' | 'consultant') => {
-    const credentials = {
-      buyer: { email: 'buyer@resalehub.com', password: 'password123' },
-      seller: { email: 'seller@resalehub.com', password: 'password123' },
-      franchisor: { email: 'franchisor@resalehub.com', password: 'password123' },
-      consultant: { email: 'consultant@resalehub.com', password: 'password123' },
-    }[role];
-
-    const res = await login(credentials.email, credentials.password);
-    return res.success;
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -201,7 +188,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         login,
         register,
         logout,
-        quickLogin,
       }}
     >
       {children}

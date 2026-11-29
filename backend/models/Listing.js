@@ -147,7 +147,7 @@ const listingSchema = new mongoose.Schema(
     },
     imageUrl: {
       type: String,
-      default: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+      default: '/assets/images/hero-boardroom-default.jpg',
     },
     highlights: {
       type: [String],

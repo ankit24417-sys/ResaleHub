@@ -65,7 +65,7 @@ export default function SellersPage() {
         title="SELL YOUR FRANCHISE"
         highlightWord="CONFIDENTIALLY"
         subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
-        bgImageUrl="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-sellers-analytics.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <Link
@@ -221,7 +221,7 @@ export default function SellersPage() {
       </section>
 
       {/* 3. Blind Listing Privacy Guarantees */}
-      <section className="py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+      <section id="privacy" className="scroll-mt-20 py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -301,7 +301,7 @@ export default function SellersPage() {
       </section>
 
       {/* 4. Seller Process Timeline */}
-      <section className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="timeline" className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">

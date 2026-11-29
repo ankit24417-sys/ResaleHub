@@ -76,7 +76,7 @@ export default function BuyersPage() {
         title="BUYER RESALE"
         highlightWord="SERVICES"
         subtitle="Skip ground-up delays. Acquire established, cash-flowing franchise resale operations with existing customer bases, tenured staff, and immediate cash distributions."
-        bgImageUrl="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-buyers-qsr.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <Link

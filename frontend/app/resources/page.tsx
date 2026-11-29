@@ -54,9 +54,27 @@ export default function ResourcesPage() {
     },
   ];
 
-  const handleDownload = (title: string) => {
-    setDownloadSuccess(`Downloaded "${title}". Check your downloads.`);
-    setTimeout(() => setDownloadSuccess(null), 4000);
+  const handleDownload = async (guideId: string, title: string) => {
+    try {
+      const res = await fetch(`/api/resources/download/${guideId}`);
+      if (!res.ok) {
+        throw new Error('Download failed.');
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ResaleHub-${guideId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      setDownloadSuccess(`Downloaded "${title}". Check your downloads.`);
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    } catch {
+      setDownloadSuccess(`Unable to download "${title}". Please try again.`);
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    }
   };
 
   return (
@@ -67,7 +85,7 @@ export default function ResourcesPage() {
         title="FRANCHISE RESALE"
         highlightWord="KNOWLEDGE CENTER"
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."
-        bgImageUrl="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-resources-research.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
@@ -130,7 +148,8 @@ export default function ResourcesPage() {
                 <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <span className="text-[11px] text-slate-400 font-medium">{g.reads}</span>
                   <button
-                    onClick={() => handleDownload(g.title)}
+                    type="button"
+                    onClick={() => handleDownload(g.id, g.title)}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 hover:bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-md"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-400" />
@@ -144,7 +163,8 @@ export default function ResourcesPage() {
       </section>
 
       {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+      <section id="nda-terms" className="scroll-mt-20 py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+        <div id="vdr" className="scroll-mt-20" />
         <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

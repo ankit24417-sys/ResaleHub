@@ -10,7 +10,6 @@ import {
   Mail,
   User,
   ArrowRight,
-  Sparkles,
   ShieldCheck,
 } from 'lucide-react';
 
@@ -19,7 +18,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
 
-  const { login, register, quickLogin } = useAuth();
+  const { login, register } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
   const [loading, setLoading] = useState(false);
@@ -78,18 +77,6 @@ function LoginContent() {
     }
   };
 
-  const handleDemoClick = async (role: 'buyer' | 'seller' | 'franchisor' | 'consultant') => {
-    setLoading(true);
-    setError(null);
-    const success = await quickLogin(role);
-    setLoading(false);
-    if (success) {
-      router.push(redirectPath);
-    } else {
-      setError('Failed to log in with demo account.');
-    }
-  };
-
   return (
     <div className="relative max-w-md w-full mx-auto space-y-8">
       {/* Page Title & Subhead (redundant logo removed since navbar displays it) */}
@@ -137,50 +124,6 @@ function LoginContent() {
         >
           Create Account
         </button>
-        </div>
-      </ScrollReveal>
-
-      {/* 1-Click Demo Accounts Selector */}
-      <ScrollReveal direction="up" delayMs={110}>
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2.5 backdrop-blur-sm">
-        <div className="flex items-center gap-1.5 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Instant Demo Quick-Switch</span>
-        </div>
-        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => handleDemoClick('buyer')}
-            className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold border border-slate-700 text-left transition-colors flex items-center justify-between"
-          >
-            <span>Buyer Demo</span>
-            <span className="text-[9px] text-emerald-400 font-extrabold uppercase">1-Click</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleDemoClick('seller')}
-            className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold border border-slate-700 text-left transition-colors flex items-center justify-between"
-          >
-            <span>Seller Demo</span>
-            <span className="text-[9px] text-emerald-400 font-extrabold uppercase">1-Click</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleDemoClick('franchisor')}
-            className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold border border-slate-700 text-left transition-colors flex items-center justify-between"
-          >
-            <span>Franchisor Demo</span>
-            <span className="text-[9px] text-emerald-400 font-extrabold uppercase">1-Click</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleDemoClick('consultant')}
-            className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold border border-slate-700 text-left transition-colors flex items-center justify-between"
-          >
-            <span>Advisor Demo</span>
-            <span className="text-[9px] text-emerald-400 font-extrabold uppercase">1-Click</span>
-          </button>
-        </div>
         </div>
       </ScrollReveal>
 
@@ -416,12 +359,11 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <div className="hero-viewport-height bg-slate-950 flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background Unsplash Backdrop with Overlay */}
+      {/* Background Local Asset Backdrop with Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity transform scale-105 pointer-events-none"
         style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')",
+          backgroundImage: "url('/assets/images/hero-corporate-towers.jpg')",
         }}
       />
       <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />

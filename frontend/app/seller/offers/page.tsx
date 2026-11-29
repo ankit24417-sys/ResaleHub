@@ -114,7 +114,7 @@ export default function SellerOffersPage() {
         title="PURCHASE OFFERS &"
         highlightWord="LOI PIPELINE"
         subtitle="Evaluate purchase offers, down payment structures, and financing contingencies submitted by verified buyers who executed NDAs."
-        bgImageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-corporate-towers.jpg"
       >
         <div className="flex gap-4">
           <Link

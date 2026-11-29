@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -31,6 +31,32 @@ export const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setUserDropdownOpen(false);
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setUserDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setUserDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -83,7 +109,7 @@ export const Navbar = () => {
           {/* User Auth Pill / Action CTA */}
           <div className="hidden lg:flex items-center gap-4">
             {isAuthenticated && user ? (
-              <div className="relative">
+              <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="flex items-center gap-3 pl-3 pr-4 py-2 rounded-full border border-slate-200 hover:border-emerald-500 bg-slate-50 hover:bg-white transition-all shadow-sm"
@@ -104,10 +130,7 @@ export const Navbar = () => {
 
                 {/* Dropdown Menu */}
                 {userDropdownOpen && (
-                  <div
-                    className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2"
-                    onMouseLeave={() => setUserDropdownOpen(false)}
-                  >
+                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
                     <div className="px-4 py-3 border-b border-slate-100">
                       <p className="text-xs font-black uppercase text-slate-900 tracking-wider">
                         {user.name}
@@ -147,6 +170,16 @@ export const Navbar = () => {
                         >
                           <ShieldCheck className="w-4 h-4 text-emerald-500" />
                           Franchisor Transfer Queue
+                        </Link>
+                      )}
+                      {(user.role === 'consultant' || user.role === 'admin') && (
+                        <Link
+                          href="/consultant/dashboard"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-emerald-600"
+                        >
+                          <Briefcase className="w-4 h-4 text-emerald-500" />
+                          Advisor Co-Op Portal
                         </Link>
                       )}
                       <Link

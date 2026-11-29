@@ -8,12 +8,11 @@ import { ScrollReveal } from '@/components/common/ScrollReveal';
 export const HeroBanner = () => {
   return (
     <section className="relative bg-slate-950 overflow-hidden pt-10 pb-20 sm:pt-12 sm:pb-24 md:pb-32 border-b border-slate-900">
-      {/* Background Unsplash Container with Luminosity Blend & Gradient */}
+      {/* Background Local Asset Container with Luminosity Blend & Gradient */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
         style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1920&q=80')",
+          backgroundImage: "url('/assets/images/hero-landing.jpg')",
         }}
       />
       <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />

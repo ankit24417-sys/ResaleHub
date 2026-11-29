@@ -135,13 +135,16 @@ export default function ListingDetailPage() {
       const headers: HeadersInit = {};
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/listings/${listingId}`, { headers });
+      const res = await fetch(`/api/listings/${listingId}`, {
+        headers,
+        cache: 'no-store',
+      });
       if (!res.ok) {
         throw new Error('Listing not found or server error.');
       }
       const data = await res.json();
       setListing(data.listing);
-      setNdaSigned(data.ndaSigned || false);
+      setNdaSigned(Boolean(data.isAuthenticated && data.ndaSigned));
 
       if (user) {
         setFullName(user.name);
@@ -163,9 +166,12 @@ export default function ListingDetailPage() {
 
   useEffect(() => {
     if (!isLoading) {
+      if (!isAuthenticated) {
+        setNdaSigned(false);
+      }
       fetchListingData();
     }
-  }, [listingId, token, user, isLoading]);
+  }, [listingId, token, user, isAuthenticated, isLoading]);
 
   const handleSignNda = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -281,9 +287,35 @@ export default function ListingDetailPage() {
     }
   };
 
-  const handleDownloadDoc = (docTitle: string) => {
-    setNotification(`Access granted: Downloading "${docTitle}" from encrypted VDR vault.`);
-    setTimeout(() => setNotification(null), 4000);
+  const handleDownloadDoc = async (docIndex: number, docTitle: string) => {
+    try {
+      const headers: HeadersInit = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/listings/${listingId}/documents/${docIndex}/download`, {
+        headers,
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || 'Unable to download VDR dossier.');
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ResaleHub-VDR-Dossier-${docIndex + 1}-${listingId.slice(-6)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      setNotification(`Downloaded "${docTitle}" from encrypted VDR vault.`);
+      setTimeout(() => setNotification(null), 4000);
+    } catch (err: any) {
+      setNotification(err.message || `Failed to download "${docTitle}".`);
+      setTimeout(() => setNotification(null), 4000);
+    }
   };
 
   const formatCurrency = (val: number | null | undefined) => {
@@ -737,7 +769,8 @@ export default function ListingDetailPage() {
                         </div>
 
                         <button
-                          onClick={() => handleDownloadDoc(doc.title)}
+                          type="button"
+                          onClick={() => handleDownloadDoc(idx, doc.title)}
                           className="px-4 py-2 rounded-full bg-slate-900 hover:bg-emerald-600 text-white font-extrabold text-[11px] uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-sm"
                         >
                           <Download className="w-3.5 h-3.5" />

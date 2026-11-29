@@ -146,7 +146,7 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/sellers#valuation" className="hover:text-emerald-400 transition-colors">
+                <Link href="/sellers#calculator" className="hover:text-emerald-400 transition-colors">
                   Franchise Valuation Calculator
                 </Link>
               </li>

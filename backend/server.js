@@ -9,6 +9,8 @@ import listingRoutes from './routes/listingRoutes.js';
 import ndaRoutes from './routes/ndaRoutes.js';
 import offerRoutes from './routes/offerRoutes.js';
 import transferRoutes from './routes/transferRoutes.js';
+import inquiryRoutes from './routes/inquiryRoutes.js';
+import resourceRoutes from './routes/resourceRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -58,6 +60,8 @@ app.get('/', (req, res) => {
       '/api/nda/sign',
       '/api/offers',
       '/api/transfers',
+      '/api/inquiries',
+      '/api/resources',
     ],
   });
 });
@@ -105,6 +109,8 @@ app.use('/api/listings', ensureDbMiddleware, listingRoutes);
 app.use('/api/nda', ensureDbMiddleware, ndaRoutes);
 app.use('/api/offers', ensureDbMiddleware, offerRoutes);
 app.use('/api/transfers', ensureDbMiddleware, transferRoutes);
+app.use('/api/inquiries', ensureDbMiddleware, inquiryRoutes);
+app.use('/api/resources', resourceRoutes);
 
 // Global 404 handler for unknown routes
 app.use((req, res) => {

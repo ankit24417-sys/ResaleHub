@@ -154,7 +154,7 @@ export default function FranchisorDashboardPage() {
         title="CORPORATE TRANSFER"
         highlightWord="PIPELINE"
         subtitle="Manage brand compliance, audit incoming buyer capital, and execute sequential 4-stage transfer approvals across your franchise system."
-        bgImageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-corporate-towers.jpg"
       />
 
       {/* Notification Toast */}
@@ -336,8 +336,8 @@ export default function FranchisorDashboardPage() {
                 <div className="pt-2">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[10px] font-bold">
                     {STAGES.map((st, idx) => {
-                      const isComplete = c.stage > idx + 1;
-                      const isCurrent = c.stage === idx + 1;
+                      const isComplete = c.stage > idx + 1 || (c.stage === 4 && c.status === 'Approved');
+                      const isCurrent = !isComplete && c.stage === idx + 1;
                       return (
                         <div
                           key={idx}

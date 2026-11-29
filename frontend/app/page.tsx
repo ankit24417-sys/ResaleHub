@@ -67,6 +67,12 @@ export default function HomePage() {
     fetchListings();
   }, [token, isAuthenticated, filters.brand]);
 
+  useEffect(() => {
+    if (!isAuthenticated && filters.priceRange !== 'All Prices') {
+      setFilters((prev) => ({ ...prev, priceRange: 'All Prices' }));
+    }
+  }, [isAuthenticated, filters.priceRange]);
+
   const filteredListings = useMemo(() => {
     return listings.filter((item) => {
       if (filters.category !== 'All Categories' && item.category !== filters.category) {
@@ -83,15 +89,16 @@ export default function HomePage() {
           item.teaserSummary.toLowerCase().includes(q);
         if (!matches) return false;
       }
-      if (filters.priceRange !== 'All Prices') {
-        const price = item.askingPrice || 0;
+      if (isAuthenticated && filters.priceRange !== 'All Prices') {
+        if (item.askingPrice === null) return false;
+        const price = item.askingPrice;
         if (filters.priceRange === 'under-1m' && price >= 1000000) return false;
         if (filters.priceRange === '1m-1.5m' && (price < 1000000 || price > 1500000)) return false;
         if (filters.priceRange === 'over-1.5m' && price <= 1500000) return false;
       }
       return true;
     });
-  }, [listings, filters]);
+  }, [listings, filters, isAuthenticated]);
 
   const handleResetFilters = () => {
     setFilters({
@@ -115,6 +122,7 @@ export default function HomePage() {
         onFilterChange={setFilters}
         onReset={handleResetFilters}
         totalCount={filteredListings.length}
+        isAuthenticated={isAuthenticated}
       />
 
       {/* 3. Listings Grid Section */}
@@ -207,8 +215,7 @@ export default function HomePage() {
         <div
           className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity"
           style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80')",
+            backgroundImage: "url('/assets/images/hero-corporate-towers.jpg')",
           }}
         />
         <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />

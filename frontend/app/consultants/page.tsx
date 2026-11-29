@@ -18,6 +18,8 @@ import {
 
 export default function ConsultantsPage() {
   const [registered, setRegistered] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     firm: '',
@@ -27,9 +29,26 @@ export default function ConsultantsPage() {
     specialty: 'Food & QSR',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setRegistered(true);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch('/api/inquiries/advisor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to register advisor application.');
+      }
+      setRegistered(true);
+    } catch (err: any) {
+      setSubmitError(err.message || 'Unable to submit registration.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -40,7 +59,7 @@ export default function ConsultantsPage() {
         title="BROKER & CONSULTANT"
         highlightWord="PARTNERSHIPS"
         subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."
-        bgImageUrl="https://images.unsplash.com/photo-1596897799374-fe2e678c63f1?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-consultants-advisory.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
@@ -194,6 +213,11 @@ export default function ConsultantsPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {submitError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">
+                  {submitError}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
@@ -291,9 +315,10 @@ export default function ConsultantsPage() {
 
               <button
                 type="submit"
-                className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2"
+                disabled={submitting}
+                className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                <span>REGISTER AS ADVISOR PARTNER</span>
+                <span>{submitting ? 'SUBMITTING APPLICATION...' : 'REGISTER AS ADVISOR PARTNER'}</span>
                 <Send className="w-4 h-4 text-emerald-400" />
               </button>
             </form>

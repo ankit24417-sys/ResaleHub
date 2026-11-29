@@ -17,6 +17,7 @@ interface SearchFiltersProps {
   onFilterChange: (newFilters: FilterState) => void;
   onReset: () => void;
   totalCount: number;
+  isAuthenticated?: boolean;
 }
 
 const CATEGORIES = [
@@ -55,6 +56,7 @@ export const SearchFilters = ({
   onFilterChange,
   onReset,
   totalCount,
+  isAuthenticated = true,
 }: SearchFiltersProps) => {
   const handleChange = (field: keyof FilterState, value: string) => {
     onFilterChange({
@@ -196,19 +198,36 @@ export const SearchFilters = ({
 
           {/* Price Range Filter */}
           <div className="sm:col-span-2 md:col-span-2 lg:col-span-1">
-            <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
+            <label
+              htmlFor="filter-price-tier"
+              className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1"
+            >
               Asking Price Tier
             </label>
             <div className="relative">
               <select
-                value={filters.priceRange}
+                id="filter-price-tier"
+                name="priceRange"
+                disabled={!isAuthenticated}
+                value={isAuthenticated ? filters.priceRange : 'All Prices'}
                 onChange={(e) => handleChange('priceRange', e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer appearance-none"
+                title={!isAuthenticated ? 'Sign in to filter blind teasers by asking price tier' : undefined}
+                className={`w-full pl-9 pr-8 py-2.5 rounded-xl border text-xs font-bold focus:outline-none transition-all appearance-none ${
+                  isAuthenticated
+                    ? 'border-slate-200 text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent cursor-pointer'
+                    : 'border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed'
+                }`}
               >
-                <option value="All Prices">All Price Tiers</option>
-                <option value="under-1m">Under $1,000,000</option>
-                <option value="1m-1.5m">$1,000,000 - $1,500,000</option>
-                <option value="over-1.5m">$1,500,000+</option>
+                <option value="All Prices">
+                  {isAuthenticated ? 'All Price Tiers' : 'Sign in for Price Tiers'}
+                </option>
+                {isAuthenticated && (
+                  <>
+                    <option value="under-1m">Under $1,000,000</option>
+                    <option value="1m-1.5m">$1,000,000 - $1,500,000</option>
+                    <option value="over-1.5m">$1,500,000+</option>
+                  </>
+                )}
               </select>
               <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">

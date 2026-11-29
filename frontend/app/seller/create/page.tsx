@@ -32,6 +32,16 @@ const CATEGORIES = [
   'Retail & Specialized',
 ];
 
+const CATEGORY_IMAGES: Record<string, string> = {
+  'Food & Beverage': '/assets/images/hero-buyers-qsr.jpg',
+  'Fitness & Wellness': '/assets/images/listing-fitness.jpg',
+  'Automotive Services': '/assets/images/listing-automotive.jpg',
+  'Commercial & Home Services': '/assets/images/listing-cleaning.jpg',
+  'Health & Medical': '/assets/images/listing-senior-care.jpg',
+  'B2B Services': '/assets/images/hero-boardroom-default.jpg',
+  'Retail & Specialized': '/assets/images/hero-landing.jpg',
+};
+
 const METRO_PRESETS = [
   { label: 'Denver Metro, CO', lat: '39.7550', lng: '-104.9850', state: 'CO' },
   { label: 'Austin Corridor, TX', lat: '30.2672', lng: '-97.7431', state: 'TX' },
@@ -83,7 +93,7 @@ export default function SellerCreatePage() {
     highlight1: '',
     highlight2: '',
     highlight3: '',
-    imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '/assets/images/hero-buyers-qsr.jpg',
 
     // Step 2: Financial Metrics
     askingPrice: '950000',
@@ -122,7 +132,17 @@ export default function SellerCreatePage() {
   );
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => {
+      if (field === 'category') {
+        const isDefaultCategoryImg = Object.values(CATEGORY_IMAGES).includes(prev.imageUrl);
+        return {
+          ...prev,
+          category: value,
+          imageUrl: isDefaultCategoryImg ? CATEGORY_IMAGES[value] || prev.imageUrl : prev.imageUrl,
+        };
+      }
+      return { ...prev, [field]: value };
+    });
   };
 
   const handleNext = () => {
@@ -279,11 +299,20 @@ export default function SellerCreatePage() {
         title="BUILD YOUR"
         highlightWord="BLIND RESALE"
         subtitle="Our guided studio recasts your financials, sets territory boundaries, and prepares your confidential blind teaser for high-net-worth buyers."
-        bgImageUrl="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-boardroom-default.jpg"
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         
+        {user && !['seller', 'consultant', 'admin'].includes(user.role) && (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>
+              Your account role is &quot;{user.role}&quot;. Publishing blind resale listings requires a Seller, Advisor/Consultant, or Admin account.
+            </span>
+          </div>
+        )}
+
         {/* Step Progression Bar */}
         <ScrollReveal direction="down">
           <div className="mb-8 sm:mb-12">
@@ -803,7 +832,7 @@ export default function SellerCreatePage() {
                   </div>
                   <div className="p-4 rounded-xl bg-slate-900 text-center relative overflow-hidden">
                     <div className="filter blur-xs opacity-40 text-xs text-white">
-                      Asking: $950,000 | Cash Flow: $280,000
+                      Asking: ${Number(formData.askingPrice || 0).toLocaleString()} | Cash Flow: ${Number(formData.cashFlow || 0).toLocaleString()}
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center bg-slate-950/80">
                       <span className="text-[10px] font-black text-emerald-400 uppercase flex items-center gap-1">

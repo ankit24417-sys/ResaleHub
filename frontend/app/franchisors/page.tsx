@@ -19,6 +19,8 @@ import {
 
 export default function FranchisorsPage() {
   const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     corporateEmail: '',
@@ -28,9 +30,26 @@ export default function FranchisorsPage() {
     notes: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setDemoSubmitted(true);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch('/api/inquiries/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to submit demo request.');
+      }
+      setDemoSubmitted(true);
+    } catch (err: any) {
+      setSubmitError(err.message || 'Unable to reach advisory server.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const workflowStages = [
@@ -74,7 +93,7 @@ export default function FranchisorsPage() {
         title="CORPORATE TRANSFER"
         highlightWord="MANAGEMENT"
         subtitle="Protect system-wide brand equity and eliminate dark store risk. Centralize candidate audits, transfer approvals, and fee collections in one automated portal."
-        bgImageUrl="https://images.unsplash.com/photo-1617761141732-d481912af1a9?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-franchisors-enterprise.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
@@ -223,6 +242,11 @@ export default function FranchisorsPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {submitError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">
+                  {submitError}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
@@ -300,9 +324,10 @@ export default function FranchisorsPage() {
 
               <button
                 type="submit"
-                className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2"
+                disabled={submitting}
+                className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                <span>SUBMIT DEMO REQUEST</span>
+                <span>{submitting ? 'DISPATCHING REQUEST...' : 'SUBMIT DEMO REQUEST'}</span>
                 <Send className="w-4 h-4 text-emerald-400" />
               </button>
             </form>

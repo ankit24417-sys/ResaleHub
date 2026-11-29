@@ -17,6 +17,8 @@ import {
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,9 +27,26 @@ export default function ContactPage() {
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch('/api/inquiries/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to dispatch inquiry.');
+      }
+      setSubmitted(true);
+    } catch (err: any) {
+      setSubmitError(err.message || 'Unable to reach advisory server.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -38,7 +57,7 @@ export default function ContactPage() {
         title="CONNECT WITH OUR"
         highlightWord="M&A TEAM"
         subtitle="Speak directly with licensed franchise intermediaries, certified business appraisers, and franchisor transfer directors in complete confidence."
-        bgImageUrl="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1920&q=80"
+        bgImageUrl="/assets/images/hero-contact-office.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
           <a
@@ -179,6 +198,11 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                {submitError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">
+                    {submitError}
+                  </div>
+                )}
                 <div>
                   <h3 className="font-black text-xl text-slate-900 uppercase tracking-tight">
                     CONFIDENTIAL <span className="text-emerald-500">INQUIRY FORM</span>
@@ -266,9 +290,10 @@ export default function ContactPage() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2"
+                  disabled={submitting}
+                  className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  <span>SUBMIT CONFIDENTIAL INQUIRY</span>
+                  <span>{submitting ? 'DISPATCHING...' : 'SUBMIT CONFIDENTIAL INQUIRY'}</span>
                   <Send className="w-4 h-4 text-emerald-400" />
                 </button>
               </form>
