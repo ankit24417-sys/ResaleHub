@@ -64,27 +64,26 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#070a13]/95 backdrop-blur-md border-b border-blue-950/60 shadow-lg shadow-black/25 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 h-16 sm:h-20">
+    <header className="sticky top-0 z-50 w-full bg-[#070a13]/95 backdrop-blur-md border-b border-blue-950/60 shadow-lg shadow-black/25 transition-all">
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-14 sm:h-16">
           
-          {/* Brand Logo & Authority Badge */}
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none min-w-0">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#0d1633] flex items-center justify-center text-emerald-400 border border-blue-800/50 shadow-md group-hover:border-emerald-400/50 group-hover:shadow-emerald-500/15 transition-all">
-              <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-black text-lg sm:text-xl tracking-tight text-white uppercase leading-none group-hover:text-emerald-300 transition-colors">
-                RESALE<span className="text-emerald-400">HUB</span>
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider sm:tracking-widest text-blue-200/70 mt-0.5 sm:mt-1 truncate">
-                Franchise M&A Brokerage
-              </span>
-            </div>
+          {/* Brand Logo */}
+          <Link href="/" className="inline-flex items-center gap-2.5 group focus:outline-none shrink-0">
+            <img
+              src="/assets/images/logo.png"
+              alt="ResaleHub Logo"
+              width={26}
+              height={26}
+              className="w-6 h-6 sm:w-[26px] sm:h-[26px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+            />
+            <span className="font-semibold text-[19px] sm:text-[21px] tracking-[-0.02em] text-white leading-none whitespace-nowrap antialiased translate-y-[0.5px] group-hover:text-white/90 transition-colors">
+              ResaleHub
+            </span>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center lg:space-x-3.5 xl:space-x-7">
+          <nav className="hidden lg:flex items-center lg:space-x-3 xl:space-x-6">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (

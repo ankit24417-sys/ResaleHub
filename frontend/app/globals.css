@@ -40,19 +40,19 @@ body {
 
 /* Consistent viewport-filling hero height across mobile address bars (dvh), tablets, and laptops */
 .hero-viewport-height {
-  min-height: calc(100vh - 4rem);
-  min-height: calc(100dvh - 4rem);
+  min-height: calc(100vh - 3.5rem);
+  min-height: calc(100dvh - 3.5rem);
 }
 
 .mobile-nav-drawer {
-  max-height: calc(100vh - 4rem);
-  max-height: calc(100dvh - 4rem);
+  max-height: calc(100vh - 3.5rem);
+  max-height: calc(100dvh - 3.5rem);
 }
 
 @media (min-width: 640px) {
   .hero-viewport-height {
-    min-height: calc(100vh - 5rem);
-    min-height: calc(100dvh - 5rem);
+    min-height: calc(100vh - 4rem);
+    min-height: calc(100dvh - 4rem);
   }
 }
 

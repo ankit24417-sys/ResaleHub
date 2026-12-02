@@ -68,12 +68,16 @@ export const Footer = () => {
           
           {/* Brand Info & Mission */}
           <div className="sm:col-span-2 md:col-span-3 lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 border border-slate-700">
-                <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
-              </div>
-              <span className="font-black text-2xl tracking-tight text-white uppercase">
-                RESALE<span className="text-emerald-500">HUB</span>
+            <Link href="/" className="inline-flex items-center gap-2.5 group">
+              <img
+                src="/assets/images/logo.png"
+                alt="ResaleHub Logo"
+                width={28}
+                height={28}
+                className="w-7 h-7 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+              />
+              <span className="font-semibold text-[22px] tracking-[-0.02em] text-white leading-none whitespace-nowrap antialiased translate-y-[0.5px]">
+                ResaleHub
               </span>
             </Link>
             <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
