@@ -211,14 +211,14 @@ export default function HomePage() {
       </section>
 
       {/* 4. The 3-Tier Confidentiality Protocol */}
-      <section className="bg-slate-950 py-24 text-white border-y border-slate-900 relative overflow-hidden">
+      <section className="bg-[#070a13] py-24 text-white border-y border-blue-950/60 relative overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity"
           style={{
             backgroundImage: "url('/assets/images/hero-corporate-towers.jpg')",
           }}
         />
-        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up">
@@ -229,7 +229,7 @@ export default function HomePage() {
                   CONFIDENTIALITY
                 </span>
               </h2>
-              <p className="mt-4 text-sm sm:text-base text-slate-400 font-medium">
+              <p className="mt-4 text-sm sm:text-base text-blue-100/85 font-medium">
                 We eliminate the catastrophic risks of leaked listings. Your employees, customers, and competitors never learn you are selling until closing.
               </p>
             </div>
@@ -432,8 +432,8 @@ export default function HomePage() {
       </section>
 
       {/* 6. Bottom Institutional CTA Strip */}
-      <section className="bg-slate-950 py-12 sm:py-16 text-center border-t border-slate-900 text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+      <section className="bg-[#070a13] py-12 sm:py-16 text-center border-t border-blue-950/60 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6">
           <ScrollReveal direction="up">
             <h2 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
@@ -442,7 +442,7 @@ export default function HomePage() {
                 FRANCHISE?
               </span>
             </h2>
-            <p className="mt-3 text-xs sm:text-sm text-slate-300 font-medium">
+            <p className="mt-3 text-xs sm:text-sm text-blue-50/90 font-medium">
               Join over 1,200 verified buyers and franchise owners conducting confidential transactions.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">

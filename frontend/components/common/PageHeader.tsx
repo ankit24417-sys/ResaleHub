@@ -20,16 +20,22 @@ export const PageHeader = ({
 }: PageHeaderProps) => {
   return (
     <div
-      className={`relative bg-slate-950 overflow-hidden border-b border-slate-900 ${
-        fullHeight ? 'hero-viewport-height flex items-center justify-center' : ''
+      className={`relative bg-[#070a13] overflow-hidden ${
+        fullHeight
+          ? 'hero-viewport-height flex items-center justify-center'
+          : 'border-b border-blue-950/60'
       }`}
     >
-      {/* Background Unsplash image with dark slate gradient & luminosity overlay */}
+      {/* Background Local Asset image with obsidian-to-cobalt gradient & luminosity overlay */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
+        className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
         style={{ backgroundImage: `url('${bgImageUrl}')` }}
       />
-      <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+      <div
+        className={`absolute inset-0 pointer-events-none ${
+          fullHeight ? 'bg-landing-hero-gradient' : 'bg-section-cobalt-gradient'
+        }`}
+      />
 
       {/* Hero Content */}
       <div
@@ -47,7 +53,7 @@ export const PageHeader = ({
             )}
           </h1>
 
-          <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto font-medium leading-relaxed">
+          <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-blue-50/90 max-w-2xl mx-auto font-medium leading-relaxed">
             {subtitle}
           </p>
 

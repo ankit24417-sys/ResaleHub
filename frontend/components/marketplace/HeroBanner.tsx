@@ -7,10 +7,10 @@ import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 export const HeroBanner = () => {
   return (
-    <section className="relative bg-slate-950 overflow-hidden pt-10 pb-20 sm:pt-12 sm:pb-24 md:pb-32 border-b border-slate-900">
+    <section className="relative bg-[#070a13] overflow-hidden pt-10 pb-20 sm:pt-12 sm:pb-24 md:pb-32">
       {/* Background Local Asset Container with Luminosity Blend & Gradient */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
+        className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
         style={{
           backgroundImage: "url('/assets/images/hero-landing.jpg')",
         }}
@@ -30,7 +30,7 @@ export const HeroBanner = () => {
         </h1>
 
         {/* Subtitle */}
-        <p className="mt-4 sm:mt-6 text-sm sm:text-lg md:text-xl text-slate-300 max-w-3xl mx-auto font-medium leading-relaxed">
+        <p className="mt-4 sm:mt-6 text-sm sm:text-lg md:text-xl text-blue-50/90 max-w-3xl mx-auto font-medium leading-relaxed">
           Buy and sell profitable, operating franchise units with absolute confidentiality.
           Protect your staff, customers, and franchisor relationships behind verified blind teasers and digital NDAs.
         </p>
@@ -57,7 +57,7 @@ export const HeroBanner = () => {
         {/* Executive Metric Cards Ribbon */}
         <div className="mt-12 sm:mt-16 grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto text-left">
           <ScrollReveal delayMs={0} className="h-full">
-            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-sm">
+            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-[#081028]/90 border border-blue-300/20 backdrop-blur-md shadow-xl shadow-blue-950/30">
               <div className="flex items-center gap-2 text-emerald-400 mb-1">
                 <TrendingUp className="w-4 h-4 shrink-0" />
                 <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider sm:tracking-widest text-slate-400">Transaction Volume</span>
@@ -68,7 +68,7 @@ export const HeroBanner = () => {
           </ScrollReveal>
 
           <ScrollReveal delayMs={80} className="h-full">
-            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-sm">
+            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-[#081028]/90 border border-blue-300/20 backdrop-blur-md shadow-xl shadow-blue-950/30">
               <div className="flex items-center gap-2 text-emerald-400 mb-1">
                 <Lock className="w-4 h-4 shrink-0" />
                 <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider sm:tracking-widest text-slate-400">Confidentiality</span>
@@ -79,7 +79,7 @@ export const HeroBanner = () => {
           </ScrollReveal>
 
           <ScrollReveal delayMs={160} className="h-full">
-            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-sm">
+            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-[#081028]/90 border border-blue-300/20 backdrop-blur-md shadow-xl shadow-blue-950/30">
               <div className="flex items-center gap-2 text-emerald-400 mb-1">
                 <Shield className="w-4 h-4 shrink-0" />
                 <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider sm:tracking-widest text-slate-400">Qualified Buyers</span>
@@ -90,7 +90,7 @@ export const HeroBanner = () => {
           </ScrollReveal>
 
           <ScrollReveal delayMs={240} className="h-full">
-            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-sm">
+            <div className="h-full p-3.5 sm:p-5 rounded-2xl bg-[#081028]/90 border border-blue-300/20 backdrop-blur-md shadow-xl shadow-blue-950/30">
               <div className="flex items-center gap-2 text-emerald-400 mb-1">
                 <Building className="w-4 h-4 shrink-0" />
                 <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider sm:tracking-widest text-slate-400">Speed to Escrow</span>

@@ -173,8 +173,8 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 3. 6-Stage Approval Workflow */}
-      <section id="workflow" className="py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+      <section id="workflow" className="py-14 sm:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
+        <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
@@ -184,7 +184,7 @@ export default function FranchisorsPage() {
                   APPROVAL PIPELINE
                 </span>
               </h2>
-              <p className="mt-3 text-sm text-slate-400 font-medium">
+              <p className="mt-3 text-sm text-blue-100/85 font-medium">
                 Maintain full audit trails for legal compliance and franchise disclosure alignment.
               </p>
             </div>

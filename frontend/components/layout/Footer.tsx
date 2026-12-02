@@ -5,9 +5,9 @@ import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 export const Footer = () => {
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
+    <footer className="bg-[#070a13] text-slate-300 border-t border-blue-950/60">
       {/* Top Value Assurance Ribbon */}
-      <div className="border-b border-slate-900 bg-slate-900/50">
+      <div className="border-b border-blue-950/60 bg-[#0b132b]/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center md:text-left">
             <ScrollReveal delayMs={0}>
@@ -201,7 +201,7 @@ export const Footer = () => {
         </ScrollReveal>
 
         {/* Regulatory Disclaimers & Copyright */}
-        <div className="mt-14 pt-8 border-t border-slate-900 text-[11px] text-slate-500 space-y-4">
+        <div className="mt-14 pt-8 border-t border-blue-950/60 text-[11px] text-slate-500 space-y-4">
           <p className="leading-relaxed">
             <strong className="text-slate-400">Brokerage & Compliance Disclaimer:</strong> ResaleHub is a specialized commercial M&A marketing and transaction platform. All franchise listing summaries and teaser financials are provided by sellers and certified by third-party accountants. Prospective buyers must execute a binding Non-Disclosure Agreement (NDA) and conduct independent accounting, operational, and legal due diligence before making any purchase commitment. All brand trademarks (e.g. Jersey Mike's, Anytime Fitness, AAMCO) are the proprietary property of their respective franchisors.
           </p>

@@ -358,7 +358,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <div className="hero-viewport-height bg-slate-950 flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="hero-viewport-height bg-[#070a13] flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Local Asset Backdrop with Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity transform scale-105 pointer-events-none"

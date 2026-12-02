@@ -163,9 +163,9 @@ export default function ResourcesPage() {
       </section>
 
       {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="scroll-mt-20 py-14 sm:py-20 bg-slate-950 text-white border-y border-slate-900 relative overflow-hidden">
+      <section id="nda-terms" className="scroll-mt-20 py-14 sm:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
         <div id="vdr" className="scroll-mt-20" />
-        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             

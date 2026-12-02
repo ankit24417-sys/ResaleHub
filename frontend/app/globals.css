@@ -52,15 +52,48 @@ body {
 }
 
 @layer utilities {
-  /* Landing hero central emerald-to-teal spotlight over deep dark slate vignette */
+  /* Full-height hero obsidian-to-cobalt-to-ice sky gradient matching reference palette */
   .bg-landing-hero-gradient {
     background:
       radial-gradient(
-        ellipse 62% 70% at 50% 44%,
-        rgba(13, 148, 136, 0.34) 0%,
-        rgba(6, 95, 70, 0.46) 36%,
-        rgba(2, 6, 23, 0.88) 72%,
-        rgba(2, 6, 23, 0.98) 100%
+        ellipse 68% 58% at 22% 52%,
+        rgba(50, 92, 210, 0.34) 0%,
+        rgba(29, 72, 174, 0.14) 52%,
+        transparent 78%
+      ),
+      linear-gradient(
+        172deg,
+        rgba(7, 10, 19, 0.96) 0%,
+        rgba(10, 12, 24, 0.93) 8%,
+        rgba(15, 23, 46, 0.88) 17%,
+        rgba(22, 42, 95, 0.84) 30%,
+        rgba(25, 56, 136, 0.82) 42%,
+        rgba(29, 72, 174, 0.82) 53%,
+        rgba(42, 85, 204, 0.84) 64%,
+        rgba(71, 108, 215, 0.88) 74%,
+        rgba(126, 148, 230, 0.93) 83%,
+        rgba(188, 200, 244, 0.96) 91%,
+        rgba(232, 236, 251, 0.99) 96%,
+        rgba(248, 250, 252, 1) 100%
+      );
+  }
+
+  /* Compact headers & dark sections: deep obsidian to rich royal cobalt */
+  .bg-section-cobalt-gradient {
+    background:
+      radial-gradient(
+        ellipse 65% 60% at 24% 55%,
+        rgba(50, 92, 210, 0.32) 0%,
+        rgba(29, 72, 174, 0.14) 55%,
+        transparent 82%
+      ),
+      linear-gradient(
+        170deg,
+        rgba(7, 10, 19, 0.96) 0%,
+        rgba(10, 14, 30, 0.92) 18%,
+        rgba(16, 29, 68, 0.88) 42%,
+        rgba(23, 52, 128, 0.88) 70%,
+        rgba(32, 74, 184, 0.92) 100%
       );
   }
 }

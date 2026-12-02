@@ -370,12 +370,12 @@ export default function ListingDetailPage() {
     <div className="min-h-screen bg-slate-50">
       
       {/* 1. Header Banner */}
-      <div className="relative bg-slate-950 text-white py-16 border-b border-slate-900 overflow-hidden">
+      <div className="relative bg-[#070a13] text-white py-16 border-b border-blue-950/60 overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity transform scale-105"
+          className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
           style={{ backgroundImage: `url('${listing.imageUrl}')` }}
         />
-        <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
+        <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
