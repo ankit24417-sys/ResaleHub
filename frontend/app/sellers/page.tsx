@@ -204,12 +204,12 @@ export default function SellersPage() {
                   >
                     Build Blind Listing in Studio
                   </Link>
-                  <Link
-                    href="/contact"
+                  <a
+                    href="#footer-contact"
                     className="py-3 px-4 rounded-xl bg-slate-900 text-white font-extrabold text-xs uppercase tracking-widest text-center hover:bg-slate-800 transition-colors"
                   >
                     Request Certified CPA Opinion
-                  </Link>
+                  </a>
                 </div>
               </div>
 

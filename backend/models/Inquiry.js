@@ -4,7 +4,7 @@ const inquirySchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ['franchisor_demo', 'advisor_registration', 'contact_inquiry'],
+      enum: ['franchisor_demo', 'advisor_registration'],
       required: true,
     },
     name: {

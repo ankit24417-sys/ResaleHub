@@ -21,7 +21,7 @@ import {
 
 interface InquiryRecord {
   _id: string;
-  type: 'franchisor_demo' | 'advisor_registration' | 'contact_inquiry';
+  type: 'franchisor_demo' | 'advisor_registration' | string;
   name: string;
   email: string;
   phone?: string;
@@ -33,10 +33,9 @@ interface InquiryRecord {
   createdAt: string;
 }
 
-const TYPE_LABELS: Record<InquiryRecord['type'], string> = {
+const TYPE_LABELS: Record<string, string> = {
   franchisor_demo: 'Franchisor Demo',
   advisor_registration: 'Advisor Partner',
-  contact_inquiry: 'Advisory Inquiry',
 };
 
 export default function ConsultantDashboardPage() {
@@ -240,7 +239,7 @@ export default function ConsultantDashboardPage() {
                 <Clock className="w-10 h-10 text-slate-300 mx-auto" />
                 <p className="font-black text-sm text-slate-900 uppercase">No Inbound Leads Yet</p>
                 <p className="text-xs text-slate-500">
-                  Submissions from Contact, Franchisors, and Consultants forms appear here automatically.
+                  Submissions from Franchisors and Consultants forms appear here automatically.
                 </p>
               </div>
             ) : (

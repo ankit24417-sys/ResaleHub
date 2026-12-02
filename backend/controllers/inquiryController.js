@@ -73,40 +73,6 @@ export const submitAdvisorRegistration = async (req, res) => {
   }
 };
 
-export const submitContactInquiry = async (req, res) => {
-  try {
-    const { name, email, phone, inquiryType = 'General', message } = req.body;
-
-    if (!name || !email || !phone || !message || !EMAIL_RE.test(email)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Name, valid email, phone, and confidential message are required.',
-      });
-    }
-
-    const inquiry = await Inquiry.create({
-      type: 'contact_inquiry',
-      name: String(name).trim(),
-      email: String(email).trim().toLowerCase(),
-      phone: String(phone).trim(),
-      category: String(inquiryType).trim(),
-      message: String(message).trim(),
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: 'Confidential inquiry dispatched and logged.',
-      inquiry,
-    });
-  } catch (err) {
-    console.error('Error saving contact inquiry:', err);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to dispatch confidential inquiry.',
-    });
-  }
-};
-
 export const getInquiries = async (_req, res) => {
   try {
     const inquiries = await Inquiry.find({}).sort({ createdAt: -1 }).limit(100);

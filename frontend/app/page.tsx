@@ -452,12 +452,12 @@ export default function HomePage() {
                   Create Confidential Account
                 </Link>
               </RainbowButton>
-              <Link
-                href="/contact"
+              <a
+                href="#footer-contact"
                 className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
               >
                 Speak with Senior Advisor
-              </Link>
+              </a>
             </div>
           </ScrollReveal>
         </div>

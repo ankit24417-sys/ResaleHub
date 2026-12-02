@@ -83,19 +83,25 @@ export const Footer = () => {
             <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
               The premier institutional brokerage platform built for confidential franchise resales. Connecting verified buyers, motivated franchise owners, and corporate franchisors through structured Virtual Data Rooms and strict NDA enforcement.
             </p>
-            <div className="pt-2 space-y-2 text-xs text-slate-400">
+            <div id="footer-contact" className="scroll-mt-24 pt-2 space-y-2 text-xs text-slate-400">
               <div className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                 <span>100 Wall Street, 24th Floor, New York, NY 10005</span>
               </div>
-              <div className="flex items-center gap-2">
+              <a
+                href="tel:+18008407372"
+                className="flex items-center gap-2 hover:text-emerald-400 transition-colors"
+              >
                 <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                 <span>+1 (800) 840-RESALE (7372)</span>
-              </div>
-              <div className="flex items-center gap-2">
+              </a>
+              <a
+                href="mailto:advisory@resalehub.com"
+                className="flex items-center gap-2 hover:text-emerald-400 transition-colors"
+              >
                 <Mail className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                 <span>advisory@resalehub.com</span>
-              </div>
+              </a>
             </div>
           </div>
 
@@ -194,9 +200,9 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-emerald-400 transition-colors">
-                  Contact Advisory Team
-                </Link>
+                <a href="mailto:advisory@resalehub.com" className="hover:text-emerald-400 transition-colors">
+                  Email Advisory Team
+                </a>
               </li>
             </ul>
           </div>
@@ -215,7 +221,7 @@ export const Footer = () => {
               <Link href="/resources" className="hover:text-emerald-400">Privacy Policy</Link>
               <Link href="/resources" className="hover:text-emerald-400">Terms of Service</Link>
               <Link href="/resources" className="hover:text-emerald-400">Digital NDA Agreement</Link>
-              <Link href="/contact" className="hover:text-emerald-400">Security Audit</Link>
+              <Link href="/resources#nda-terms" className="hover:text-emerald-400">Security &amp; NDA Standards</Link>
             </div>
           </div>
         </div>

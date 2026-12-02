@@ -956,12 +956,12 @@ export default function ListingDetailPage() {
                     <span>SUBMIT PURCHASE OFFER (LOI)</span>
                   </button>
 
-                  <Link
-                    href="/contact"
+                  <a
+                    href="mailto:advisory@resalehub.com?subject=Schedule%20Private%20Store%20Tour"
                     className="w-full py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs uppercase tracking-wider text-center block transition-colors"
                   >
                     Schedule Private Store Tour
-                  </Link>
+                  </a>
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 text-center">

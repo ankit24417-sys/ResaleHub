@@ -23,7 +23,6 @@ const NAV_ITEMS = [
   { label: 'FRANCHISORS', href: '/franchisors' },
   { label: 'CONSULTANTS', href: '/consultants' },
   { label: 'RESOURCES', href: '/resources' },
-  { label: 'CONTACT', href: '/contact' },
 ];
 
 export const Navbar = () => {
@@ -83,7 +82,7 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center lg:space-x-3 xl:space-x-6">
+          <nav className="hidden lg:flex items-center lg:space-x-4 xl:space-x-7">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
