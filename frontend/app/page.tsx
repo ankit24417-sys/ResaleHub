@@ -448,7 +448,7 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
               <RainbowButton asChild size="lg" className="w-full sm:w-auto">
-                <Link href="/login">
+                <Link href="/login?tab=register">
                   Create Confidential Account
                 </Link>
               </RainbowButton>

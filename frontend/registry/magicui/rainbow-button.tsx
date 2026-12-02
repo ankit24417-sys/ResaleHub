@@ -5,7 +5,7 @@ export interface RainbowButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Render the rainbow pill styling directly onto a single child element (e.g., Next.js Link or anchor). */
   asChild?: boolean;
-  variant?: 'default' | 'outline';
+  variant?: 'default' | 'outline' | 'black';
   size?: 'default' | 'sm' | 'lg' | 'icon';
 }
 
@@ -19,8 +19,10 @@ const SIZE_CLASSES: Record<NonNullable<RainbowButtonProps['size']>, string> = {
 const VARIANT_CLASSES: Record<NonNullable<RainbowButtonProps['variant']>, string> = {
   default:
     'text-white bg-[linear-gradient(#080e24,#080e24),linear-gradient(#080e24_50%,rgba(8,14,36,0.65)_80%,rgba(8,14,36,0)),linear-gradient(90deg,hsl(var(--color-1)),hsl(var(--color-5)),hsl(var(--color-3)),hsl(var(--color-4)),hsl(var(--color-2)))]',
+  black:
+    'text-white bg-[linear-gradient(#000000,#000000),linear-gradient(#000000_45%,rgba(0,0,0,0.6)_80%,rgba(0,0,0,0)),linear-gradient(90deg,hsl(var(--color-1)),hsl(var(--color-5)),hsl(var(--color-3)),hsl(var(--color-4)),hsl(var(--color-2)))] shadow-xl shadow-black/25',
   outline:
-    'text-slate-950 bg-[linear-gradient(#ffffff,#ffffff),linear-gradient(#ffffff_50%,rgba(255,255,255,0.65)_80%,rgba(255,255,255,0)),linear-gradient(90deg,hsl(var(--color-1)),hsl(var(--color-5)),hsl(var(--color-3)),hsl(var(--color-4)),hsl(var(--color-2)))]',
+    'text-slate-950 bg-[linear-gradient(#ffffff,#ffffff),linear-gradient(rgba(15,23,42,0.16)_25%,rgba(15,23,42,0.04)_70%,rgba(255,255,255,0)),linear-gradient(90deg,hsl(var(--color-1)),hsl(var(--color-5)),hsl(var(--color-3)),hsl(var(--color-4)),hsl(var(--color-2)))] shadow-md shadow-slate-950/10',
 };
 
 const BASE_RAINBOW_CLASSES = [

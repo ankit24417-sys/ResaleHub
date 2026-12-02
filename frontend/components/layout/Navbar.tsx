@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { RainbowButton } from '@/registry/magicui/rainbow-button';
 import {
   ShieldCheck,
   Menu,
@@ -12,7 +13,6 @@ import {
   LogOut,
   ChevronDown,
   Building2,
-  Lock,
   PlusCircle,
   Briefcase,
 } from 'lucide-react';
@@ -84,7 +84,7 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center lg:space-x-4 xl:space-x-8">
+          <nav className="hidden lg:flex items-center lg:space-x-3.5 xl:space-x-7">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
@@ -208,27 +208,56 @@ export const Navbar = () => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center gap-2 px-4 xl:px-6 py-2 xl:py-2.5 rounded-full text-[11px] xl:text-xs font-extrabold uppercase tracking-wider xl:tracking-widest whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+              <div className="flex items-center gap-2.5">
+                <RainbowButton
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="px-4 xl:px-5 text-[11px] xl:text-xs"
                 >
-                  <Lock className="w-3.5 h-3.5 stroke-[2.5]" />
-                  LOGIN / CREATE ACCOUNT
-                </Link>
+                  <Link href="/login">
+                    Login
+                  </Link>
+                </RainbowButton>
+                <RainbowButton
+                  asChild
+                  variant="black"
+                  size="sm"
+                  className="px-4 xl:px-5 text-[11px] xl:text-xs"
+                >
+                  <Link href="/login?tab=register">
+                    Sign Up
+                  </Link>
+                </RainbowButton>
               </div>
             )}
           </div>
 
           {/* Mobile Menu Hamburger */}
-          <div className="flex lg:hidden items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex lg:hidden items-center gap-2 sm:gap-2.5 shrink-0">
             {!isAuthenticated && (
-              <Link
-                href="/login"
-                className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider sm:tracking-widest bg-emerald-500 text-white whitespace-nowrap"
-              >
-                Login
-              </Link>
+              <div className="flex items-center gap-2">
+                <RainbowButton
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="px-3 sm:px-3.5 text-[11px]"
+                >
+                  <Link href="/login">
+                    Login
+                  </Link>
+                </RainbowButton>
+                <RainbowButton
+                  asChild
+                  variant="black"
+                  size="sm"
+                  className="hidden min-[480px]:inline-flex px-3 sm:px-3.5 text-[11px]"
+                >
+                  <Link href="/login?tab=register">
+                    Sign Up
+                  </Link>
+                </RainbowButton>
+              </div>
             )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -310,13 +339,18 @@ export const Navbar = () => {
                 </button>
               </div>
             ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-center w-full py-3 rounded-xl bg-emerald-500 text-white font-black text-xs uppercase tracking-widest shadow-md"
-              >
-                Login / Create Account
-              </Link>
+              <div className="grid grid-cols-2 gap-3">
+                <RainbowButton asChild variant="outline" size="sm" className="w-full">
+                  <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                    Login
+                  </Link>
+                </RainbowButton>
+                <RainbowButton asChild variant="black" size="sm" className="w-full">
+                  <Link href="/login?tab=register" onClick={() => setMobileMenuOpen(false)}>
+                    Sign Up
+                  </Link>
+                </RainbowButton>
+              </div>
             )}
           </div>
         </div>

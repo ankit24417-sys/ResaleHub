@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -17,10 +17,21 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
+  const tabParam = searchParams.get('tab');
 
   const { login, register } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  const [activeTab, setActiveTab] = useState<'login' | 'register'>(() =>
+    tabParam === 'register' || tabParam === 'signup' ? 'register' : 'login'
+  );
+
+  useEffect(() => {
+    if (tabParam === 'register' || tabParam === 'signup') {
+      setActiveTab('register');
+    } else if (tabParam === 'login') {
+      setActiveTab('login');
+    }
+  }, [tabParam]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
