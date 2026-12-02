@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { RainbowButton } from '@/registry/magicui/rainbow-button';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -119,7 +120,7 @@ export default function FranchisorsPage() {
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              WHY LEADING BRANDS PARTNER WITH <span className="text-emerald-500">RESALEHUB</span>
+              WHY LEADING BRANDS PARTNER WITH <AuroraText surface="light">RESALEHUB</AuroraText>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
               Franchise transfers are notoriously vulnerable to poor operator handoffs and unapproved sales. We bring order and strict compliance to the resale lifecycle.
@@ -180,9 +181,7 @@ export default function FranchisorsPage() {
             <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                 6-STAGE CORPORATE{' '}
-                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                  APPROVAL PIPELINE
-                </span>
+                <AuroraText>APPROVAL PIPELINE</AuroraText>
               </h2>
               <p className="mt-3 text-sm text-blue-100/85 font-medium">
                 Maintain full audit trails for legal compliance and franchise disclosure alignment.
@@ -221,7 +220,7 @@ export default function FranchisorsPage() {
           <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
             <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
-              REQUEST ENTERPRISE <span className="text-emerald-500">PORTAL DEMO</span>
+              REQUEST ENTERPRISE <AuroraText surface="light">PORTAL DEMO</AuroraText>
             </h3>
             <p className="text-xs text-slate-600 mt-2 font-medium">
               Discover how our team handles resales for 80+ national franchise brands.

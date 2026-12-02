@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { RainbowButton } from '@/registry/magicui/rainbow-button';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
   Briefcase,
   CheckCircle2,
@@ -85,7 +86,7 @@ export default function ConsultantsPage() {
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              WHY M&A BROKERS CO-BROKE WITH <span className="text-emerald-500">RESALEHUB</span>
+              WHY M&amp;A BROKERS CO-BROKE WITH <AuroraText surface="light">RESALEHUB</AuroraText>
             </h2>
             <p className="mt-3 text-sm text-slate-600 font-medium">
               We supply the buyer flow, certified P&L packaging, and franchisor brand relationships so you close more deals with higher predictability.
@@ -144,7 +145,7 @@ export default function ConsultantsPage() {
           <ScrollReveal direction="up">
             <div className="text-center mb-10 sm:mb-12">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-                COMMISSION SPLIT <span className="text-emerald-500">STRUCTURE</span>
+                COMMISSION SPLIT <AuroraText surface="light">STRUCTURE</AuroraText>
               </h2>
             </div>
           </ScrollReveal>
@@ -192,7 +193,7 @@ export default function ConsultantsPage() {
           <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
             <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
-              JOIN AS CERTIFIED <span className="text-emerald-500">ADVISOR</span>
+              JOIN AS CERTIFIED <AuroraText surface="light">ADVISOR</AuroraText>
             </h3>
             <p className="text-xs text-slate-600 mt-2 font-medium">
               Gain access to co-brokerage inventory and submit buyer registrations.

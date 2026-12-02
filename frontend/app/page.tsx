@@ -7,6 +7,7 @@ import { SearchFilters } from '@/components/marketplace/SearchFilters';
 import { ListingTeaserCard, ListingTeaser } from '@/components/marketplace/ListingTeaserCard';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { RainbowButton } from '@/registry/magicui/rainbow-button';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 import { useAuth } from '@/context/AuthContext';
 import {
   ShieldCheck,
@@ -134,7 +135,7 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10 pb-4 border-b border-slate-200">
           <div>
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              CURRENT BLIND <span className="text-emerald-500">RESALE LISTINGS</span>
+              CURRENT BLIND <AuroraText surface="light">RESALE LISTINGS</AuroraText>
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 font-medium">
               Blind teasers maintain brand and staff confidentiality until a digital NDA is completed.
@@ -226,9 +227,7 @@ export default function HomePage() {
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
               <h2 className="font-black text-2xl sm:text-4xl lg:text-5xl uppercase tracking-tight">
                 HOW RESALEHUB GUARDS{' '}
-                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                  CONFIDENTIALITY
-                </span>
+                <AuroraText>CONFIDENTIALITY</AuroraText>
               </h2>
               <p className="mt-4 text-sm sm:text-base text-blue-100/85 font-medium">
                 We eliminate the catastrophic risks of leaked listings. Your employees, customers, and competitors never learn you are selling until closing.
@@ -305,7 +304,7 @@ export default function HomePage() {
         <ScrollReveal direction="up">
           <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              BUILT FOR THE ENTIRE <span className="text-emerald-500">M&A ECOSYSTEM</span>
+              BUILT FOR THE ENTIRE <AuroraText surface="light">M&amp;A ECOSYSTEM</AuroraText>
             </h2>
           </div>
         </ScrollReveal>
@@ -439,9 +438,7 @@ export default function HomePage() {
           <ScrollReveal direction="up">
             <h2 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
               READY TO ACQUIRE OR EXIT A{' '}
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                FRANCHISE?
-              </span>
+              <AuroraText>FRANCHISE?</AuroraText>
             </h2>
             <p className="mt-3 text-xs sm:text-sm text-blue-50/90 font-medium">
               Join over 1,200 verified buyers and franchise owners conducting confidential transactions.

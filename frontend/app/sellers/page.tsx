@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { RainbowButton } from '@/registry/magicui/rainbow-button';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
   ShieldAlert,
   Lock,
@@ -93,7 +94,7 @@ export default function SellersPage() {
           <ScrollReveal direction="right" className="lg:col-span-5">
             <div className="space-y-5">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
-                ESTIMATE YOUR <span className="text-emerald-500">RESALE VALUE</span>
+                ESTIMATE YOUR <AuroraText surface="light">RESALE VALUE</AuroraText>
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                 Franchise resales trade on a multiple of Seller's Discretionary Earnings (SDE) or adjusted EBITDA. Calculate your expected exit valuation instantly using current market transaction benchmarks.
@@ -229,9 +230,7 @@ export default function SellersPage() {
             <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                 4 NON-NEGOTIABLE{' '}
-                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                  PRIVACY SHIELDS
-                </span>
+                <AuroraText>PRIVACY SHIELDS</AuroraText>
               </h2>
               <p className="mt-3 text-sm text-blue-100/85 font-medium">
                 We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
@@ -305,7 +304,7 @@ export default function SellersPage() {
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              THE 60-DAY SELLER <span className="text-emerald-500">ROADMAP</span>
+              THE 60-DAY SELLER <AuroraText surface="light">ROADMAP</AuroraText>
             </h2>
           </div>
         </ScrollReveal>
@@ -341,9 +340,7 @@ export default function SellersPage() {
           <div className="relative z-10 max-w-2xl mx-auto">
             <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">
               READY TO BUILD YOUR{' '}
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                BLIND LISTING?
-              </span>
+              <AuroraText>BLIND LISTING?</AuroraText>
             </h3>
             <p className="mt-3 text-xs sm:text-sm text-slate-300">
               Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.

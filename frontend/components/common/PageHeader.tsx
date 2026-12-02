@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 
 interface PageHeaderProps {
   title: string;
@@ -46,11 +47,7 @@ export const PageHeader = ({
         <ScrollReveal direction="up" durationMs={650}>
           <h1 className="font-black text-[26px] sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-[1.12] max-w-4xl mx-auto break-words">
             {title}{' '}
-            {highlightWord && (
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                {highlightWord}
-              </span>
-            )}
+            {highlightWord && <AuroraText>{highlightWord}</AuroraText>}
           </h1>
 
           <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-blue-50/90 max-w-2xl mx-auto font-medium leading-relaxed">

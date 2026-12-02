@@ -35,11 +35,17 @@ const config: Config = {
       },
       animation: {
         rainbow: 'rainbow var(--speed, 2s) infinite linear',
+        aurora: 'aurora 8s ease-in-out infinite alternate',
       },
       keyframes: {
         rainbow: {
           '0%': { 'background-position': '0%' },
           '100%': { 'background-position': '200%' },
+        },
+        aurora: {
+          '0%': { 'background-position': '0% 50%' },
+          '50%': { 'background-position': '100% 50%' },
+          '100%': { 'background-position': '0% 50%' },
         },
       },
     },

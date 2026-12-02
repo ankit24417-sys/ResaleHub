@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { TerritoryMap } from '@/components/marketplace/TerritoryMap';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
   Lock,
   Unlock,
@@ -796,7 +797,7 @@ export default function ListingDetailPage() {
               <div className="bg-white rounded-3xl p-5 sm:p-8 border-2 border-emerald-500/40 shadow-2xl space-y-6">
                 <div>
                   <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
-                    EXECUTE NDA TO UNLOCK <span className="text-emerald-500">DATA ROOM</span>
+                    EXECUTE NDA TO UNLOCK <AuroraText surface="light">DATA ROOM</AuroraText>
                   </h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                     By signing below, you generate an official, cryptographically verified PDF and unlock store brand identity, street address, and full 3-year P&Ls.

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { RainbowButton } from '@/registry/magicui/rainbow-button';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
   FileText,
   Download,
@@ -121,7 +122,7 @@ export default function ResourcesPage() {
         <ScrollReveal direction="up">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              DOWNLOADABLE GUIDES & <span className="text-emerald-500">M&A REPORTS</span>
+              DOWNLOADABLE GUIDES &amp; <AuroraText surface="light">M&amp;A REPORTS</AuroraText>
             </h2>
           </div>
         </ScrollReveal>
@@ -173,9 +174,7 @@ export default function ResourcesPage() {
               <div className="space-y-6">
                 <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                   DIGITAL NON-DISCLOSURE{' '}
-                  <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                    AGREEMENT (NDA)
-                  </span>
+                  <AuroraText>AGREEMENT (NDA)</AuroraText>
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
                   Every deal room on ResaleHub is protected by our standard v2.4 Franchise Resale Confidentiality Agreement. Binding liquidated damages, restrictive covenant non-solicits, and IP-verified digital execution prevent unauthorized leaks.
@@ -246,7 +245,7 @@ export default function ResourcesPage() {
         <ScrollReveal direction="up">
           <div className="text-center mb-12">
             <h2 className="font-black text-3xl text-slate-900 uppercase tracking-tight">
-              LEGAL TRANSFER <span className="text-emerald-500">DOCUMENTATION FAQ</span>
+              LEGAL TRANSFER <AuroraText surface="light">DOCUMENTATION FAQ</AuroraText>
             </h2>
           </div>
         </ScrollReveal>

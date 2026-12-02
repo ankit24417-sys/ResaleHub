@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Shield, Lock, ArrowRight, Building, CheckCircle2, TrendingUp } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { RainbowButton } from '@/registry/magicui/rainbow-button';
+import { AuroraText } from '@/registry/magicui/aurora-text';
 
 export const HeroBanner = () => {
   return (
@@ -25,9 +26,7 @@ export const HeroBanner = () => {
         {/* Main Headline with Montserrat Hierarchy & Emerald-Cyan Gradient Anchor */}
         <h1 className="font-black text-[26px] sm:text-5xl md:text-6xl lg:text-7xl text-white uppercase tracking-tight leading-[1.12] sm:leading-[1.08] max-w-5xl mx-auto break-words">
           THE INSTITUTIONAL PLATFORM FOR{' '}
-          <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-            FRANCHISE RESALES
-          </span>
+          <AuroraText>FRANCHISE RESALES</AuroraText>
         </h1>
 
         {/* Subtitle */}
