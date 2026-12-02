@@ -64,11 +64,11 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#070a13]/95 backdrop-blur-md border-b border-blue-950/60 shadow-lg shadow-black/25 transition-all">
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 h-14 sm:h-16">
+      <div className="w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4 h-14 sm:h-16">
           
           {/* Brand Logo */}
-          <Link href="/" className="inline-flex items-center gap-2.5 group focus:outline-none shrink-0">
+          <Link href="/" className="inline-flex items-center gap-2.5 group focus:outline-none shrink-0 lg:ml-4 xl:ml-6">
             <img
               src="/assets/images/logo.png"
               alt="ResaleHub Logo"
@@ -81,31 +81,32 @@ export const Navbar = () => {
             </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center lg:space-x-4 xl:space-x-7">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`text-[11px] xl:text-xs font-extrabold uppercase tracking-wider xl:tracking-widest whitespace-nowrap transition-all duration-200 relative py-2 ${
-                    active
-                      ? 'text-emerald-400'
-                      : 'text-slate-200 hover:text-emerald-400'
-                  }`}
-                >
-                  {item.label}
-                  {active && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-400 rounded-full" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+          {/* Desktop Navigation & Auth Actions grouped cleanly on the right */}
+          <div className="hidden lg:flex items-center lg:gap-7 xl:gap-9">
+            <nav className="flex items-center lg:gap-5 xl:gap-7">
+              {NAV_ITEMS.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`text-[11px] xl:text-xs font-extrabold uppercase tracking-wider xl:tracking-widest whitespace-nowrap transition-all duration-200 relative py-2 ${
+                      active
+                        ? 'text-emerald-400'
+                        : 'text-slate-200 hover:text-emerald-400'
+                    }`}
+                  >
+                    {item.label}
+                    {active && (
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-400 rounded-full" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
 
-          {/* User Auth Pill / Action CTA */}
-          <div className="hidden lg:flex items-center gap-4">
+            {/* User Auth Pill / Action CTA */}
+            <div className="flex items-center gap-4">
             {isAuthenticated && user ? (
               <div className="relative" ref={dropdownRef}>
                 <button
@@ -229,6 +230,7 @@ export const Navbar = () => {
                 </RainbowButton>
               </div>
             )}
+            </div>
           </div>
 
           {/* Mobile Menu Hamburger */}
