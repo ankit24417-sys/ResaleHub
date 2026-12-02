@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { RainbowButton } from '@/registry/magicui/rainbow-button';
 import {
   Phone,
   Mail,
@@ -60,15 +61,14 @@ export default function ContactPage() {
         bgImageUrl="/assets/images/hero-contact-office.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
-          <a
-            href="#inquiry-form"
-            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
-          >
-            SEND CONFIDENTIAL INQUIRY
-          </a>
+          <RainbowButton asChild size="lg" className="w-full sm:w-auto">
+            <a href="#inquiry-form">
+              SEND CONFIDENTIAL INQUIRY
+            </a>
+          </RainbowButton>
           <a
             href="tel:+18008407372"
-            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
           >
             CALL +1 (800) 840-7372
           </a>

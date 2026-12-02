@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Shield, Lock, ArrowRight, Building, CheckCircle2, TrendingUp } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { RainbowButton } from '@/registry/magicui/rainbow-button';
 
 export const HeroBanner = () => {
   return (
@@ -37,19 +38,18 @@ export const HeroBanner = () => {
 
         {/* Primary CTA Buttons */}
         <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-          <a
-            href="#listings-grid"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 hover:shadow-cyan-400/35 transition-all duration-200 hover:-translate-y-0.5"
-          >
-            BROWSE ACTIVE RESALES
-            <ArrowRight className="w-4 h-4 stroke-[3]" />
-          </a>
+          <RainbowButton asChild size="lg" className="w-full sm:w-auto">
+            <a href="#listings-grid">
+              <span>BROWSE ACTIVE RESALES</span>
+              <ArrowRight className="w-4 h-4 stroke-[3] text-emerald-400" />
+            </a>
+          </RainbowButton>
 
           <Link
             href="/seller/create"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest shadow-lg hover:border-slate-500 transition-all duration-200"
+            className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
           >
-            <Lock className="w-4 h-4 text-emerald-400" />
+            <Lock className="w-4 h-4 text-emerald-600" />
             CREATE BLIND LISTING
           </Link>
         </div>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { RainbowButton } from '@/registry/magicui/rainbow-button';
 import {
   ShieldAlert,
   Lock,
@@ -68,15 +69,14 @@ export default function SellersPage() {
         bgImageUrl="/assets/images/hero-sellers-analytics.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
-          <Link
-            href="/seller/create"
-            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
-          >
-            LAUNCH SELLER STUDIO
-          </Link>
+          <RainbowButton asChild size="lg" className="w-full sm:w-auto">
+            <Link href="/seller/create">
+              LAUNCH SELLER STUDIO
+            </Link>
+          </RainbowButton>
           <a
             href="#calculator"
-            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
           >
             FREE VALUATION CALCULATOR
           </a>
@@ -349,13 +349,12 @@ export default function SellersPage() {
               Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.
             </p>
             <div className="mt-7 sm:mt-8">
-              <Link
-                href="/seller/create"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
-              >
-                <span>LAUNCH SELLER LISTING STUDIO</span>
-                <ArrowRight className="w-4 h-4 stroke-[3]" />
-              </Link>
+              <RainbowButton asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/seller/create">
+                  <span>LAUNCH SELLER LISTING STUDIO</span>
+                  <ArrowRight className="w-4 h-4 stroke-[3] text-emerald-400" />
+                </Link>
+              </RainbowButton>
             </div>
           </div>
           </div>

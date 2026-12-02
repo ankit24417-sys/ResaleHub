@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { RainbowButton } from '@/registry/magicui/rainbow-button';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -79,15 +80,14 @@ export default function BuyersPage() {
         bgImageUrl="/assets/images/hero-buyers-qsr.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
-          <Link
-            href="/#listings-grid"
-            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-teal-500/25 transition-all"
-          >
-            BROWSE ACTIVE RESALES
-          </Link>
+          <RainbowButton asChild size="lg" className="w-full sm:w-auto">
+            <Link href="/#listings-grid">
+              BROWSE ACTIVE RESALES
+            </Link>
+          </RainbowButton>
           <Link
             href="/login"
-            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 text-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-extrabold text-xs uppercase tracking-widest transition-all"
+            className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
           >
             VERIFY BUYER PROFILE
           </Link>
