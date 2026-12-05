@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Search, Filter, RotateCcw, Building2, MapPin, DollarSign, Award } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Filter, RotateCcw, Building2, MapPin, DollarSign, Award, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 
 export interface FilterState {
@@ -58,6 +58,8 @@ export const SearchFilters = ({
   totalCount,
   isAuthenticated = true,
 }: SearchFiltersProps) => {
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
   const handleChange = (field: keyof FilterState, value: string) => {
     onFilterChange({
       ...filters,
@@ -65,26 +67,28 @@ export const SearchFilters = ({
     });
   };
 
-  const hasActiveFilters =
-    filters.search ||
-    filters.category !== 'All Categories' ||
-    filters.brand !== 'All Brands' ||
-    filters.state !== 'All States' ||
-    filters.priceRange !== 'All Prices';
+  const activeDropdownCount = [
+    filters.category !== 'All Categories',
+    filters.brand !== 'All Brands',
+    filters.state !== 'All States',
+    filters.priceRange !== 'All Prices',
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = filters.search || activeDropdownCount > 0;
 
   return (
-    <div className="-mt-8 sm:-mt-10 md:-mt-14 relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
+    <div className="-mt-6 sm:-mt-8 md:-mt-14 relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
       <ScrollReveal direction="up" delayMs={80}>
-        <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 md:p-6 transition-all">
+        <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-3.5 md:p-6 transition-all">
         
         {/* Top Control Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+        <div className="flex items-center justify-between gap-2 pb-3 md:pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
               <Filter className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 truncate">
                 FILTER CONFIDENTIAL RESALES
               </h3>
               <p className="text-[11px] text-slate-500 font-medium">
@@ -93,22 +97,35 @@ export const SearchFilters = ({
             </div>
           </div>
 
-          {hasActiveFilters && (
+          <div className="flex items-center gap-2 shrink-0">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-extrabold uppercase tracking-wider text-slate-500 hover:text-rose-600 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Reset Filters</span>
+              </button>
+            )}
             <button
-              onClick={onReset}
-              className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 hover:text-rose-600 transition-colors"
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-expanded={mobileFiltersOpen}
+              className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black uppercase tracking-wider transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filters
+              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Filters{activeDropdownCount > 0 ? ` (${activeDropdownCount})` : ''}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} />
             </button>
-          )}
+          </div>
         </div>
 
         {/* Filter Input Grid */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-5 gap-3">
+        <div className="mt-3 md:mt-4 grid grid-cols-2 md:grid-cols-6 lg:grid-cols-5 gap-2.5 md:gap-3">
           
           {/* Keyword Search */}
-          <div className="relative md:col-span-3 lg:col-span-1">
+          <div className="relative col-span-2 md:col-span-3 lg:col-span-1">
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Keyword Search
             </label>
@@ -125,7 +142,7 @@ export const SearchFilters = ({
           </div>
 
           {/* Category Dropdown */}
-          <div className="md:col-span-3 lg:col-span-1">
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-3 lg:col-span-1`}>
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Sector / Category
             </label>
@@ -149,7 +166,7 @@ export const SearchFilters = ({
           </div>
 
           {/* Franchise Brand Dropdown (FR-BUY-03) */}
-          <div className="md:col-span-2 lg:col-span-1">
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-2 lg:col-span-1`}>
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Franchise Brand
             </label>
@@ -173,7 +190,7 @@ export const SearchFilters = ({
           </div>
 
           {/* State / Region Dropdown */}
-          <div className="md:col-span-2 lg:col-span-1">
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-2 lg:col-span-1`}>
             <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
               Target State
             </label>
@@ -197,7 +214,7 @@ export const SearchFilters = ({
           </div>
 
           {/* Price Range Filter */}
-          <div className="sm:col-span-2 md:col-span-2 lg:col-span-1">
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-2 lg:col-span-1`}>
             <label
               htmlFor="filter-price-tier"
               className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1"

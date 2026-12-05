@@ -117,20 +117,20 @@ export default function ResourcesPage() {
       {/* 2. Downloadable Guides Grid */}
       <section
         id="resources-guides"
-        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               DOWNLOADABLE GUIDES &amp; <AuroraText surface="light">M&amp;A REPORTS</AuroraText>
             </h2>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-2 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0">
           {guides.map((g, idx) => (
-            <ScrollReveal key={g.id} delayMs={(idx % 2) * 90} className="h-full">
-              <div className="h-full bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xl flex flex-col justify-between hover:shadow-2xl transition-all">
+            <ScrollReveal key={g.id} delayMs={(idx % 2) * 90} className="w-[82vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+              <div className="h-full bg-white rounded-2xl p-5 md:p-8 border border-slate-200 shadow-xl flex flex-col justify-between hover:shadow-2xl transition-all">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -164,7 +164,7 @@ export default function ResourcesPage() {
       </section>
 
       {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="scroll-mt-20 py-14 sm:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
+      <section id="nda-terms" className="scroll-mt-20 py-8 md:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
         <div id="vdr" className="scroll-mt-20" />
         <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -241,9 +241,9 @@ export default function ResourcesPage() {
       </section>
 
       {/* 4. Resale Transfer FAQ */}
-      <section id="faq" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="faq" className="py-10 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
-          <div className="text-center mb-12">
+          <div className="text-center mb-6 md:mb-12">
             <h2 className="font-black text-3xl text-slate-900 uppercase tracking-tight">
               LEGAL TRANSFER <AuroraText surface="light">DOCUMENTATION FAQ</AuroraText>
             </h2>

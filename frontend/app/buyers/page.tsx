@@ -188,9 +188,9 @@ export default function BuyersPage() {
       {/* 2. Interactive Acquisition & SBA 7(a) Financing Estimator */}
       <section
         id="acquisition-calculator"
-        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-center">
           <ScrollReveal direction="right" className="lg:col-span-5">
             <div className="space-y-5">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
@@ -364,11 +364,11 @@ export default function BuyersPage() {
       </section>
 
       {/* 3. Turnkey Resale vs Ground-Up Buildout Comparison */}
-      <section className="py-14 sm:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
+      <section className="py-8 md:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
         <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
-            <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+            <div className="text-center max-w-3xl mx-auto mb-6 md:mb-14">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                 WHY ACQUIRE A <AuroraText>TURNKEY RESALE</AuroraText>
               </h2>
@@ -414,25 +414,25 @@ export default function BuyersPage() {
       {/* 4. Step-by-Step Buyer Onboarding Flow */}
       <section
         id="buyer-guide"
-        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               THE 4-STEP BUYER <AuroraText surface="light">ONBOARDING GUIDE</AuroraText>
             </h2>
-            <p className="mt-3 text-sm text-slate-600 font-medium">
+            <p className="mt-2 md:mt-3 text-xs sm:text-sm text-slate-600 font-medium">
               A disciplined path from blind teaser screening to verified Virtual Data Room access and closing.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-8">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0">
           {steps.map((st, idx) => {
             const Icon = st.icon;
             return (
-              <ScrollReveal key={st.num} delayMs={idx * 80} className="h-full">
-                <div className="h-full bg-white rounded-2xl p-6 sm:p-7 border border-slate-100 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between">
+              <ScrollReveal key={st.num} delayMs={idx * 80} className="w-[80vw] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+                <div className="h-full bg-white rounded-2xl p-5 md:p-7 border border-slate-100 shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-6">
                       <span className="text-2xl font-black text-emerald-600 tracking-tight">
@@ -461,9 +461,9 @@ export default function BuyersPage() {
       </section>
 
       {/* 5. Pre-Qualification Criteria & Data Room Packet */}
-      <section id="qualification" className="scroll-mt-20 py-14 sm:py-20 bg-white border-y border-slate-200">
+      <section id="qualification" className="scroll-mt-20 py-8 md:py-20 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-10 lg:gap-12 items-center">
             <ScrollReveal direction="right" className="lg:col-span-5">
               <div className="space-y-6">
                 <h2 className="font-black text-3xl sm:text-4xl text-slate-900 uppercase tracking-tight leading-tight">
@@ -498,15 +498,15 @@ export default function BuyersPage() {
               </div>
             </ScrollReveal>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="lg:col-span-7 grid grid-cols-2 gap-3 md:gap-4">
               {preQualCriteria.map((c, i) => (
                 <ScrollReveal key={c.title} delayMs={i * 80} className="h-full">
-                  <div className="h-full p-6 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex flex-col justify-between">
+                  <div className="h-full p-4 md:p-6 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                      <span className="text-[9px] md:text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
                         {c.title}
                       </span>
-                      <p className="font-black text-xl text-slate-900 uppercase tracking-tight mt-1 mb-2">
+                      <p className="font-black text-sm sm:text-base md:text-xl text-slate-900 uppercase tracking-tight mt-1 mb-1.5 md:mb-2">
                         {c.val}
                       </p>
                       <p className="text-xs text-slate-600 leading-relaxed">
@@ -526,9 +526,9 @@ export default function BuyersPage() {
       </section>
 
       {/* 6. Interactive Buyer FAQ & Bottom CTA Banner */}
-      <section className="py-14 sm:py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-8 md:py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
-          <div className="text-center mb-10 sm:mb-12">
+          <div className="text-center mb-6 md:mb-12">
             <h2 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
               BUYING A FRANCHISE RESALE <AuroraText surface="light">FAQ</AuroraText>
             </h2>
@@ -569,7 +569,7 @@ export default function BuyersPage() {
 
         {/* Bottom Royal-Cobalt Buyer Conversion Box */}
         <ScrollReveal direction="scale" delayMs={80}>
-          <div className="mt-12 sm:mt-16 bg-[#070a13] rounded-3xl p-6 sm:p-10 lg:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+          <div className="mt-8 md:mt-16 bg-[#070a13] rounded-3xl p-5 sm:p-10 lg:p-12 text-white text-center shadow-2xl relative overflow-hidden">
             <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
             <div className="relative z-10 max-w-2xl mx-auto">
               <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-emerald-400 mb-3">

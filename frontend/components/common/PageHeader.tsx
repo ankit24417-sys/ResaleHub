@@ -23,7 +23,7 @@ export const PageHeader = ({
     <div
       className={`relative bg-[#070a13] overflow-hidden ${
         fullHeight
-          ? 'hero-viewport-height flex items-center justify-center'
+          ? 'hero-desktop-viewport md:flex md:items-center md:justify-center'
           : 'border-b border-blue-950/60'
       }`}
     >
@@ -41,7 +41,7 @@ export const PageHeader = ({
       {/* Hero Content */}
       <div
         className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center ${
-          fullHeight ? 'py-10 sm:py-14 md:py-16' : 'py-14 sm:py-20 lg:py-24'
+          fullHeight ? 'py-10 sm:py-12 md:py-16' : 'py-10 sm:py-14 md:py-20 lg:py-24'
         }`}
       >
         <ScrollReveal direction="up" durationMs={650}>
@@ -50,11 +50,11 @@ export const PageHeader = ({
             {highlightWord && <AuroraText>{highlightWord}</AuroraText>}
           </h1>
 
-          <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-blue-50/90 max-w-2xl mx-auto font-medium leading-relaxed">
+          <p className="mt-3 md:mt-5 text-sm sm:text-base md:text-lg text-blue-50/90 max-w-2xl mx-auto font-medium leading-relaxed">
             {subtitle}
           </p>
 
-          {children && <div className="mt-7 sm:mt-8 flex justify-center w-full">{children}</div>}
+          {children && <div className="mt-6 md:mt-8 flex justify-center w-full">{children}</div>}
         </ScrollReveal>
       </div>
     </div>

@@ -87,7 +87,7 @@ export default function SellersPage() {
       {/* 2. Interactive Valuation Calculator */}
       <section
         id="calculator"
-        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           
@@ -222,25 +222,25 @@ export default function SellersPage() {
       </section>
 
       {/* 3. Blind Listing Privacy Guarantees */}
-      <section id="privacy" className="scroll-mt-20 py-14 sm:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
+      <section id="privacy" className="scroll-mt-20 py-8 md:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
         <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up">
-            <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
                 4 NON-NEGOTIABLE{' '}
                 <AuroraText>PRIVACY SHIELDS</AuroraText>
               </h2>
-              <p className="mt-3 text-sm text-blue-100/85 font-medium">
+              <p className="mt-2 md:mt-3 text-xs sm:text-sm text-blue-100/85 font-medium">
                 We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
               </p>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <ScrollReveal delayMs={0} className="h-full">
-              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:mx-0 md:px-0 md:pb-0">
+            <ScrollReveal delayMs={0} className="w-[80vw] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+              <div className="h-full p-5 md:p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
                   <Lock className="w-5 h-5" />
                 </div>
@@ -253,8 +253,8 @@ export default function SellersPage() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delayMs={80} className="h-full">
-              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <ScrollReveal delayMs={80} className="w-[80vw] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+              <div className="h-full p-5 md:p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
@@ -267,8 +267,8 @@ export default function SellersPage() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delayMs={160} className="h-full">
-              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <ScrollReveal delayMs={160} className="w-[80vw] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+              <div className="h-full p-5 md:p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
@@ -281,8 +281,8 @@ export default function SellersPage() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delayMs={240} className="h-full">
-              <div className="h-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <ScrollReveal delayMs={240} className="w-[80vw] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+              <div className="h-full p-5 md:p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
                   <Building className="w-5 h-5" />
                 </div>
@@ -300,19 +300,19 @@ export default function SellersPage() {
       </section>
 
       {/* 4. Seller Process Timeline */}
-      <section id="timeline" className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="timeline" className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               THE 60-DAY SELLER <AuroraText surface="light">ROADMAP</AuroraText>
             </h2>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:mx-0 md:px-0 md:pb-0">
           {timelineSteps.map((s, idx) => (
-            <ScrollReveal key={idx} delayMs={idx * 80} className="h-full">
-              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200 shadow-lg relative flex flex-col justify-between">
+            <ScrollReveal key={idx} delayMs={idx * 80} className="w-[80vw] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+              <div className="h-full bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-lg relative flex flex-col justify-between">
                 <div>
                   <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-950 text-emerald-400 mb-4">
                     {s.phase}
@@ -335,7 +335,7 @@ export default function SellersPage() {
 
         {/* Studio Launch CTA Box */}
         <ScrollReveal direction="scale" delayMs={80}>
-          <div className="mt-12 sm:mt-16 bg-[#070a13] rounded-3xl p-6 sm:p-10 lg:p-12 text-white text-center shadow-2xl relative overflow-hidden">
+          <div className="mt-8 md:mt-16 bg-[#070a13] rounded-3xl p-5 sm:p-10 lg:p-12 text-white text-center shadow-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
           <div className="relative z-10 max-w-2xl mx-auto">
             <h3 className="font-black text-2xl sm:text-4xl uppercase tracking-tight">

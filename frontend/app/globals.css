@@ -56,6 +56,14 @@ body {
   }
 }
 
+/* Marketing hero full viewport sizing applies only on md+ tablets/laptops so phones wrap tightly */
+@media (min-width: 768px) {
+  .hero-desktop-viewport {
+    min-height: calc(100vh - 4rem);
+    min-height: calc(100dvh - 4rem);
+  }
+}
+
 @layer utilities {
   /* Full-height hero obsidian-to-cobalt-to-ice sky gradient matching reference palette */
   .bg-landing-hero-gradient {
@@ -121,6 +129,15 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {

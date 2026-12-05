@@ -81,23 +81,23 @@ export default function ConsultantsPage() {
       {/* 2. Co-Brokerage Value Props */}
       <section
         id="coop-model"
-        className="scroll-mt-20 py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
         <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
             <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
               WHY M&amp;A BROKERS CO-BROKE WITH <AuroraText surface="light">RESALEHUB</AuroraText>
             </h2>
-            <p className="mt-3 text-sm text-slate-600 font-medium">
+            <p className="mt-2 md:mt-3 text-xs sm:text-sm text-slate-600 font-medium">
               We supply the buyer flow, certified P&L packaging, and franchisor brand relationships so you close more deals with higher predictability.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          <ScrollReveal delayMs={0} className="h-full">
-            <div className="h-full bg-white rounded-2xl p-6 lg:p-8 border border-slate-200 shadow-xl">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-3 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0">
+          <ScrollReveal delayMs={0} className="w-[82vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+            <div className="h-full bg-white rounded-2xl p-5 md:p-6 lg:p-8 border border-slate-200 shadow-xl">
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-4 md:mb-6">
                 <Handshake className="w-6 h-6" />
               </div>
               <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
@@ -109,9 +109,9 @@ export default function ConsultantsPage() {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delayMs={90} className="h-full">
-            <div className="h-full bg-white rounded-2xl p-6 lg:p-8 border border-slate-200 shadow-xl">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
+          <ScrollReveal delayMs={90} className="w-[82vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+            <div className="h-full bg-white rounded-2xl p-5 md:p-6 lg:p-8 border border-slate-200 shadow-xl">
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-4 md:mb-6">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
@@ -123,9 +123,9 @@ export default function ConsultantsPage() {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delayMs={180} className="h-full">
-            <div className="h-full bg-white rounded-2xl p-6 lg:p-8 border border-slate-200 shadow-xl">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-6">
+          <ScrollReveal delayMs={180} className="w-[82vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
+            <div className="h-full bg-white rounded-2xl p-5 md:p-6 lg:p-8 border border-slate-200 shadow-xl">
+              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-4 md:mb-6">
                 <Award className="w-6 h-6" />
               </div>
               <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
@@ -140,10 +140,10 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 3. Commission Split Comparison Schedule */}
-      <section id="splits" className="py-14 sm:py-20 bg-white border-y border-slate-200">
+      <section id="splits" className="py-8 md:py-20 bg-white border-y border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
-            <div className="text-center mb-10 sm:mb-12">
+            <div className="text-center mb-6 md:mb-12">
               <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
                 COMMISSION SPLIT <AuroraText surface="light">STRUCTURE</AuroraText>
               </h2>
@@ -188,7 +188,7 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 4. Advisor Registration Form */}
-      <section id="register" className="py-14 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="register" className="py-8 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up">
           <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl">
           <div className="text-center max-w-xl mx-auto mb-8">
