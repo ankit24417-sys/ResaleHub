@@ -177,7 +177,7 @@ export default function BuyersPage() {
             </Link>
           </RainbowButton>
           <Link
-            href="/login?tab=register"
+            href="/signup"
             className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
           >
             VERIFY BUYER PROFILE
@@ -489,7 +489,7 @@ export default function BuyersPage() {
                 </div>
 
                 <Link
-                  href="/login?tab=register"
+                  href="/signup"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-950 text-white font-black text-xs uppercase tracking-widest hover:bg-emerald-600 transition-colors shadow-md"
                 >
                   <span>Complete Buyer Verification</span>
@@ -594,7 +594,7 @@ export default function BuyersPage() {
                   </Link>
                 </RainbowButton>
                 <Link
-                  href="/login?tab=register"
+                  href="/signup"
                   className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
                 >
                   CREATE BUYER ACCOUNT

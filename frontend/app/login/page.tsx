@@ -1,60 +1,49 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Lock, Mail } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
-  Lock,
-  Mail,
-  User,
-  ArrowRight,
-  ShieldCheck,
-} from 'lucide-react';
+  AuthCardShell,
+  AuthPageSuspense,
+  AUTH_LABEL_CLASS,
+  AUTH_INPUT_CLASS,
+  AUTH_SUBMIT_BTN_CLASS,
+  AUTH_SUBMIT_BTN_STYLE,
+} from '@/components/auth/AuthCardShell';
 
-function LoginContent() {
+function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
   const tabParam = searchParams.get('tab');
 
-  const { login, register } = useAuth();
-
-  const [activeTab, setActiveTab] = useState<'login' | 'register'>(() =>
-    tabParam === 'register' || tabParam === 'signup' ? 'register' : 'login'
-  );
-
-  useEffect(() => {
-    if (tabParam === 'register' || tabParam === 'signup') {
-      setActiveTab('register');
-    } else if (tabParam === 'login') {
-      setActiveTab('login');
-    }
-  }, [tabParam]);
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
 
-  // Login form state
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
+  // Redirect legacy ?tab=register|signup URLs to dedicated /signup page
+  useEffect(() => {
+    if (tabParam === 'register' || tabParam === 'signup') {
+      const target =
+        redirectPath !== '/'
+          ? `/signup?redirect=${encodeURIComponent(redirectPath)}`
+          : '/signup';
+      router.replace(target);
+    }
+  }, [tabParam, redirectPath, router]);
 
-  // Register form state
-  const [regName, setRegName] = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regRole, setRegRole] = useState<'buyer' | 'seller' | 'franchisor' | 'consultant'>('buyer');
-  const [regCompany, setRegCompany] = useState('');
-  const [regPhone, setRegPhone] = useState('');
-  const [regLiquidCapital, setRegLiquidCapital] = useState('250000');
-  const [regNetWorth, setRegNetWorth] = useState('1000000');
-
-  const handleLoginSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const res = await login(loginEmail, loginPassword);
+    const res = await login(email, password);
     setLoading(false);
 
     if (res.success) {
@@ -64,332 +53,106 @@ function LoginContent() {
     }
   };
 
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    const res = await register({
-      name: regName,
-      email: regEmail,
-      password: regPassword,
-      role: regRole,
-      company: regCompany,
-      phone: regPhone,
-      liquidCapital: Number(regLiquidCapital),
-      netWorth: Number(regNetWorth),
-    });
-    setLoading(false);
-
-    if (res.success) {
-      router.push(redirectPath);
-    } else {
-      setError(res.message || 'Registration failed.');
-    }
-  };
-
   return (
-    <div className="relative max-w-md w-full mx-auto space-y-8">
-      {/* Page Title & Subhead (redundant logo removed since navbar displays it) */}
-      <ScrollReveal direction="down">
-        <div className="text-center pt-2">
-          <h1 className="font-black text-3xl sm:text-4xl uppercase tracking-tight text-white">
-            {activeTab === 'login' ? 'LOGIN' : 'CREATE ACCOUNT'}
-          </h1>
-          <p className="mt-2 text-xs sm:text-sm text-slate-400 font-medium">
-            {activeTab === 'login'
-              ? 'Access confidential franchise resales, digital NDAs, and Virtual Data Rooms.'
-              : 'Register for verified buyer, seller, franchisor, or advisor deal room access.'}
-          </p>
+    <AuthCardShell
+      title="Welcome back 👋"
+      subtitle="Continue to your workspace."
+      error={error}
+      maxWidthClass="max-w-[420px]"
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label htmlFor="login-email" className={AUTH_LABEL_CLASS}>
+            Email Address
+          </label>
+          <div className="relative">
+            <Mail className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="login-email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="Type your email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
         </div>
-      </ScrollReveal>
 
-      {/* Tab Toggle: Login / Create Account */}
-      <ScrollReveal direction="up" delayMs={60}>
-        <div className="flex rounded-2xl bg-slate-900/90 p-1.5 border border-slate-800 shadow-lg">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('login');
-            setError(null);
-          }}
-          className={`flex-1 py-3 text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-200 ${
-            activeTab === 'login'
-              ? 'bg-emerald-500 text-slate-950 shadow-md'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          Login
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('register');
-            setError(null);
-          }}
-          className={`flex-1 py-3 text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-200 ${
-            activeTab === 'register'
-              ? 'bg-emerald-500 text-slate-950 shadow-md'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          Create Account
-        </button>
-        </div>
-      </ScrollReveal>
-
-      {/* Error Alert */}
-      {error && (
-        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium">
-          {error}
-        </div>
-      )}
-
-      {/* Main Form Surface */}
-      <ScrollReveal direction="up" delayMs={160}>
-        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-2xl">
-        {activeTab === 'login' ? (
-          /* LOGIN FORM */
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div>
-              <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                Email Address
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  required
-                  placeholder="e.g. buyer@resalehub.com"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-              </div>
-            </div>
-
+        <div>
+          <label htmlFor="login-password" className={AUTH_LABEL_CLASS}>
+            Password
+          </label>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="login-password"
+              type="password"
+              required
+              autoComplete="current-password"
+              placeholder="Type your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={AUTH_INPUT_CLASS}
+            />
+          </div>
+          <div className="mt-2 flex justify-end">
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-widest shadow-xl transition-all duration-200 disabled:opacity-50 mt-4 flex items-center justify-center gap-2"
+              type="button"
+              onClick={() => setShowForgotHelp((prev) => !prev)}
+              className="text-[11px] font-medium text-slate-400 hover:text-[#9e4ff0] transition-colors"
             >
-              {loading ? (
-                <span>Logging In...</span>
-              ) : (
-                <>
-                  <span>LOGIN</span>
-                  <ArrowRight className="w-4 h-4 stroke-[3]" />
-                </>
-              )}
+              Forgot password?
             </button>
-
-            <div className="pt-4 border-t border-slate-100 text-center">
-              <p className="text-xs text-slate-500">
-                Don&apos;t have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('register');
-                    setError(null);
-                  }}
-                  className="text-emerald-600 font-bold hover:underline"
-                >
-                  Create Account
-                </button>
-              </p>
-            </div>
-          </form>
-        ) : (
-          /* CREATE ACCOUNT FORM */
-          <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
-            <div>
-              <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                Full Name / Principal
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. David Reynolds"
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                Email Address
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  required
-                  placeholder="david@apexcapital.com"
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  required
-                  placeholder="Minimum 6 characters"
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                  Your Primary Role
-                </label>
-                <select
-                  value={regRole}
-                  onChange={(e) => setRegRole(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
-                >
-                  <option value="buyer">Prospective Buyer</option>
-                  <option value="seller">Franchise Seller</option>
-                  <option value="franchisor">Franchisor Brand Admin</option>
-                  <option value="consultant">M&A Broker / Advisor</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                  Company / Entity
-                </label>
-                <input
-                  type="text"
-                  placeholder="HoldCo LLC"
-                  value={regCompany}
-                  onChange={(e) => setRegCompany(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                  Liquid Capital
-                </label>
-                <input
-                  type="number"
-                  placeholder="250000"
-                  value={regLiquidCapital}
-                  onChange={(e) => setRegLiquidCapital(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-                  Net Worth
-                </label>
-                <input
-                  type="number"
-                  placeholder="1000000"
-                  value={regNetWorth}
-                  onChange={(e) => setRegNetWorth(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest shadow-xl transition-all duration-200 disabled:opacity-50 mt-4 flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <span>Creating Account...</span>
-              ) : (
-                <>
-                  <span>CREATE ACCOUNT</span>
-                  <ArrowRight className="w-4 h-4 stroke-[3]" />
-                </>
-              )}
-            </button>
-
-            <div className="pt-4 border-t border-slate-100 text-center">
-              <p className="text-xs text-slate-500">
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('login');
-                    setError(null);
-                  }}
-                  className="text-emerald-600 font-bold hover:underline"
-                >
-                  Login
-                </button>
-              </p>
-            </div>
-          </form>
-        )}
+          </div>
+          {showForgotHelp && (
+            <p className="mt-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+              Need a password reset? Email{' '}
+              <a
+                href="mailto:advisory@resalehub.com?subject=Account%20Password%20Reset"
+                className="font-semibold text-[#7b43e6] hover:underline"
+              >
+                advisory@resalehub.com
+              </a>{' '}
+              or call +1 (800) 840-7372 for verified account recovery.
+            </p>
+          )}
         </div>
-      </ScrollReveal>
-    </div>
+
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className={AUTH_SUBMIT_BTN_CLASS}
+            style={AUTH_SUBMIT_BTN_STYLE}
+          >
+            {loading ? 'LOGGING IN...' : 'LOGIN'}
+          </button>
+        </div>
+
+        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 text-center">
+          <span className="text-xs font-medium text-slate-500">New to our platform?</span>
+          <Link
+            href={
+              redirectPath !== '/'
+                ? `/signup?redirect=${encodeURIComponent(redirectPath)}`
+                : '/signup'
+            }
+            className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#9e4ff0]/30 bg-[#9e4ff0]/10 hover:bg-[#9e4ff0] text-[#6d28d9] hover:text-white font-bold text-[11px] uppercase tracking-wider transition-all"
+          >
+            Create Account
+          </Link>
+        </div>
+      </form>
+    </AuthCardShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="hero-viewport-height bg-[#070a13] flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background Local Asset Backdrop with Overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity transform scale-105 pointer-events-none"
-        style={{
-          backgroundImage: "url('/assets/images/hero-corporate-towers.jpg')",
-        }}
-      />
-      <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
-
-      <div className="relative z-10">
-        <Suspense
-          fallback={
-            <div className="text-center text-white text-xs uppercase tracking-widest font-black">
-              Loading Portal...
-            </div>
-          }
-        >
-          <LoginContent />
-        </Suspense>
-      </div>
-    </div>
+    <AuthPageSuspense>
+      <LoginFormContent />
+    </AuthPageSuspense>
   );
 }

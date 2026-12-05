@@ -224,7 +224,7 @@ export const Navbar = () => {
                   size="sm"
                   className="px-4 xl:px-5 text-[11px] xl:text-xs"
                 >
-                  <Link href="/login?tab=register">
+                  <Link href="/signup">
                     Sign Up
                   </Link>
                 </RainbowButton>
@@ -253,7 +253,7 @@ export const Navbar = () => {
                   size="sm"
                   className="hidden min-[480px]:inline-flex px-3 sm:px-3.5 text-[11px]"
                 >
-                  <Link href="/login?tab=register">
+                  <Link href="/signup">
                     Sign Up
                   </Link>
                 </RainbowButton>
@@ -346,7 +346,7 @@ export const Navbar = () => {
                   </Link>
                 </RainbowButton>
                 <RainbowButton asChild variant="black" size="sm" className="w-full">
-                  <Link href="/login?tab=register" onClick={() => setMobileMenuOpen(false)}>
+                  <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
                     Sign Up
                   </Link>
                 </RainbowButton>
