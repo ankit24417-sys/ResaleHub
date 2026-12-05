@@ -65,11 +65,23 @@ body {
 }
 
 @layer utilities {
-  /* Full-height hero obsidian-to-cobalt-to-ice sky gradient matching reference palette */
+  /* Full-height hero obsidian-to-cobalt-to-slate-50 sky gradient with level seamless bottom dissolve */
   .bg-landing-hero-gradient {
     background:
+      linear-gradient(
+        180deg,
+        rgba(248, 250, 252, 0) 64%,
+        rgba(248, 250, 252, 0.05) 70%,
+        rgba(248, 250, 252, 0.16) 76%,
+        rgba(248, 250, 252, 0.36) 82%,
+        rgba(248, 250, 252, 0.64) 88%,
+        rgba(248, 250, 252, 0.88) 93%,
+        rgba(248, 250, 252, 0.98) 97%,
+        rgb(248, 250, 252) 99.5%,
+        rgb(248, 250, 252) 100%
+      ),
       radial-gradient(
-        ellipse 68% 58% at 22% 52%,
+        ellipse 68% 58% at 22% 50%,
         rgba(50, 92, 210, 0.34) 0%,
         rgba(29, 72, 174, 0.14) 52%,
         transparent 78%
@@ -83,11 +95,11 @@ body {
         rgba(25, 56, 136, 0.82) 42%,
         rgba(29, 72, 174, 0.82) 53%,
         rgba(42, 85, 204, 0.84) 64%,
-        rgba(71, 108, 215, 0.88) 74%,
-        rgba(126, 148, 230, 0.93) 83%,
-        rgba(188, 200, 244, 0.96) 91%,
-        rgba(232, 236, 251, 0.99) 96%,
-        rgba(248, 250, 252, 1) 100%
+        rgba(71, 108, 215, 0.87) 73%,
+        rgba(126, 148, 230, 0.92) 82%,
+        rgba(191, 204, 246, 0.96) 90%,
+        rgba(235, 240, 252, 0.99) 95%,
+        rgb(248, 250, 252) 100%
       );
   }
 

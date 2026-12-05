@@ -41,7 +41,7 @@ export const PageHeader = ({
       {/* Hero Content */}
       <div
         className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center ${
-          fullHeight ? 'py-10 sm:py-12 md:py-16' : 'py-10 sm:py-14 md:py-20 lg:py-24'
+          fullHeight ? 'pt-10 pb-14 sm:pt-12 sm:pb-16 md:py-16' : 'py-10 sm:py-14 md:py-20 lg:py-24'
         }`}
       >
         <ScrollReveal direction="up" durationMs={650}>

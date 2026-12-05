@@ -19,8 +19,8 @@ export const HeroBanner = () => {
       />
       <div className="absolute inset-0 bg-landing-hero-gradient pointer-events-none" />
 
-      {/* Decorative Grid Lines */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b0a_1px,transparent_1px),linear-gradient(to_bottom,#1e293b0a_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
+      {/* Decorative Grid Lines faded softly before bottom horizon */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b0a_1px,transparent_1px),linear-gradient(to_bottom,#1e293b0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:linear-gradient(to_bottom,black_55%,transparent_95%)] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Main Headline with Montserrat Hierarchy & Emerald-Cyan Gradient Anchor */}
