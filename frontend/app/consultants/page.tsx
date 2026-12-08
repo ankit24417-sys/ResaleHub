@@ -1,19 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { RainbowButton } from '@/registry/magicui/rainbow-button';
-import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
-  Briefcase,
   CheckCircle2,
-  DollarSign,
-  Users,
   Handshake,
   Send,
-  ArrowRight,
   ShieldCheck,
   Award,
 } from 'lucide-react';
@@ -54,8 +46,8 @@ export default function ConsultantsPage() {
   };
 
   return (
-    <div className="bg-slate-50">
-      {/* 1. Hero Header */}
+    <div className="bg-folio-bone">
+      {/* 1. Full-Viewport Clear Photo Hero */}
       <PageHeader
         fullHeight
         title="BROKER & CONSULTANT"
@@ -64,14 +56,15 @@ export default function ConsultantsPage() {
         bgImageUrl="/assets/images/hero-consultants-advisory.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
-          <RainbowButton asChild size="lg" className="w-full sm:w-auto">
-            <a href="#register">
-              REGISTER AS ADVISOR
-            </a>
-          </RainbowButton>
+          <a
+            href="#register"
+            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.1em] shadow-md transition-colors"
+          >
+            REGISTER AS ADVISOR
+          </a>
           <a
             href="#splits"
-            className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
+            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-folio-vault/80 hover:bg-folio-vault text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.1em] transition-colors"
           >
             COMMISSION SPLIT SCHEDULE
           </a>
@@ -81,253 +74,318 @@ export default function ConsultantsPage() {
       {/* 2. Co-Brokerage Value Props */}
       <section
         id="coop-model"
-        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 py-14 md:py-20 bg-folio-bone"
       >
-        <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
-            <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              WHY M&amp;A BROKERS CO-BROKE WITH <AuroraText surface="light">RESALEHUB</AuroraText>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 md:mb-10 pb-5 border-b border-folio-rule flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
+              WHY M&amp;A BROKERS CO-BROKE WITH{' '}
+              <span className="text-folio-clearance">RESALEHUB</span>
             </h2>
-            <p className="mt-2 md:mt-3 text-xs sm:text-sm text-slate-600 font-medium">
-              We supply the buyer flow, certified P&L packaging, and franchisor brand relationships so you close more deals with higher predictability.
+            <p className="text-sm sm:text-base text-folio-inkSoft max-w-[54ch]">
+              We supply the buyer flow, certified P&amp;L packaging, and franchisor brand relationships so you close more deals with higher predictability.
             </p>
           </div>
-        </ScrollReveal>
 
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-3 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0">
-          <ScrollReveal delayMs={0} className="w-[82vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
-            <div className="h-full bg-white rounded-2xl p-5 md:p-6 lg:p-8 border border-slate-200 shadow-xl">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-4 md:mb-6">
-                <Handshake className="w-6 h-6" />
-              </div>
-              <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
+          <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-folio-rule overflow-hidden">
+            <div className="p-6 sm:p-8">
+              <Handshake className="w-5 h-5 text-folio-clearance mb-4" />
+              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
                 Guaranteed 50/50 Splits
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-sm text-folio-inkSoft leading-relaxed">
                 When you bring a pre-qualified buyer to an active ResaleHub listing, or refer a franchise seller into our studio, your 50% commission is legally protected in escrow.
               </p>
             </div>
-          </ScrollReveal>
 
-          <ScrollReveal delayMs={90} className="w-[82vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
-            <div className="h-full bg-white rounded-2xl p-5 md:p-6 lg:p-8 border border-slate-200 shadow-xl">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-4 md:mb-6">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
+            <div className="p-6 sm:p-8">
+              <ShieldCheck className="w-5 h-5 text-folio-clearance mb-4" />
+              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
                 Protected Buyer Non-Circumvent
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-sm text-folio-inkSoft leading-relaxed">
                 Register your prospective buyers with 12-month client exclusivity across all inventory in our network.
               </p>
             </div>
-          </ScrollReveal>
 
-          <ScrollReveal delayMs={180} className="w-[82vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
-            <div className="h-full bg-white rounded-2xl p-5 md:p-6 lg:p-8 border border-slate-200 shadow-xl">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-4 md:mb-6">
-                <Award className="w-6 h-6" />
-              </div>
-              <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight mb-2">
+            <div className="p-6 sm:p-8">
+              <Award className="w-5 h-5 text-folio-clearance mb-4" />
+              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
                 Turnkey Virtual Data Rooms
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-sm text-folio-inkSoft leading-relaxed">
                 Stop chasing tax returns and lease amendments. Our analyst team creates institutional VDR dossiers ready for immediate SBA lender underwriting.
               </p>
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
 
       {/* 3. Commission Split Comparison Schedule */}
-      <section id="splits" className="py-8 md:py-20 bg-white border-y border-slate-200">
+      <section
+        id="splits"
+        className="scroll-mt-20 py-14 md:py-20 bg-folio-sheet border-y border-folio-rule"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal direction="up">
-            <div className="text-center mb-6 md:mb-12">
-              <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-                COMMISSION SPLIT <AuroraText surface="light">STRUCTURE</AuroraText>
-              </h2>
-            </div>
-          </ScrollReveal>
+          <div className="mb-8 pb-4 border-b border-folio-rule">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
+              COMMISSION SPLIT <span className="text-folio-clearance">STRUCTURE</span>
+            </h2>
+          </div>
 
-          <ScrollReveal direction="up" delayMs={80}>
-            <div className="overflow-x-auto rounded-2xl shadow-xl border border-slate-200">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-950 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider whitespace-nowrap">
-                    <th className="py-3.5 px-4 sm:py-4 sm:px-6">Transaction Enterprise Value</th>
-                    <th className="py-3.5 px-4 sm:py-4 sm:px-6">Total Success Fee</th>
-                    <th className="py-3.5 px-4 sm:py-4 sm:px-6 text-emerald-400">Your Co-Op Commission (50%)</th>
-                    <th className="py-3.5 px-4 sm:py-4 sm:px-6">Escrow Settlement</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-xs text-slate-700 bg-white whitespace-nowrap">
-                  <tr className="hover:bg-slate-50">
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-bold text-slate-900">$500,000 – $1,000,000</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">10.0% ($50k – $100k)</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-black text-emerald-600">$25,000 – $50,000</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">Direct Wire at Closing</td>
-                  </tr>
-                  <tr className="hover:bg-slate-50">
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-bold text-slate-900">$1,000,000 – $2,500,000</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">8.0% ($80k – $200k)</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-black text-emerald-600">$40,000 – $100,000</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">Direct Wire at Closing</td>
-                  </tr>
-                  <tr className="hover:bg-slate-50">
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-bold text-slate-900">$2,500,000+ (Multi-Unit)</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">6.0% – 7.0%</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-black text-emerald-600">$75,000 – $250,000+</td>
-                    <td className="py-3.5 px-4 sm:py-4 sm:px-6">Direct Wire at Closing</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </ScrollReveal>
+          {/* Mobile Stacked Cards */}
+          <div className="md:hidden space-y-4">
+            {[
+              {
+                val: '$500,000 – $1,000,000',
+                fee: '10.0% ($50k – $100k)',
+                coop: '$25,000 – $50,000',
+                escrow: 'Direct Wire at Closing',
+              },
+              {
+                val: '$1,000,000 – $2,500,000',
+                fee: '8.0% ($80k – $200k)',
+                coop: '$40,000 – $100,000',
+                escrow: 'Direct Wire at Closing',
+              },
+              {
+                val: '$2,500,000+ (Multi-Unit)',
+                fee: '6.0% – 7.0%',
+                coop: '$75,000 – $250,000+',
+                escrow: 'Direct Wire at Closing',
+              },
+            ].map((row) => (
+              <div
+                key={row.val}
+                className="bg-atrium-card rounded-md border border-folio-rule p-5 space-y-3 tabular-nums shadow-sm"
+              >
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
+                    Transaction Enterprise Value
+                  </span>
+                  <p className="font-display font-bold text-base text-folio-ink mt-0.5">{row.val}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-folio-ruleMuted text-xs">
+                  <div>
+                    <span className="text-folio-inkMuted font-bold uppercase block">Total Success Fee</span>
+                    <span className="font-semibold text-folio-ink mt-0.5 block">{row.fee}</span>
+                  </div>
+                  <div>
+                    <span className="text-folio-inkMuted font-bold uppercase block">Your Co-Op (50%)</span>
+                    <span className="font-bold text-folio-clearance mt-0.5 block">{row.coop}</span>
+                  </div>
+                </div>
+                <div className="pt-2 border-t border-folio-ruleMuted flex justify-between text-xs">
+                  <span className="text-folio-inkMuted uppercase font-bold">Escrow Settlement</span>
+                  <span className="font-semibold text-folio-ink">{row.escrow}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Hairline Table */}
+          <div className="hidden md:block bg-atrium-card rounded-md border border-folio-rule overflow-hidden shadow-sm">
+            <table className="w-full text-left border-collapse tabular-nums">
+              <thead>
+                <tr className="bg-atrium-twilight text-white text-xs font-bold uppercase tracking-wider">
+                  <th className="py-4 px-6">Transaction Enterprise Value</th>
+                  <th className="py-4 px-6">Total Success Fee</th>
+                  <th className="py-4 px-6 text-folio-clearanceInk">Your Co-Op Commission (50%)</th>
+                  <th className="py-4 px-6">Escrow Settlement</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-folio-rule text-sm text-folio-inkSoft">
+                <tr className="hover:bg-[#EDF5F8]/70 transition-colors">
+                  <td className="py-4 px-6 font-bold text-folio-ink">$500,000 – $1,000,000</td>
+                  <td className="py-4 px-6">10.0% ($50k – $100k)</td>
+                  <td className="py-4 px-6 font-bold text-folio-clearance">$25,000 – $50,000</td>
+                  <td className="py-4 px-6">Direct Wire at Closing</td>
+                </tr>
+                <tr className="hover:bg-[#EDF5F8]/70 transition-colors">
+                  <td className="py-4 px-6 font-bold text-folio-ink">$1,000,000 – $2,500,000</td>
+                  <td className="py-4 px-6">8.0% ($80k – $200k)</td>
+                  <td className="py-4 px-6 font-bold text-folio-clearance">$40,000 – $100,000</td>
+                  <td className="py-4 px-6">Direct Wire at Closing</td>
+                </tr>
+                <tr className="hover:bg-[#EDF5F8]/70 transition-colors">
+                  <td className="py-4 px-6 font-bold text-folio-ink">$2,500,000+ (Multi-Unit)</td>
+                  <td className="py-4 px-6">6.0% – 7.0%</td>
+                  <td className="py-4 px-6 font-bold text-folio-clearance">$75,000 – $250,000+</td>
+                  <td className="py-4 px-6">Direct Wire at Closing</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       {/* 4. Advisor Registration Form */}
-      <section id="register" className="py-8 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal direction="up">
-          <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-12 border border-slate-200 shadow-2xl">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <h3 className="font-black text-2xl sm:text-3xl text-slate-900 uppercase tracking-tight">
-              JOIN AS CERTIFIED <AuroraText surface="light">ADVISOR</AuroraText>
-            </h3>
-            <p className="text-xs text-slate-600 mt-2 font-medium">
-              Gain access to co-brokerage inventory and submit buyer registrations.
-            </p>
-          </div>
-
-          {registered ? (
-            <div className="text-center py-12 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-              <h4 className="font-black text-xl text-slate-900 uppercase">
-                Advisor Application Approved
-              </h4>
-              <p className="text-xs text-slate-600 max-w-md mx-auto">
-                Welcome to the network! Check your email for your Co-Op Broker Agreement and immediate access to confidential off-market inventory.
+      <section
+        id="register"
+        className="scroll-mt-20 py-14 md:py-20 bg-folio-bone"
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-atrium-card rounded-md p-6 sm:p-10 border border-folio-rule shadow-md">
+            <div className="mb-8 pb-5 border-b border-folio-ruleMuted">
+              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
+                JOIN AS CERTIFIED <span className="text-folio-clearance">ADVISOR</span>
+              </h2>
+              <p className="text-sm text-folio-inkSoft mt-2">
+                Gain access to co-brokerage inventory and submit buyer registrations.
               </p>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {submitError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">
-                  {submitError}
-                </div>
-              )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
-                    Advisor Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Robert Vance, CBI"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
 
-                <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
-                    Brokerage Firm / Agency
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Alliance Business Brokers"
-                    value={formData.firm}
-                    onChange={(e) => setFormData({ ...formData, firm: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
+            {registered ? (
+              <div className="text-center py-12 space-y-4">
+                <div className="w-14 h-14 rounded-full bg-folio-clearanceSoft text-folio-clearance flex items-center justify-center mx-auto border border-folio-clearance/30">
+                  <CheckCircle2 className="w-7 h-7" />
                 </div>
+                <h3 className="font-display font-extrabold text-xl text-folio-ink uppercase">
+                  Advisor Application Approved
+                </h3>
+                <p className="text-sm text-folio-inkSoft max-w-md mx-auto">
+                  Welcome to the network! Check your email for your Co-Op Broker Agreement and immediate access to confidential off-market inventory.
+                </p>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {submitError && (
+                  <div className="p-3 rounded-sm bg-rose-50 border border-rose-300 text-rose-700 text-xs font-medium">
+                    {submitError}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="advisor-name"
+                      className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                    >
+                      Advisor Full Name
+                    </label>
+                    <input
+                      id="advisor-name"
+                      type="text"
+                      required
+                      placeholder="e.g. Robert Vance, CBI"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
-                    Business Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="robert@alliancebrokers.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
+                  <div>
+                    <label
+                      htmlFor="advisor-firm"
+                      className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                    >
+                      Brokerage Firm / Agency
+                    </label>
+                    <input
+                      id="advisor-firm"
+                      type="text"
+                      required
+                      placeholder="e.g. Alliance Business Brokers"
+                      value={formData.firm}
+                      onChange={(e) => setFormData({ ...formData, firm: e.target.value })}
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
-                    Direct Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+1 (555) 234-5678"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="advisor-email"
+                      className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                    >
+                      Business Email
+                    </label>
+                    <input
+                      id="advisor-email"
+                      type="email"
+                      required
+                      placeholder="robert@alliancebrokers.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
-                    Years in M&A / Brokerage
-                  </label>
-                  <select
-                    value={formData.experienceYears}
-                    onChange={(e) => setFormData({ ...formData, experienceYears: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <option value="1 - 3 Years">1 – 3 Years</option>
-                    <option value="3 - 5 Years">3 – 5 Years</option>
-                    <option value="5 - 10 Years">5 – 10 Years</option>
-                    <option value="10+ Years">10+ Years (Senior)</option>
-                  </select>
+                  <div>
+                    <label
+                      htmlFor="advisor-phone"
+                      className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                    >
+                      Direct Phone Number
+                    </label>
+                    <input
+                      id="advisor-phone"
+                      type="tel"
+                      required
+                      placeholder="+1 (555) 234-5678"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
-                    Primary Franchise Sector
-                  </label>
-                  <select
-                    value={formData.specialty}
-                    onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <option value="Food & QSR">Quick Service & Casual Dining</option>
-                    <option value="Fitness & Wellness">Boutique Fitness & Personal Care</option>
-                    <option value="Automotive">Automotive & Fleet Services</option>
-                    <option value="Home Services">Commercial & Home Services</option>
-                    <option value="Multi-Unit Portfolios">Large Multi-Unit Portfolios</option>
-                  </select>
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="advisor-years"
+                      className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                    >
+                      Years in M&amp;A / Brokerage
+                    </label>
+                    <select
+                      id="advisor-years"
+                      value={formData.experienceYears}
+                      onChange={(e) => setFormData({ ...formData, experienceYears: e.target.value })}
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2 cursor-pointer"
+                    >
+                      <option value="1 - 3 Years">1 – 3 Years</option>
+                      <option value="3 - 5 Years">3 – 5 Years</option>
+                      <option value="5 - 10 Years">5 – 10 Years</option>
+                      <option value="10+ Years">10+ Years (Senior)</option>
+                    </select>
+                  </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-4 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest transition-all duration-200 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                <span>{submitting ? 'SUBMITTING APPLICATION...' : 'REGISTER AS ADVISOR PARTNER'}</span>
-                <Send className="w-4 h-4 text-emerald-400" />
-              </button>
-            </form>
-          )}
+                  <div>
+                    <label
+                      htmlFor="advisor-specialty"
+                      className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                    >
+                      Primary Franchise Sector
+                    </label>
+                    <select
+                      id="advisor-specialty"
+                      value={formData.specialty}
+                      onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2 cursor-pointer"
+                    >
+                      <option value="Food & QSR">Quick Service &amp; Casual Dining</option>
+                      <option value="Fitness & Wellness">Boutique Fitness &amp; Personal Care</option>
+                      <option value="Automotive">Automotive &amp; Fleet Services</option>
+                      <option value="Home Services">Commercial &amp; Home Services</option>
+                      <option value="Multi-Unit Portfolios">Large Multi-Unit Portfolios</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full min-h-[46px] py-3.5 px-6 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <span>{submitting ? 'SUBMITTING APPLICATION...' : 'REGISTER AS ADVISOR PARTNER'}</span>
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            )}
           </div>
-        </ScrollReveal>
+        </div>
       </section>
     </div>
   );
 }
-

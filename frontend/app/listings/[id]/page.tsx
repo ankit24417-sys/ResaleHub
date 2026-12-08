@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { TerritoryMap } from '@/components/marketplace/TerritoryMap';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
   Lock,
   Unlock,
@@ -95,7 +94,7 @@ interface ListingDetail {
 export default function ListingDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { user, token, isAuthenticated, isLoading, updateUser } = useAuth();
   const listingId = params?.id as string;
 
   const [listing, setListing] = useState<ListingDetail | null>(null);
@@ -117,6 +116,8 @@ export default function ListingDetailPage() {
   // Proof of Funds Update Modal State
   const [proofModalOpen, setProofModalOpen] = useState(false);
   const [userLiquidOverride, setUserLiquidOverride] = useState<number | null>(null);
+  const [proofAmountInput, setProofAmountInput] = useState('');
+  const [proofError, setProofError] = useState<string | null>(null);
   const [uploadingProof, setUploadingProof] = useState(false);
   const [proofFileName, setProofFileName] = useState('');
 
@@ -129,8 +130,9 @@ export default function ListingDetailPage() {
   const [offerNotes, setOfferNotes] = useState('');
   const [submittingOffer, setSubmittingOffer] = useState(false);
   const [offerSuccess, setOfferSuccess] = useState(false);
+  const [offerError, setOfferError] = useState<string | null>(null);
 
-  const fetchListingData = async () => {
+  const fetchListingData = useCallback(async () => {
     try {
       setLoading(true);
       const headers: HeadersInit = {};
@@ -147,23 +149,25 @@ export default function ListingDetailPage() {
       setListing(data.listing);
       setNdaSigned(Boolean(data.isAuthenticated && data.ndaSigned));
 
-      if (user) {
-        setFullName(user.name);
-        setCompany(user.company || '');
-        setPhone(user.phone || '');
-        setSignature(user.name);
-      }
-
       if (data.listing?.askingPrice) {
-        setOfferAmount(String(data.listing.askingPrice));
-        setCashDownPayment(String(Math.round(data.listing.askingPrice * 0.3)));
+        setOfferAmount((prev) => prev || String(data.listing.askingPrice));
+        setCashDownPayment((prev) => prev || String(Math.round(data.listing.askingPrice * 0.3)));
       }
     } catch (err: any) {
       setError(err.message || 'Failed to load listing.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [listingId, token]);
+
+  useEffect(() => {
+    if (user) {
+      setFullName((prev) => prev || user.name || '');
+      setCompany((prev) => prev || user.company || '');
+      setPhone((prev) => prev || user.phone || '');
+      setSignature((prev) => prev || user.name || '');
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -172,7 +176,7 @@ export default function ListingDetailPage() {
       }
       fetchListingData();
     }
-  }, [listingId, token, user, isAuthenticated, isLoading]);
+  }, [isLoading, isAuthenticated, fetchListingData]);
 
   const handleSignNda = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,8 +226,13 @@ export default function ListingDetailPage() {
 
   const handleUpdateProofOfFunds = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (userLiquidOverride === null) return;
+    const numericVal = Number(proofAmountInput);
+    if (!Number.isFinite(numericVal) || numericVal < 0) {
+      setProofError('Please enter a valid liquid capital amount in USD.');
+      return;
+    }
     setUploadingProof(true);
+    setProofError(null);
     try {
       const res = await fetch('/api/auth/liquidity', {
         method: 'PATCH',
@@ -231,17 +240,19 @@ export default function ListingDetailPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ liquidCapital: Number(userLiquidOverride) }),
+        body: JSON.stringify({ liquidCapital: numericVal }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.message || 'Failed to update liquid capital.');
       }
+      setUserLiquidOverride(numericVal);
+      updateUser({ liquidCapital: numericVal });
       setProofModalOpen(false);
-      setNotification(`Proof of funds saved to database. Liquid capital verified at $${Number(userLiquidOverride).toLocaleString()}.`);
+      setNotification(`Proof of funds saved to database. Liquid capital verified at $${numericVal.toLocaleString()}.`);
       setTimeout(() => setNotification(null), 5000);
     } catch (err: any) {
-      alert(err.message || 'Error updating proof of funds.');
+      setProofError(err.message || 'Error updating proof of funds.');
     } finally {
       setUploadingProof(false);
     }
@@ -250,6 +261,7 @@ export default function ListingDetailPage() {
   const handleSubmitOffer = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingOffer(true);
+    setOfferError(null);
 
     try {
       const res = await fetch('/api/offers', {
@@ -282,7 +294,7 @@ export default function ListingDetailPage() {
         setTimeout(() => setNotification(null), 5000);
       }, 1500);
     } catch (err: any) {
-      alert(err.message || 'Failed to submit offer.');
+      setOfferError(err.message || 'Failed to submit offer.');
     } finally {
       setSubmittingOffer(false);
     }
@@ -486,7 +498,11 @@ export default function ListingDetailPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setProofModalOpen(true)}
+                onClick={() => {
+                  setProofAmountInput(String(activeLiquidCapital));
+                  setProofError(null);
+                  setProofModalOpen(true);
+                }}
                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black uppercase tracking-wider transition-colors shadow-sm"
               >
                 Update Proof of Funds
@@ -509,7 +525,11 @@ export default function ListingDetailPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setProofModalOpen(true)}
+                onClick={() => {
+                  setProofAmountInput(String(activeLiquidCapital));
+                  setProofError(null);
+                  setProofModalOpen(true);
+                }}
                 className="px-4 py-2 rounded-xl bg-slate-950 hover:bg-emerald-600 text-white text-[11px] font-black uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5"
               >
                 <Upload className="w-3.5 h-3.5 text-emerald-400" />
@@ -796,8 +816,8 @@ export default function ListingDetailPage() {
               /* Digital NDA Execution Pad */
               <div className="bg-white rounded-3xl p-5 sm:p-8 border-2 border-emerald-500/40 shadow-2xl space-y-6">
                 <div>
-                  <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
-                    EXECUTE NDA TO UNLOCK <AuroraText surface="light">DATA ROOM</AuroraText>
+                  <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink uppercase tracking-tight">
+                    EXECUTE NDA TO UNLOCK <span className="text-folio-clearance">DATA ROOM</span>
                   </h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                     By signing below, you generate an official, cryptographically verified PDF and unlock store brand identity, street address, and full 3-year P&Ls.
@@ -1002,6 +1022,11 @@ export default function ListingDetailPage() {
             </p>
 
             <form onSubmit={handleUpdateProofOfFunds} className="space-y-4">
+              {proofError && (
+                <div className="p-3 rounded-sm bg-rose-50 border border-rose-300 text-rose-700 text-xs font-medium">
+                  {proofError}
+                </div>
+              )}
               <div>
                 <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">
                   Verified Liquid Capital Amount ($ USD)
@@ -1009,8 +1034,9 @@ export default function ListingDetailPage() {
                 <input
                   type="number"
                   required
-                  defaultValue={activeLiquidCapital}
-                  onChange={(e) => setUserLiquidOverride(Number(e.target.value))}
+                  min="0"
+                  value={proofAmountInput}
+                  onChange={(e) => setProofAmountInput(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
@@ -1087,6 +1113,11 @@ export default function ListingDetailPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmitOffer} className="space-y-4">
+                {offerError && (
+                  <div className="p-3 rounded-sm bg-rose-50 border border-rose-300 text-rose-700 text-xs font-medium">
+                    {offerError}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-600 mb-1">

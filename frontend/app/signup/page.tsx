@@ -11,7 +11,6 @@ import {
   AUTH_LABEL_CLASS,
   AUTH_INPUT_CLASS,
   AUTH_SUBMIT_BTN_CLASS,
-  AUTH_SUBMIT_BTN_STYLE,
 } from '@/components/auth/AuthCardShell';
 
 function SignUpFormContent() {
@@ -55,18 +54,18 @@ function SignUpFormContent() {
 
   return (
     <AuthCardShell
-      title="Get started 🚀"
+      title="Get started"
       subtitle="Set up your profile to start exploring."
       error={error}
-      maxWidthClass="max-w-[460px]"
+      maxWidthClass="max-w-[490px]"
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="signup-name" className={AUTH_LABEL_CLASS}>
             Full Name / Principal
           </label>
           <div className="relative">
-            <User className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <User className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="signup-name"
               type="text"
@@ -85,7 +84,7 @@ function SignUpFormContent() {
             Email Address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="signup-email"
               type="email"
@@ -104,7 +103,7 @@ function SignUpFormContent() {
             Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="signup-password"
               type="password"
@@ -125,11 +124,13 @@ function SignUpFormContent() {
               Primary Role
             </label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Briefcase className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 id="signup-role"
                 value={role}
-                onChange={(e) => setRole(e.target.value as 'buyer' | 'seller' | 'franchisor' | 'consultant')}
+                onChange={(e) =>
+                  setRole(e.target.value as 'buyer' | 'seller' | 'franchisor' | 'consultant')
+                }
                 className={`${AUTH_INPUT_CLASS} cursor-pointer`}
               >
                 <option value="buyer">Prospective Buyer</option>
@@ -145,7 +146,7 @@ function SignUpFormContent() {
               Company / Entity
             </label>
             <div className="relative">
-              <Building2 className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Building2 className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="signup-company"
                 type="text"
@@ -165,7 +166,7 @@ function SignUpFormContent() {
               Liquid Capital (USD)
             </label>
             <div className="relative">
-              <DollarSign className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <DollarSign className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="signup-liquid"
                 type="number"
@@ -183,7 +184,7 @@ function SignUpFormContent() {
               Net Worth (USD)
             </label>
             <div className="relative">
-              <TrendingUp className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <TrendingUp className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="signup-networth"
                 type="number"
@@ -202,21 +203,20 @@ function SignUpFormContent() {
             type="submit"
             disabled={loading}
             className={AUTH_SUBMIT_BTN_CLASS}
-            style={AUTH_SUBMIT_BTN_STYLE}
           >
             {loading ? 'CREATING ACCOUNT...' : 'SIGN UP'}
           </button>
         </div>
 
-        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 text-center">
-          <span className="text-xs font-medium text-slate-500">Already have an account?</span>
+        <div className="pt-4 border-t border-folio-ruleMuted flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-medium text-folio-inkMuted">Already have an account?</span>
           <Link
             href={
               redirectPath !== '/'
                 ? `/login?redirect=${encodeURIComponent(redirectPath)}`
                 : '/login'
             }
-            className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#9e4ff0]/30 bg-[#9e4ff0]/10 hover:bg-[#9e4ff0] text-[#6d28d9] hover:text-white font-bold text-[11px] uppercase tracking-wider transition-all"
+            className="inline-flex items-center min-h-[38px] px-4 py-1.5 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
           >
             Login
           </Link>

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { RainbowButton } from '@/registry/magicui/rainbow-button';
 import {
   Briefcase,
   Building2,
@@ -139,14 +138,15 @@ export default function ConsultantDashboardPage() {
         bgImageUrl="/assets/images/hero-consultants-advisory.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3">
-          <RainbowButton asChild className="w-full sm:w-auto">
-            <Link href="/#listings-grid">
-              Browse Co-Op Inventory ({listingCount})
-            </Link>
-          </RainbowButton>
+          <Link
+            href="/#listings-grid"
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] shadow-md transition-all"
+          >
+            Browse Co-Op Inventory ({listingCount})
+          </Link>
           <Link
             href="/seller/create"
-            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200 text-center"
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm bg-white/15 hover:bg-white/25 text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.09em] transition-colors text-center"
           >
             Refer Blind Listing
           </Link>

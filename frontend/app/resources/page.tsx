@@ -3,19 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { RainbowButton } from '@/registry/magicui/rainbow-button';
-import { AuroraText } from '@/registry/magicui/aurora-text';
 import {
-  FileText,
   Download,
-  BookOpen,
   Lock,
   CheckCircle2,
   HelpCircle,
-  TrendingUp,
-  FileSpreadsheet,
-  ArrowRight,
+  X,
 } from 'lucide-react';
 
 export default function ResourcesPage() {
@@ -80,8 +73,8 @@ export default function ResourcesPage() {
   };
 
   return (
-    <div className="bg-slate-50">
-      {/* 1. Hero Header */}
+    <div className="bg-folio-bone">
+      {/* 1. Full-Viewport Clear Photo Masthead (Clean Hero without Reference Index) */}
       <PageHeader
         fullHeight
         title="FRANCHISE RESALE"
@@ -90,205 +83,212 @@ export default function ResourcesPage() {
         bgImageUrl="/assets/images/hero-resources-research.jpg"
       >
         <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
-          <RainbowButton asChild size="lg" className="w-full sm:w-auto">
-            <a href="#resources-guides">
-              BROWSE GUIDES &amp; REPORTS
-            </a>
-          </RainbowButton>
+          <a
+            href="#resources-guides"
+            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.1em] shadow-md transition-colors"
+          >
+            BROWSE GUIDES &amp; REPORTS
+          </a>
           <a
             href="#nda-terms"
-            className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-center rounded-full bg-white/95 hover:bg-emerald-50 text-[#081028] border border-blue-100/90 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-blue-950/25 hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200"
+            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-folio-vault/80 hover:bg-folio-vault text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.1em] transition-colors"
           >
             VIEW NDA SPECIFICATION
           </a>
         </div>
       </PageHeader>
 
-      {/* Download Alert Toast */}
+      {/* Download Toast */}
       {downloadSuccess && (
-        <div className="sticky top-20 sm:top-24 z-40 max-w-md mx-4 sm:mx-auto my-4 p-3.5 sm:p-4 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center justify-between animate-in fade-in">
+        <div className="sticky top-20 z-40 max-w-md mx-4 sm:mx-auto my-4 p-3.5 rounded-sm bg-atrium-twilight text-white border border-folio-clearanceInk font-bold text-xs shadow-lg flex items-center justify-between">
           <span>{downloadSuccess}</span>
-          <button onClick={() => setDownloadSuccess(null)} className="ml-2 font-black">
-            ✕
+          <button
+            type="button"
+            onClick={() => setDownloadSuccess(null)}
+            aria-label="Dismiss notification"
+            className="ml-3 text-folio-clearanceInk hover:text-white transition-colors"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* 2. Downloadable Guides Grid */}
+      {/* 2. Downloadable Guides & Reports */}
       <section
         id="resources-guides"
-        className="scroll-mt-20 py-8 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="scroll-mt-20 bg-folio-bone py-14 md:py-20"
       >
-        <ScrollReveal direction="up">
-          <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
-            <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 uppercase tracking-tight">
-              DOWNLOADABLE GUIDES &amp; <AuroraText surface="light">M&amp;A REPORTS</AuroraText>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 md:mb-10 pb-5 border-b border-folio-rule">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
+              DOWNLOADABLE GUIDES &amp;{' '}
+              <span className="text-folio-clearance">M&amp;A REPORTS</span>
             </h2>
           </div>
-        </ScrollReveal>
 
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 no-scrollbar md:grid md:grid-cols-2 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0">
-          {guides.map((g, idx) => (
-            <ScrollReveal key={g.id} delayMs={(idx % 2) * 90} className="w-[82vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none h-full">
-              <div className="h-full bg-white rounded-2xl p-5 md:p-8 border border-slate-200 shadow-xl flex flex-col justify-between hover:shadow-2xl transition-all">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {guides.map((g) => (
+              <div
+                key={g.id}
+                className="bg-atrium-card rounded-md p-6 sm:p-8 border border-folio-rule shadow-sm flex flex-col justify-between"
+              >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="px-2.5 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-clearanceSoft text-folio-clearance border border-folio-clearance/25">
                       {g.category}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-400">{g.size}</span>
+                    <span className="text-xs font-mono text-folio-inkMuted">{g.size}</span>
                   </div>
-                  <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight mb-2">
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-folio-ink uppercase tracking-tight mb-2">
                     {g.title}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                  <p className="text-sm text-folio-inkSoft leading-relaxed">
                     {g.desc}
                   </p>
                 </div>
 
-                <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <span className="text-[11px] text-slate-400 font-medium">{g.reads}</span>
+                <div className="mt-6 pt-5 border-t border-folio-ruleMuted flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="text-xs text-folio-inkMuted font-medium tabular-nums">{g.reads}</span>
                   <button
                     type="button"
                     onClick={() => handleDownload(g.id, g.title)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 hover:bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-md"
+                    className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-atrium-twilight hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
                   >
-                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <Download className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
                     <span>Download Guide</span>
                   </button>
                 </div>
               </div>
-            </ScrollReveal>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 3. Sample Digital NDA Specification Section */}
-      <section id="nda-terms" className="scroll-mt-20 py-8 md:py-20 bg-[#070a13] text-white border-y border-blue-950/60 relative overflow-hidden">
+      {/* 3. Sample Digital NDA Specification */}
+      <section
+        id="nda-terms"
+        className="scroll-mt-20 bg-folio-vault text-white py-14 md:py-20 border-y border-folio-vaultRule"
+      >
         <div id="vdr" className="scroll-mt-20" />
-        <div className="absolute inset-0 bg-section-cobalt-gradient pointer-events-none" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            <ScrollReveal direction="right" className="lg:col-span-6">
-              <div className="space-y-6">
-                <h2 className="font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.02em]">
                   DIGITAL NON-DISCLOSURE{' '}
-                  <AuroraText>AGREEMENT (NDA)</AuroraText>
+                  <span className="text-folio-clearanceInk">AGREEMENT (NDA)</span>
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
+                <p className="mt-3 text-sm sm:text-base text-folio-vaultMuted leading-relaxed">
                   Every deal room on ResaleHub is protected by our standard v2.4 Franchise Resale Confidentiality Agreement. Binding liquidated damages, restrictive covenant non-solicits, and IP-verified digital execution prevent unauthorized leaks.
                 </p>
+              </div>
 
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-3">
-                    <Lock className="w-4 h-4 text-emerald-400 mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="text-xs font-bold text-white uppercase">24-Month Non-Circumvention</h4>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Prospective buyers agree not to approach franchise employees, landlords, or franchisors directly without broker representation.
-                      </p>
-                    </div>
+              <div className="bg-folio-vaultSurface/75 rounded-md border border-folio-vaultRule divide-y divide-folio-vaultRule overflow-hidden shadow-lg">
+                <div className="p-5 flex items-start gap-3">
+                  <Lock className="w-4 h-4 text-folio-clearanceInk mt-1 shrink-0" />
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                      24-Month Non-Circumvention
+                    </h3>
+                    <p className="text-sm text-folio-vaultMuted mt-1">
+                      Prospective buyers agree not to approach franchise employees, landlords, or franchisors directly without broker representation.
+                    </p>
                   </div>
+                </div>
 
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-3">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-1 flex-shrink-0" />
-                    <div>
-                      <h4 className="text-xs font-bold text-white uppercase">Cryptographic Audit Trail</h4>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Execution timestamps, IPv4/IPv6 addresses, and verified corporate identity fingerprints attached permanently to the contract.
-                      </p>
-                    </div>
+                <div className="p-5 flex items-start gap-3">
+                  <CheckCircle2 className="w-4 h-4 text-folio-clearanceInk mt-1 shrink-0" />
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                      Cryptographic Audit Trail
+                    </h3>
+                    <p className="text-sm text-folio-vaultMuted mt-1">
+                      Execution timestamps, IPv4/IPv6 addresses, and verified corporate identity fingerprints attached permanently to the contract.
+                    </p>
                   </div>
                 </div>
               </div>
-            </ScrollReveal>
+            </div>
 
-            {/* Simulated NDA Contract Box */}
-            <ScrollReveal direction="left" delayMs={100} className="lg:col-span-6">
-              <div className="bg-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl font-mono text-[11px] text-slate-300 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <span className="font-bold text-emerald-400 uppercase tracking-widest text-xs">
+            <div className="lg:col-span-6 bg-folio-vaultSurface/85 rounded-md p-6 sm:p-7 border border-folio-vaultRule font-mono text-xs text-folio-vaultMuted space-y-4 shadow-lg">
+              <div className="flex items-center justify-between pb-3 border-b border-folio-vaultRule">
+                <span className="font-bold text-folio-clearanceInk uppercase tracking-wider">
                   FORM NDA-2026-FRANCHISE
                 </span>
-                <span className="text-slate-500">SECURE DRAFT</span>
+                <span className="text-folio-vaultMuted">SECURE DRAFT</span>
               </div>
-              <div className="space-y-3 max-h-72 overflow-y-auto pr-2 custom-scrollbar text-slate-400 leading-relaxed font-sans text-xs">
+              <div className="space-y-4 text-folio-vaultMuted leading-relaxed font-sans text-sm">
                 <p>
-                  <strong className="text-white">1. Confidential Information:</strong> The term "Confidential Material" encompasses all financial statements, P&L schedules, customer volumes, franchisor Item 19 addenda, and lease terms disclosed via the ResaleHub Virtual Data Room.
+                  <strong className="text-white">1. Confidential Information:</strong> The term &quot;Confidential Material&quot; encompasses all financial statements, P&amp;L schedules, customer volumes, franchisor Item 19 addenda, and lease terms disclosed via the ResaleHub Virtual Data Room.
                 </p>
                 <p>
-                  <strong className="text-white">2. Non-Disclosure & Staff Protection:</strong> The Recipient shall not contact any employee, store manager, shift supervisor, landlord, or franchisor representative without prior written consent of ResaleHub.
+                  <strong className="text-white">2. Non-Disclosure &amp; Staff Protection:</strong> The Recipient shall not contact any employee, store manager, shift supervisor, landlord, or franchisor representative without prior written consent of ResaleHub.
                 </p>
                 <p>
                   <strong className="text-white">3. Liquidated Damages:</strong> Unauthorized disclosure resulting in employee disruption or franchisor lease termination shall subject the violating party to liquidated damages of up to $100,000 per violation plus legal fees.
                 </p>
               </div>
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-emerald-400 font-bold">Standard 1-Year Term</span>
+              <div className="pt-4 border-t border-folio-vaultRule flex flex-wrap items-center justify-between gap-3 font-sans text-xs">
+                <span className="text-folio-clearanceInk font-bold uppercase tracking-wider">
+                  Standard 1-Year Term
+                </span>
                 <Link
                   href="/login"
-                  className="px-4 py-2 rounded-full bg-emerald-500 text-slate-950 font-black uppercase text-[10px] tracking-wider"
+                  className="inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-sm bg-atrium-cta text-white font-bold uppercase tracking-wider"
                 >
                   Execute with Account
                 </Link>
               </div>
-              </div>
-            </ScrollReveal>
-
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Resale Transfer FAQ */}
-      <section id="faq" className="py-10 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal direction="up">
-          <div className="text-center mb-6 md:mb-12">
-            <h2 className="font-black text-3xl text-slate-900 uppercase tracking-tight">
-              LEGAL TRANSFER <AuroraText surface="light">DOCUMENTATION FAQ</AuroraText>
+      {/* 4. Legal Transfer FAQ */}
+      <section
+        id="faq"
+        className="scroll-mt-20 py-14 md:py-20 bg-folio-bone"
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 pb-4 border-b border-folio-rule">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
+              LEGAL TRANSFER <span className="text-folio-clearance">DOCUMENTATION FAQ</span>
             </h2>
           </div>
-        </ScrollReveal>
 
-        <div className="space-y-4">
-          <ScrollReveal delayMs={0}>
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" />
-                What is the difference between an Asset Sale and a Stock Sale in franchise resales?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Over 95% of franchise resales are structured as Asset Sales. The buyer creates a new operating LLC to acquire the store assets, inventory, and goodwill, while avoiding historical liabilities, tax liens, or labor claims of the seller's entity.
+          <div className="bg-atrium-card rounded-md border border-folio-rule divide-y divide-folio-rule overflow-hidden shadow-sm">
+            <div className="p-6">
+              <h3 className="font-bold text-sm sm:text-base text-folio-ink flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-folio-clearance shrink-0" />
+                <span>What is the difference between an Asset Sale and a Stock Sale in franchise resales?</span>
+              </h3>
+              <p className="mt-2 text-sm text-folio-inkSoft leading-relaxed">
+                Over 95% of franchise resales are structured as Asset Sales. The buyer creates a new operating LLC to acquire the store assets, inventory, and goodwill, while avoiding historical liabilities, tax liens, or labor claims of the seller&apos;s entity.
               </p>
             </div>
-          </ScrollReveal>
 
-          <ScrollReveal delayMs={80}>
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" />
-                How is the commercial lease transferred during closing?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                The buyer executes a formal Lease Assignment and Assumption Agreement approved in writing by the landlord. Most landlords require personal credit scores of 680+ and 2 years of business tax returns before releasing the prior tenant's personal guarantee.
+            <div className="p-6">
+              <h3 className="font-bold text-sm sm:text-base text-folio-ink flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-folio-clearance shrink-0" />
+                <span>How is the commercial lease transferred during closing?</span>
+              </h3>
+              <p className="mt-2 text-sm text-folio-inkSoft leading-relaxed">
+                The buyer executes a formal Lease Assignment and Assumption Agreement approved in writing by the landlord. Most landlords require personal credit scores of 680+ and 2 years of business tax returns before releasing the prior tenant&apos;s personal guarantee.
               </p>
             </div>
-          </ScrollReveal>
 
-          <ScrollReveal delayMs={160}>
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <h4 className="font-bold text-sm text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" />
-                What role does Item 19 of the Franchisor FDD play?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Item 19 (Financial Performance Representations) of the brand's Franchise Disclosure Document outlines corporate system average unit volumes (AUV). Comparing the specific resale store's historical P&Ls against Item 19 benchmarks reveals whether the unit is outperforming or underperforming the brand average.
+            <div className="p-6">
+              <h3 className="font-bold text-sm sm:text-base text-folio-ink flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-folio-clearance shrink-0" />
+                <span>What role does Item 19 of the Franchisor FDD play?</span>
+              </h3>
+              <p className="mt-2 text-sm text-folio-inkSoft leading-relaxed">
+                Item 19 (Financial Performance Representations) of the brand&apos;s Franchise Disclosure Document outlines corporate system average unit volumes (AUV). Comparing the specific resale store&apos;s historical P&amp;Ls against Item 19 benchmarks reveals whether the unit is outperforming or underperforming the brand average.
               </p>
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
     </div>
   );
 }
-

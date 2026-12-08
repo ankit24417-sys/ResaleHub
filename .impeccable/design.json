@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T16:04:00.000Z",
+  "title": "Design System: ResaleHub Institutional Deep-Navy & Emerald Design System",
+  "extensions": {
+    "colorMeta": {
+      "clearance-green": {
+        "role": "primary",
+        "displayName": "Clearance Forest",
+        "canonical": "#0B6850",
+        "tonalRamp": ["#041a13", "#073b30", "#084e3c", "#0b6850", "#0d7a5f", "#3f9d82", "#a9d6c8", "#e6f6f1"]
+      },
+      "clearance-green-hover": {
+        "role": "primary",
+        "displayName": "Deep Clearance Hover",
+        "canonical": "#084E3C",
+        "tonalRamp": ["#041a13", "#062c22", "#073b30", "#084e3c", "#0b6850", "#118368", "#74bba5", "#d3ebe3"]
+      },
+      "clearance-mint-ink": {
+        "role": "primary",
+        "displayName": "Clearance Mint Ink",
+        "canonical": "#34D399",
+        "tonalRamp": ["#064e3b", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "clearance-soft": {
+        "role": "primary",
+        "displayName": "Clearance Soft Tint",
+        "canonical": "#E6F6F1",
+        "tonalRamp": ["#084e3c", "#0b6850", "#3f9d82", "#74bba5", "#a9d6c8", "#d3ebe3", "#e6f6f1", "#f4fbf8"]
+      },
+      "amber-seal": {
+        "role": "secondary",
+        "displayName": "Ochre Amber Seal",
+        "canonical": "#9A5B04",
+        "tonalRamp": ["#2d1901", "#543002", "#784603", "#9a5b04", "#c27d19", "#e0a548", "#f7dc9d", "#fef7e6"]
+      },
+      "seal-soft": {
+        "role": "secondary",
+        "displayName": "Amber Seal Wash",
+        "canonical": "#FEF7E6",
+        "tonalRamp": ["#543002", "#9a5b04", "#c27d19", "#e0a548", "#f0c878", "#fae7bd", "#fef7e6", "#fffcf5"]
+      },
+      "folio-bone": {
+        "role": "neutral",
+        "displayName": "Folio Bone",
+        "canonical": "#F8FAFC",
+        "tonalRamp": ["#0f172a", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc", "#ffffff"]
+      },
+      "folio-stone": {
+        "role": "neutral",
+        "displayName": "Folio Stone",
+        "canonical": "#F1F5F9",
+        "tonalRamp": ["#0b132b", "#1e293b", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9"]
+      },
+      "folio-sheet": {
+        "role": "neutral",
+        "displayName": "Folio White Sheet",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#0f172a", "#475569", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc", "#ffffff"]
+      },
+      "rule-border": {
+        "role": "neutral",
+        "displayName": "Primary Hairline Rule",
+        "canonical": "#E2E8F0",
+        "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+      },
+      "rule-muted": {
+        "role": "neutral",
+        "displayName": "Muted Hairline Rule",
+        "canonical": "#F1F5F9",
+        "tonalRamp": ["#1e293b", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc"]
+      },
+      "midnight-ink": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#0F172A",
+        "tonalRamp": ["#070b15", "#0f172a", "#1e293b", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Slate Copy",
+        "canonical": "#334155",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted Metadata",
+        "canonical": "#475569",
+        "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+      },
+      "twilight-vault": {
+        "role": "neutral",
+        "displayName": "Twilight Vault",
+        "canonical": "#0B132B",
+        "tonalRamp": ["#050915", "#0b132b", "#132145", "#1e2f59", "#334d7d", "#5c75a6", "#9db0d4", "#e2e8f0"]
+      },
+      "twilight-surface": {
+        "role": "neutral",
+        "displayName": "Twilight Surface",
+        "canonical": "#132145",
+        "tonalRamp": ["#070c1c", "#0b132b", "#132145", "#1c3163", "#2b498c", "#4d6fb5", "#94addb", "#e2e8f0"]
+      },
+      "twilight-rule": {
+        "role": "neutral",
+        "displayName": "Twilight Rule",
+        "canonical": "#1E2F59",
+        "tonalRamp": ["#0b132b", "#132145", "#1e2f59", "#2f4882", "#4a65a3", "#748ec4", "#b0c0e0", "#f1f5f9"]
+      },
+      "twilight-muted": {
+        "role": "neutral",
+        "displayName": "Twilight Muted Copy",
+        "canonical": "#CBD5E1",
+        "tonalRamp": ["#0b132b", "#1e293b", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Headline (Archivo 800)",
+        "purpose": "Uppercase hero titles over full-bleed photographic scrims on the homepage and role portals."
+      },
+      "headline": {
+        "displayName": "Section Headline (Archivo 800)",
+        "purpose": "Band headlines across blind listings, confidentiality protocols, ecosystem directory, calculators, and guides."
+      },
+      "title": {
+        "displayName": "Dossier & Card Title (Archivo 800)",
+        "purpose": "Listing titles, pipeline stage headers, and guide cards."
+      },
+      "body": {
+        "displayName": "Prose & UI Body (Public Sans 400–600)",
+        "purpose": "Subtitles, teaser descriptions, filter labels, calculator notes, and FAQ disclosures."
+      },
+      "label": {
+        "displayName": "Institutional & Docket Label (JetBrains Mono / Public Sans 700)",
+        "purpose": "Uppercase control captions, button text, docket codes (#1105), and NDA-REQUIRED stamps."
+      }
+    },
+    "shadows": [
+      {
+        "name": "surface-lift",
+        "value": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)",
+        "purpose": "Neutral elevation shadow supporting navbar, search filters, hovered dossier rows, and CTAs."
+      },
+      {
+        "name": "popover-elevation",
+        "value": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+        "purpose": "Floating account dropdown and closing conversion card elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "State transitions for buttons, hover borders, and navigation underlines."
+      },
+      {
+        "name": "plate-zoom",
+        "value": "500ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Subtle scale(1.03) hover zoom inside dossier thumbnail frames."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Solid Emerald CTA Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast solid emerald green action button for browsing resales, unlocking dossiers, and launching studio workflows.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span>BROWSE ACTIVE RESALES</span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 14px 28px; border-radius: 2px; background-color: #0B6850; color: #FFFFFF; font-family: 'Public Sans', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; border: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { background-color: #084E3C; } .ds-btn-primary:focus-visible { outline: 2px solid #0B6850; outline-offset: 2px; }"
+    },
+    {
+      "name": "Dark-Glass Hero Secondary Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "Translucent navy secondary hero button providing crisp contrast over uniform dark photographic scrims.",
+      "html": "<button type=\"button\" class=\"ds-btn-glass\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#34D399\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg><span>CREATE BLIND LISTING</span></button>",
+      "css": ".ds-btn-glass { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 14px 28px; border-radius: 2px; background-color: rgba(11, 19, 43, 0.80); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.35); backdrop-filter: blur(4px); font-family: 'Public Sans', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-glass:hover { background-color: #0B132B; } .ds-btn-glass:focus-visible { outline: 2px solid #34D399; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Control Input",
+      "kind": "input",
+      "refersTo": "input-control",
+      "description": "Crisp bordered search and select inputs resting cleanly on #F8FAFC discovery bands.",
+      "html": "<div class=\"ds-input-wrap\"><svg class=\"ds-input-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"text\" class=\"ds-input-control\" placeholder=\"e.g. QSR, Gym, Denver...\" /></div>",
+      "css": ".ds-input-wrap { position: relative; max-width: 280px; } .ds-input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; } .ds-input-control { width: 100%; min-height: 42px; padding: 8px 12px 8px 36px; border-radius: 2px; border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #0F172A; font-family: 'Public Sans', sans-serif; font-size: 14px; font-weight: 500; transition: border-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-input-control::placeholder { color: #475569; } .ds-input-control:focus:not(:focus-visible) { outline: none; border-color: #0B6850; } .ds-input-control:focus-visible { outline: 2px solid #0B6850; outline-offset: 2px; border-color: #0B6850; }"
+    },
+    {
+      "name": "Confidential Docket & Clearance Badges",
+      "kind": "chip",
+      "refersTo": "docket-badge",
+      "description": "Solid navy monospace docket stamp paired with emerald category pill.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge-docket\">#1105</span><span class=\"ds-badge-sector\">HEALTH &amp; MEDICAL</span><span class=\"ds-badge-gated\">NDA REQUIRED</span></div>",
+      "css": ".ds-badge-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-badge-docket { background-color: #0B132B; color: #34D399; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 8px; border-radius: 2px; } .ds-badge-sector { background-color: #E6F6F1; color: #0B6850; border: 1px solid rgba(11, 104, 80, 0.25); font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 8px; border-radius: 2px; } .ds-badge-gated { background-color: #0B132B; color: #34D399; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 2px 8px; border-radius: 2px; }"
+    },
+    {
+      "name": "Stealth Mandate Dossier Row",
+      "kind": "card",
+      "refersTo": "dossier-card",
+      "description": "Horizontal listing row uniting blind teaser metadata with a crisp #F8FAFC right gate panel.",
+      "html": "<article class=\"ds-dossier-row\"><div class=\"ds-dossier-main\"><div class=\"ds-dossier-tags\"><span class=\"ds-docket\">#1105</span><span class=\"ds-sector\">HEALTH &amp; MEDICAL</span></div><h3 class=\"ds-dossier-title\">Accredited In-Home Senior Care &amp; Companion Agency</h3><p class=\"ds-dossier-copy\">Recession-proof, high-reputation private pay in-home care agency serving wealthy residential enclaves in south Charlotte.</p></div><div class=\"ds-dossier-gate\"><div class=\"ds-gate-head\"><span class=\"ds-gate-status\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#9A5B04\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>FINANCIALS GATED</span><span class=\"ds-gate-tier\">BLIND TEASER</span></div><div class=\"ds-gate-metrics\"><div class=\"ds-gate-line\"><span>ASKING</span><span class=\"ds-stamp\">NDA REQUIRED</span></div><div class=\"ds-gate-line\"><span>CASH FLOW</span><span class=\"ds-redacted\">REDACTED</span></div></div></div></article>",
+      "css": ".ds-dossier-row { display: grid; grid-template-columns: 2fr 1fr; background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); overflow: hidden; transition: all 200ms cubic-bezier(0.4,0,0.2,1); } .ds-dossier-row:hover { border-color: #0B6850; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); } .ds-dossier-main { padding: 20px 24px; } .ds-dossier-tags { display: flex; gap: 8px; margin-bottom: 10px; } .ds-docket { background-color: #0B132B; color: #34D399; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 2px; } .ds-sector { background: #E6F6F1; color: #0B6850; border: 1px solid rgba(11,104,80,0.25); font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 2px; } .ds-dossier-title { margin: 0 0 8px 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 19px; color: #0F172A; line-height: 1.3; } .ds-dossier-copy { margin: 0; font-family: 'Public Sans', sans-serif; font-size: 14px; color: #334155; line-height: 1.55; max-width: 60ch; } .ds-dossier-gate { border-left: 1px solid #E2E8F0; background-color: #F8FAFC; padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; } .ds-gate-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-gate-status { display: inline-flex; align-items: center; gap: 6px; font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 700; color: #0F172A; } .ds-gate-tier { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #475569; } .ds-gate-metrics { border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; padding: 10px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; display: flex; flex-direction: column; gap: 6px; } .ds-gate-line { display: flex; justify-content: space-between; color: #475569; } .ds-stamp { background-color: #0B132B; color: #34D399; padding: 1px 6px; border-radius: 2px; } .ds-redacted { color: #334155; }"
+    },
+    {
+      "name": "Sticky Deep-Navy Top Navigation",
+      "kind": "nav",
+      "refersTo": "navbar-shell",
+      "description": "Sticky 64px deep-navy header with emerald active underline and solid #0B6850 signup CTA.",
+      "html": "<header class=\"ds-navbar\"><div class=\"ds-nav-inner\"><a href=\"#\" class=\"ds-brand\">ResaleHub</a><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link ds-nav-active\">BUYERS</a><a href=\"#\" class=\"ds-nav-link\">SELLERS</a><a href=\"#\" class=\"ds-nav-link\">FRANCHISORS</a></nav><div class=\"ds-nav-auth\"><a href=\"#\" class=\"ds-nav-login\">LOGIN</a><a href=\"#\" class=\"ds-nav-signup\">SIGN UP</a></div></div></header>",
+      "css": ".ds-navbar { background-color: #0B132B; border-bottom: 1px solid rgba(52, 211, 153, 0.2); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; } .ds-nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; } .ds-brand { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: #F8FAFC; text-decoration: none; } .ds-nav-links { display: flex; align-items: center; gap: 28px; } .ds-nav-link { position: relative; padding: 20px 0; font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #CBD5E1; text-decoration: none; transition: color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-nav-link:hover { color: #FFFFFF; } .ds-nav-active { color: #34D399; } .ds-nav-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background-color: #34D399; } .ds-nav-auth { display: flex; align-items: center; gap: 12px; padding-left: 20px; border-left: 1px solid #1E2F59; } .ds-nav-login { padding: 8px 16px; border: 1px solid rgba(255,255,255,0.25); border-radius: 2px; color: #FFFFFF; font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-decoration: none; } .ds-nav-signup { padding: 8px 16px; border-radius: 2px; background-color: #0B6850; color: #FFFFFF; font-family: 'Public Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-decoration: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Institutional Deep-Navy & Emerald Clearance",
+    "overview": "ResaleHub pairs financial-grade clarity with crisp full-viewport photography across every public surface. The landing page opens on clear architectural conference photography (hero-landing.jpg) veiled by a uniform dark-navy scrim (rgba(8, 15, 36, 0.81))—delivering headline, subtitle, and entry actions with zero floating KPI cards—and transitions cleanly across a crisp 1px boundary onto bright solid #F8FAFC / #FFFFFF discovery bands and #0B132B workflow vaults. Each stakeholder route (/buyers, /sellers, /franchisors, /consultants, /resources) opens full-viewport with its sector photograph, multi-line heading, subtitle, and entry CTAs cleanly centered over full-bleed photography.\n\nResaleHub omits multi-stop vertical scroll-transition washes between sections, keeps hero photography sharp edge-to-edge without hazy bottom horizon fog, and eliminates clipped gradient display typography, rainbow buttons, emoji headings, and eyebrow kickers.",
+    "keyCharacteristics": [
+      "Full-viewport clear background photography (opacity-100) behind uniform rgba(8, 15, 36, 0.81) scrims on landing and all role portals.",
+      "Crisp solid section surfaces (#F8FAFC, #FFFFFF, #0B132B) separated cleanly by 1px hairline borders without intermediate wash gradients.",
+      "Uncluttered hero banners (no KPI card strip on / and no embedded Reference Index table on /resources).",
+      "Self-hosted /fonts/*.woff2 variable Archivo, Public Sans, and JetBrains Mono typography with strict tabular-nums."
+    ],
+    "rules": [
+      {
+        "name": "The Crisp Surface Boundary Rule",
+        "body": "Sections alternate cleanly between solid light (#F8FAFC / #FFFFFF) and solid dark (#0B132B) separated by 1px structural borders—never bridging light and dark content with washed-out mid-tone transition gradients.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Integrity Rule",
+        "body": "All financial dollar figures, ROI outputs, SDE multiples, DSCR metrics, staff counts, and stage identifiers apply tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The Visible Photography Rule",
+        "body": "Background photography renders at opacity-100 behind uniform dark scrims (rgba(8, 15, 36, 0.81) / rgba(11, 19, 43, 0.80))—never flattened by pale horizon fog or mix-blend-luminosity washes.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do alternate cleanly between solid light (#F8FAFC / #FFFFFF) and solid dark (#0B132B) section grounds separated by crisp 1px rules.",
+      "Do keep full-bleed background photography visible edge-to-edge (opacity-100) behind uniform dark-navy scrims (bg-atrium-hero-scrim: rgba(8, 15, 36, 0.81)).",
+      "Do open every stakeholder role page and Knowledge Center full-viewport with crisp heading, multi-line subtitle, and clean entry actions.",
+      "Do apply gap-px bg-folio-vaultRule hairline grids on multi-column workflow matrices and keep NDA legal clauses fully unclipped on mobile (390px).",
+      "Do preserve :focus-visible (2px solid #0B6850 / #34D399 on dark nav) across every button, link, input, select, and textarea."
+    ],
+    "donts": [
+      "Don't add vertical scroll color-transition ramps, foggy horizon fade gradients, or blurred pastel washes between sections.",
+      "Don't place floating KPI card strips in opening hero banners or embed Reference Index boxes inside the /resources header.",
+      "Don't fade hero photography with opacity-20 mix-blend-luminosity washes.",
+      "Don't use gradient-clipped display text, rainbow buttons, emoji headings, or eyebrow kickers above section headings.",
+      "Don't cap scrollable legal/NDA clauses with short overflow-y-auto boxes that clip text on mobile."
+    ]
+  }
+}

@@ -11,7 +11,6 @@ import {
   AUTH_LABEL_CLASS,
   AUTH_INPUT_CLASS,
   AUTH_SUBMIT_BTN_CLASS,
-  AUTH_SUBMIT_BTN_STYLE,
 } from '@/components/auth/AuthCardShell';
 
 function LoginFormContent() {
@@ -27,7 +26,6 @@ function LoginFormContent() {
   const [error, setError] = useState<string | null>(null);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
 
-  // Redirect legacy ?tab=register|signup URLs to dedicated /signup page
   useEffect(() => {
     if (tabParam === 'register' || tabParam === 'signup') {
       const target =
@@ -55,18 +53,18 @@ function LoginFormContent() {
 
   return (
     <AuthCardShell
-      title="Welcome back 👋"
+      title="Welcome back"
       subtitle="Continue to your workspace."
       error={error}
-      maxWidthClass="max-w-[420px]"
+      maxWidthClass="max-w-[440px]"
     >
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="login-email" className={AUTH_LABEL_CLASS}>
             Email Address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="login-email"
               type="email"
@@ -85,7 +83,7 @@ function LoginFormContent() {
             Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-0.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="login-password"
               type="password"
@@ -101,17 +99,17 @@ function LoginFormContent() {
             <button
               type="button"
               onClick={() => setShowForgotHelp((prev) => !prev)}
-              className="text-[11px] font-medium text-slate-400 hover:text-[#9e4ff0] transition-colors"
+              className="text-xs font-medium text-folio-inkMuted hover:text-folio-clearance transition-colors"
             >
               Forgot password?
             </button>
           </div>
           {showForgotHelp && (
-            <p className="mt-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+            <p className="mt-2.5 p-3 rounded-sm bg-[#EEF5F8] border border-folio-rule text-xs text-folio-inkSoft leading-relaxed">
               Need a password reset? Email{' '}
               <a
                 href="mailto:advisory@resalehub.com?subject=Account%20Password%20Reset"
-                className="font-semibold text-[#7b43e6] hover:underline"
+                className="font-bold text-folio-clearance hover:underline"
               >
                 advisory@resalehub.com
               </a>{' '}
@@ -120,26 +118,25 @@ function LoginFormContent() {
           )}
         </div>
 
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             type="submit"
             disabled={loading}
             className={AUTH_SUBMIT_BTN_CLASS}
-            style={AUTH_SUBMIT_BTN_STYLE}
           >
             {loading ? 'LOGGING IN...' : 'LOGIN'}
           </button>
         </div>
 
-        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 text-center">
-          <span className="text-xs font-medium text-slate-500">New to our platform?</span>
+        <div className="pt-4 border-t border-folio-ruleMuted flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-medium text-folio-inkMuted">New to our platform?</span>
           <Link
             href={
               redirectPath !== '/'
                 ? `/signup?redirect=${encodeURIComponent(redirectPath)}`
                 : '/signup'
             }
-            className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#9e4ff0]/30 bg-[#9e4ff0]/10 hover:bg-[#9e4ff0] text-[#6d28d9] hover:text-white font-bold text-[11px] uppercase tracking-wider transition-all"
+            className="inline-flex items-center min-h-[38px] px-4 py-1.5 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
           >
             Create Account
           </Link>

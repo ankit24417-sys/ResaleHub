@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { RainbowButton } from '@/registry/magicui/rainbow-button';
 import {
   FileCheck,
   Check,
@@ -118,11 +117,12 @@ export default function SellerOffersPage() {
         bgImageUrl="/assets/images/hero-corporate-towers.jpg"
       >
         <div className="flex gap-4">
-          <RainbowButton asChild>
-            <Link href="/seller/create">
-              Create New Resale Listing
-            </Link>
-          </RainbowButton>
+          <Link
+            href="/seller/create"
+            className="min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] shadow-sm transition-all"
+          >
+            Create New Resale Listing
+          </Link>
         </div>
       </PageHeader>
 

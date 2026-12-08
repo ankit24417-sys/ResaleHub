@@ -2,26 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --font-montserrat: 'Montserrat', sans-serif;
-    --color-1: 0 100% 63%;
-    --color-2: 270 100% 63%;
-    --color-3: 210 100% 63%;
-    --color-4: 195 100% 63%;
-    --color-5: 90 100% 63%;
-  }
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/public-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/public-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
+    scrollbar-color: #0B6850 #F8FAFC;
+    scrollbar-width: thin;
   }
 
   body {
-    color: #0f172a;
-    background-color: #f8fafc;
-    font-family: var(--font-montserrat), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0F172A;
+    background-color: #F8FAFC;
+    font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    caret-color: #0B6850;
+  }
+
+  ::selection {
+    background-color: #0B6850;
+    color: #FFFFFF;
+  }
+
+  a:focus:not(:focus-visible),
+  button:focus:not(:focus-visible),
+  input:focus:not(:focus-visible),
+  select:focus:not(:focus-visible),
+  textarea:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #0B6850;
+    outline-offset: 2px;
   }
 }
 
@@ -31,14 +102,12 @@
   }
 }
 
-/* Prevent horizontal overflow without breaking position: sticky on Navbar & side panels */
 html,
 body {
   overflow-x: clip;
   max-width: 100%;
 }
 
-/* Consistent viewport-filling hero height across mobile address bars (dvh), tablets, and laptops */
 .hero-viewport-height {
   min-height: calc(100vh - 3.5rem);
   min-height: calc(100dvh - 3.5rem);
@@ -56,7 +125,6 @@ body {
   }
 }
 
-/* Marketing hero full viewport sizing applies only on md+ tablets/laptops so phones wrap tightly */
 @media (min-width: 768px) {
   .hero-desktop-viewport {
     min-height: calc(100vh - 4rem);
@@ -65,68 +133,63 @@ body {
 }
 
 @layer utilities {
-  /* Full-height hero obsidian-to-cobalt-to-slate-50 sky gradient with level seamless bottom dissolve */
-  .bg-landing-hero-gradient {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(248, 250, 252, 0) 64%,
-        rgba(248, 250, 252, 0.05) 70%,
-        rgba(248, 250, 252, 0.16) 76%,
-        rgba(248, 250, 252, 0.36) 82%,
-        rgba(248, 250, 252, 0.64) 88%,
-        rgba(248, 250, 252, 0.88) 93%,
-        rgba(248, 250, 252, 0.98) 97%,
-        rgb(248, 250, 252) 99.5%,
-        rgb(248, 250, 252) 100%
-      ),
-      radial-gradient(
-        ellipse 68% 58% at 22% 50%,
-        rgba(50, 92, 210, 0.34) 0%,
-        rgba(29, 72, 174, 0.14) 52%,
-        transparent 78%
-      ),
-      linear-gradient(
-        172deg,
-        rgba(7, 10, 19, 0.96) 0%,
-        rgba(10, 12, 24, 0.93) 8%,
-        rgba(15, 23, 46, 0.88) 17%,
-        rgba(22, 42, 95, 0.84) 30%,
-        rgba(25, 56, 136, 0.82) 42%,
-        rgba(29, 72, 174, 0.82) 53%,
-        rgba(42, 85, 204, 0.84) 64%,
-        rgba(71, 108, 215, 0.87) 73%,
-        rgba(126, 148, 230, 0.92) 82%,
-        rgba(191, 204, 246, 0.96) 90%,
-        rgba(235, 240, 252, 0.99) 95%,
-        rgb(248, 250, 252) 100%
-      );
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Compact headers & dark sections: deep obsidian to rich royal cobalt */
-  .bg-section-cobalt-gradient {
-    background:
-      radial-gradient(
-        ellipse 65% 60% at 24% 55%,
-        rgba(50, 92, 210, 0.32) 0%,
-        rgba(29, 72, 174, 0.14) 55%,
-        transparent 82%
-      ),
-      linear-gradient(
-        170deg,
-        rgba(7, 10, 19, 0.96) 0%,
-        rgba(10, 14, 30, 0.92) 18%,
-        rgba(16, 29, 68, 0.88) 42%,
-        rgba(23, 52, 128, 0.88) 70%,
-        rgba(32, 74, 184, 0.92) 100%
-      );
+  /* Clean Solid Architectural Surface Utilities (Zero muddy scroll-transition washes) */
+  .bg-atrium-twilight {
+    background-color: #0B132B;
+  }
+
+  /* Uniform Dark Photographic Scrim calibrated so opening photography remains recognizable without glare */
+  .bg-atrium-hero-scrim {
+    background-color: rgba(8, 15, 36, 0.81);
+  }
+
+  .bg-atrium-mist {
+    background-color: #F8FAFC;
+  }
+
+  .bg-atrium-card {
+    background-color: #FFFFFF;
+  }
+
+  /* High-Contrast Accessible Emerald Forest CTA */
+  .bg-atrium-cta {
+    background-color: #0B6850;
+  }
+
+  .bg-atrium-cta:hover {
+    background-color: #084E3C;
   }
 }
 
-/* Glassmorphism & lock filter overlays */
 .backdrop-blur-md {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0B6850;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0B6850;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -135,12 +198,12 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F1F5F9;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+  background: #0B6850;
+  border-radius: 3px;
 }
 
 .no-scrollbar {
@@ -151,8 +214,3 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-

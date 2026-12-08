@@ -1,0 +1,493 @@
+'use client';
+
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import Link from 'next/link';
+import { HeroBanner } from '@/components/marketplace/HeroBanner';
+import { SearchFilters } from '@/components/marketplace/SearchFilters';
+import { ListingTeaserCard, ListingTeaser } from '@/components/marketplace/ListingTeaserCard';
+import { useAuth } from '@/context/AuthContext';
+import {
+  ShieldCheck,
+  Lock,
+  ArrowRight,
+  Building,
+  CheckCircle2,
+  Users,
+} from 'lucide-react';
+
+interface HomeMarketplaceClientProps {
+  initialListings?: ListingTeaser[];
+}
+
+export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceClientProps) {
+  const { isAuthenticated, token } = useAuth();
+  const [listings, setListings] = useState<ListingTeaser[]>(initialListings);
+  const [loading, setLoading] = useState(initialListings.length === 0);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const skipInitialGuestFetchRef = useRef(initialListings.length > 0);
+
+  const [filters, setFilters] = useState({
+    search: '',
+    category: 'All Categories',
+    brand: 'All Brands',
+    state: 'All States',
+    priceRange: 'All Prices',
+  });
+
+  useEffect(() => {
+    if (
+      skipInitialGuestFetchRef.current &&
+      !isAuthenticated &&
+      !token &&
+      filters.brand === 'All Brands'
+    ) {
+      skipInitialGuestFetchRef.current = false;
+      return;
+    }
+    skipInitialGuestFetchRef.current = false;
+
+    const fetchListings = async () => {
+      try {
+        if (listings.length === 0) {
+          setLoading(true);
+        }
+        setFetchError(null);
+        const headers: HeadersInit = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const params = new URLSearchParams();
+        if (filters.brand !== 'All Brands') {
+          params.set('brand', filters.brand);
+        }
+
+        const qs = params.toString();
+        const url = qs ? `/api/listings?${qs}` : '/api/listings';
+
+        const res = await fetch(url, { headers });
+        if (!res.ok) {
+          throw new Error('Failed to fetch listings from database.');
+        }
+        const data = await res.json();
+        setListings(Array.isArray(data.listings) ? data.listings : []);
+      } catch (err: any) {
+        console.error('Error fetching listings from database:', err);
+        setFetchError(err.message || 'Unable to load listings from MongoDB.');
+        setListings([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, isAuthenticated, filters.brand]);
+
+  useEffect(() => {
+    if (!isAuthenticated && filters.priceRange !== 'All Prices') {
+      setFilters((prev) => ({ ...prev, priceRange: 'All Prices' }));
+    }
+  }, [isAuthenticated, filters.priceRange]);
+
+  const filteredListings = useMemo(() => {
+    return listings.filter((item) => {
+      if (filters.category !== 'All Categories' && item.category !== filters.category) {
+        return false;
+      }
+      if (filters.state !== 'All States' && item.state !== filters.state) {
+        return false;
+      }
+      if (filters.search) {
+        const q = filters.search.toLowerCase();
+        const matches =
+          item.publicTitle.toLowerCase().includes(q) ||
+          item.region.toLowerCase().includes(q) ||
+          item.teaserSummary.toLowerCase().includes(q);
+        if (!matches) return false;
+      }
+      if (isAuthenticated && filters.priceRange !== 'All Prices') {
+        if (item.askingPrice === null) return false;
+        const price = item.askingPrice;
+        if (filters.priceRange === 'under-1m' && price >= 1000000) return false;
+        if (filters.priceRange === '1m-1.5m' && (price < 1000000 || price > 1500000)) return false;
+        if (filters.priceRange === 'over-1.5m' && price <= 1500000) return false;
+      }
+      return true;
+    });
+  }, [listings, filters, isAuthenticated]);
+
+  const handleResetFilters = () => {
+    setFilters({
+      search: '',
+      category: 'All Categories',
+      brand: 'All Brands',
+      state: 'All States',
+      priceRange: 'All Prices',
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-folio-bone">
+      {/* 1. Full-Viewport Hero with Clear Executive Photography */}
+      <HeroBanner />
+
+      {/* 2 & 3. SearchFilters + Blind Listings */}
+      <div className="bg-folio-bone pb-14 md:pb-20">
+        <SearchFilters
+          filters={filters}
+          onFilterChange={setFilters}
+          onReset={handleResetFilters}
+          totalCount={filteredListings.length}
+          isAuthenticated={isAuthenticated}
+        />
+
+        <section id="listings-grid" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-14">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-5 border-b border-folio-rule">
+            <div>
+              <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
+                CURRENT BLIND <span className="text-folio-clearance">RESALE LISTINGS</span>
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-folio-inkSoft max-w-[64ch]">
+                Blind teasers maintain brand and staff confidentiality until a digital NDA is completed.
+              </p>
+            </div>
+
+            {!isAuthenticated && (
+              <div className="flex items-center shrink-0">
+                <Link
+                  href="/login"
+                  className="w-full md:w-auto justify-center inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-sm bg-atrium-twilight hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                >
+                  <Lock className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
+                  <span>Login to Unlock Financials</span>
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-folio-sheet rounded-md border border-folio-rule overflow-hidden animate-pulse"
+                >
+                  <div className="h-44 bg-folio-stone" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-5 bg-folio-stone rounded-sm w-3/4" />
+                    <div className="h-4 bg-folio-stone rounded-sm w-1/2" />
+                    <div className="h-12 bg-folio-bone rounded-sm" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : fetchError ? (
+            <div className="py-12 sm:py-16 text-center bg-folio-sheet rounded-md border border-rose-300 p-6 sm:p-8">
+              <Building className="w-10 h-10 text-rose-500 mx-auto mb-3" />
+              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
+                Database Connection Unavailable
+              </h3>
+              <p className="mt-2 text-sm text-folio-inkSoft max-w-md mx-auto">
+                {fetchError}
+              </p>
+            </div>
+          ) : filteredListings.length > 0 ? (
+            <div className="space-y-4">
+              {filteredListings.map((listing) => (
+                <ListingTeaserCard key={listing._id} listing={listing} />
+              ))}
+            </div>
+          ) : (
+            <div className="py-14 sm:py-20 text-center bg-folio-sheet rounded-md border border-folio-rule p-6 sm:p-8">
+              <Building className="w-10 h-10 text-folio-inkMuted mx-auto mb-3" />
+              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
+                No matching franchise resales found
+              </h3>
+              <p className="mt-2 text-sm text-folio-inkSoft max-w-md mx-auto">
+                Try adjusting your category or state filters, or search for different criteria.
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="mt-6 min-h-[42px] px-6 py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+              >
+                Reset All Filters
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* 4. Confidentiality Protocol Ledger over Architectural Tower Photography */}
+      <section className="relative bg-folio-vault text-white py-14 md:py-20 border-y border-folio-vaultRule overflow-hidden">
+        <img
+          src="/assets/images/hero-corporate-towers.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[#0B132B]/80 pointer-events-none" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <h2 className="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] uppercase tracking-[-0.02em] leading-[1.08] text-white">
+                HOW RESALEHUB GUARDS{' '}
+                <span className="text-folio-clearanceInk">CONFIDENTIALITY</span>
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-folio-vaultMuted max-w-[48ch] leading-relaxed">
+                We eliminate the catastrophic risks of leaked listings. Your employees, customers, and competitors never learn you are selling until closing.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 bg-[#0B132B]/75 backdrop-blur-sm rounded-md border border-white/15 divide-y divide-white/15 px-6 sm:px-8">
+              <div className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+                <div className="sm:col-span-2 font-mono text-lg font-bold text-folio-clearanceInk tabular-nums">
+                  01
+                </div>
+                <div className="sm:col-span-10">
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-white uppercase tracking-tight">
+                    Blind Teaser Screening
+                  </h3>
+                  <p className="mt-2 text-sm text-folio-vaultMuted leading-relaxed max-w-[60ch]">
+                    Listings are stripped of brand marks, store numbers, and exact street coordinates. Public guests see only regional submarkets and financial ranges.
+                  </p>
+                  <div className="mt-3.5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-folio-clearanceInk">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Zero unsolicited staff inquiries</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+                <div className="sm:col-span-2 font-mono text-lg font-bold text-folio-clearanceInk tabular-nums">
+                  02
+                </div>
+                <div className="sm:col-span-10">
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-white uppercase tracking-tight">
+                    Digital NDA Execution
+                  </h3>
+                  <p className="mt-2 text-sm text-folio-vaultMuted leading-relaxed max-w-[60ch]">
+                    Prospective buyers must register verified corporate identities, declare liquid capital, and execute a legally binding digital Non-Disclosure Agreement.
+                  </p>
+                  <div className="mt-3.5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-folio-clearanceInk">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Time-stamped audit logs &amp; IP binding</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+                <div className="sm:col-span-2 font-mono text-lg font-bold text-folio-clearanceInk tabular-nums">
+                  03
+                </div>
+                <div className="sm:col-span-10">
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-white uppercase tracking-tight">
+                    Virtual Data Room &amp; Approvals
+                  </h3>
+                  <p className="mt-2 text-sm text-folio-vaultMuted leading-relaxed max-w-[60ch]">
+                    Access audited 3-year P&amp;Ls, lease contracts, and franchisor approval checklists. Franchisor representatives review buyer qualification directly.
+                  </p>
+                  <div className="mt-3.5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-folio-clearanceInk">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Smooth 6-stage franchisor signoff</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Stakeholder Directory */}
+      <section className="py-14 md:py-20 bg-folio-bone">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 md:mb-10 pb-4 border-b border-folio-rule flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
+              BUILT FOR THE ENTIRE <span className="text-folio-clearance">M&amp;A ECOSYSTEM</span>
+            </h2>
+          </div>
+
+          <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-folio-rule overflow-hidden">
+            {/* Buyers */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <div className="relative h-36 overflow-hidden border-b border-folio-rule">
+                  <img
+                    src="/assets/images/hero-buyers-qsr.jpg"
+                    alt="Operating QSR franchise dining room"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-[#0B132B]/20" />
+                </div>
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-center gap-2.5 text-folio-ink">
+                    <Users className="w-5 h-5 text-folio-clearance shrink-0" />
+                    <h3 className="font-display font-extrabold text-xl uppercase tracking-tight">
+                      For Buyers
+                    </h3>
+                  </div>
+                  <p className="mt-3 text-sm text-folio-inkSoft leading-relaxed">
+                    Skip ground-up delays. Acquire verified, profitable franchise operations with existing cash flow, trained staff, and approved territories.
+                  </p>
+                  <ul className="mt-5 pt-5 border-t border-folio-ruleMuted space-y-2.5 text-sm text-folio-inkSoft">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Audited 3-year financial statements</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>SBA 7(a) financing pre-approval packages</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Direct franchisor transfer guidance</span>
+                    </li>
+                  </ul>
+                  <Link
+                    href="/buyers"
+                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+                  >
+                    <span>Explore Buyer Services</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Sellers */}
+            <div className="flex flex-col justify-between bg-folio-clearanceSoft/45">
+              <div>
+                <div className="relative h-36 overflow-hidden border-b border-folio-rule">
+                  <img
+                    src="/assets/images/hero-sellers-analytics.jpg"
+                    alt="Franchise valuation and exit preparation"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-[#0B132B]/20" />
+                </div>
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 text-folio-ink">
+                      <Building className="w-5 h-5 text-folio-clearance shrink-0" />
+                      <h3 className="font-display font-extrabold text-xl uppercase tracking-tight">
+                        For Sellers
+                      </h3>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider">
+                      High Demand
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm text-folio-inkSoft leading-relaxed">
+                    Exit your franchise at maximum institutional multiple without alerting your staff, vendors, or competitors.
+                  </p>
+                  <ul className="mt-5 pt-5 border-t border-folio-ruleMuted space-y-2.5 text-sm text-folio-inkSoft">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Multi-step confidential Listing Studio</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Strict 100% blind teaser privacy</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Average 60-90 day closing timeline</span>
+                    </li>
+                  </ul>
+                  <Link
+                    href="/sellers"
+                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                  >
+                    <span>Seller Solutions &amp; Studio</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Franchisors */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <div className="relative h-36 overflow-hidden border-b border-folio-rule">
+                  <img
+                    src="/assets/images/hero-franchisors-enterprise.jpg"
+                    alt="Corporate franchisor governance headquarters"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-[#0B132B]/20" />
+                </div>
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-center gap-2.5 text-folio-ink">
+                    <ShieldCheck className="w-5 h-5 text-folio-clearance shrink-0" />
+                    <h3 className="font-display font-extrabold text-xl uppercase tracking-tight">
+                      For Franchisors
+                    </h3>
+                  </div>
+                  <p className="mt-3 text-sm text-folio-inkSoft leading-relaxed">
+                    Maintain brand integrity during ownership transfers. Audit buyer backgrounds and manage multi-stage corporate transfer approvals in one portal.
+                  </p>
+                  <ul className="mt-5 pt-5 border-t border-folio-ruleMuted space-y-2.5 text-sm text-folio-inkSoft">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Enforce brand liquidity &amp; net worth floors</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Automated candidate discovery interviews</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                      <span>Prevent unauthorized store closures</span>
+                    </li>
+                  </ul>
+                  <Link
+                    href="/franchisors"
+                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+                  >
+                    <span>Franchisor Enterprise Portal</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Closing Boardroom CTA */}
+      <section className="relative bg-folio-vault py-14 md:py-20 border-t border-folio-vaultRule text-white overflow-hidden">
+        <img
+          src="/assets/images/hero-boardroom-default.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[#0B132B]/80 pointer-events-none" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.02em] text-white">
+              READY TO ACQUIRE OR EXIT A{' '}
+              <span className="text-folio-clearanceInk">FRANCHISE?</span>
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-folio-vaultMuted max-w-[58ch]">
+              Join over 1,200 verified buyers and franchise owners conducting confidential transactions.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <Link
+              href="/signup"
+              className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shadow-md"
+            >
+              Create Confidential Account
+            </Link>
+            <a
+              href="#footer-contact"
+              className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-sm bg-white/15 hover:bg-white/25 text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.09em] transition-colors"
+            >
+              Speak with Senior Advisor
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

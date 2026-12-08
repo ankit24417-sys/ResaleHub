@@ -30,6 +30,7 @@ interface AuthContextType {
     netWorth?: number;
     liquidCapital?: number;
   }) => Promise<{ success: boolean; message?: string }>;
+  updateUser: (partial: Partial<User>) => void;
   logout: () => Promise<void>;
 }
 
@@ -161,6 +162,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const updateUser = (partial: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...partial };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('resalehub_user', JSON.stringify(updated));
+      }
+      return updated;
+    });
+  };
+
   const logout = async () => {
     try {
       if (token) {
@@ -187,6 +199,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isLoading,
         login,
         register,
+        updateUser,
         logout,
       }}
     >

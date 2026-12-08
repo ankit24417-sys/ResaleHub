@@ -1,8 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Search, Filter, RotateCcw, Building2, MapPin, DollarSign, Award, SlidersHorizontal, ChevronDown } from 'lucide-react';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
+import {
+  Search,
+  Filter,
+  RotateCcw,
+  Building2,
+  MapPin,
+  DollarSign,
+  Award,
+  SlidersHorizontal,
+  ChevronDown,
+} from 'lucide-react';
 
 export interface FilterState {
   search: string;
@@ -77,21 +86,19 @@ export const SearchFilters = ({
   const hasActiveFilters = filters.search || activeDropdownCount > 0;
 
   return (
-    <div className="-mt-6 sm:-mt-8 md:-mt-14 relative z-20 mx-auto max-w-6xl px-4 sm:px-6">
-      <ScrollReveal direction="up" delayMs={80}>
-        <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-3.5 md:p-6 transition-all">
-        
-        {/* Top Control Bar */}
-        <div className="flex items-center justify-between gap-2 pb-3 md:pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+    <div className="pt-8 sm:pt-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm p-4 sm:p-6">
+        {/* Top Control Row */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-folio-ruleMuted">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-sm bg-folio-clearanceSoft text-folio-clearance border border-folio-clearance/25 flex items-center justify-center shrink-0">
               <Filter className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 truncate">
+              <p className="text-xs font-bold uppercase tracking-wider text-folio-ink truncate">
                 FILTER CONFIDENTIAL RESALES
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">
+              </p>
+              <p className="text-xs text-folio-inkMuted tabular-nums">
                 Showing {totalCount} vetted blind opportunities
               </p>
             </div>
@@ -102,162 +109,166 @@ export const SearchFilters = ({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-extrabold uppercase tracking-wider text-slate-500 hover:text-rose-600 transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-sm bg-white hover:bg-folio-stone border border-folio-rule text-folio-inkSoft text-xs font-bold uppercase tracking-wider transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Reset Filters</span>
+                <span className="hidden sm:inline">Reset All</span>
+                <span className="sm:hidden">Reset</span>
               </button>
             )}
+
             <button
               type="button"
-              onClick={() => setMobileFiltersOpen((v) => !v)}
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
               aria-expanded={mobileFiltersOpen}
-              className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black uppercase tracking-wider transition-colors"
+              className="lg:hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-sm bg-atrium-twilight text-white text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-95"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-folio-clearanceInk" />
               <span>Filters{activeDropdownCount > 0 ? ` (${activeDropdownCount})` : ''}</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  mobileFiltersOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
           </div>
         </div>
 
-        {/* Filter Input Grid */}
-        <div className="mt-3 md:mt-4 grid grid-cols-2 md:grid-cols-6 lg:grid-cols-5 gap-2.5 md:gap-3">
-          
+        {/* Inputs Row */}
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 ${
+            isAuthenticated ? 'xl:grid-cols-5' : 'lg:grid-cols-4'
+          } gap-3 sm:gap-4 pt-4`}
+        >
           {/* Keyword Search */}
-          <div className="relative col-span-2 md:col-span-3 lg:col-span-1">
-            <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <label
+              htmlFor="filter-keyword"
+              className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+            >
               Keyword Search
             </label>
             <div className="relative">
+              <Search className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                id="filter-keyword"
                 type="text"
                 placeholder="e.g. QSR, Gym, Denver..."
                 value={filters.search}
                 onChange={(e) => handleChange('search', e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             </div>
           </div>
 
-          {/* Category Dropdown */}
-          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-3 lg:col-span-1`}>
-            <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-              Sector / Category
-            </label>
-            <div className="relative">
-              <select
-                value={filters.category}
-                onChange={(e) => handleChange('category', e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer appearance-none"
+          <div
+            className={`${
+              mobileFiltersOpen ? 'grid' : 'hidden'
+            } lg:grid sm:col-span-2 lg:col-span-4 ${
+              isAuthenticated
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                : 'grid-cols-1 sm:grid-cols-3 lg:grid-cols-3'
+            } gap-3 sm:gap-4`}
+          >
+            <div>
+              <label
+                htmlFor="filter-category"
+                className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
               >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-              <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
-                ▼
+                Franchise Sector
+              </label>
+              <div className="relative">
+                <Building2 className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="filter-category"
+                  value={filters.category}
+                  onChange={(e) => handleChange('category', e.target.value)}
+                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2 cursor-pointer"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
-          </div>
 
-          {/* Franchise Brand Dropdown (FR-BUY-03) */}
-          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-2 lg:col-span-1`}>
-            <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-              Franchise Brand
-            </label>
-            <div className="relative">
-              <select
-                value={filters.brand}
-                onChange={(e) => handleChange('brand', e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer appearance-none"
+            <div>
+              <label
+                htmlFor="filter-brand"
+                className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
               >
-                {BRANDS.map((br) => (
-                  <option key={br} value={br}>
-                    {br}
-                  </option>
-                ))}
-              </select>
-              <Award className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
-                ▼
+                Brand Concept
+              </label>
+              <div className="relative">
+                <Award className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="filter-brand"
+                  value={filters.brand}
+                  onChange={(e) => handleChange('brand', e.target.value)}
+                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2 cursor-pointer"
+                >
+                  {BRANDS.map((br) => (
+                    <option key={br} value={br}>
+                      {br}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
-          </div>
 
-          {/* State / Region Dropdown */}
-          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-2 lg:col-span-1`}>
-            <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1">
-              Target State
-            </label>
-            <div className="relative">
-              <select
-                value={filters.state}
-                onChange={(e) => handleChange('state', e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer appearance-none"
+            <div>
+              <label
+                htmlFor="filter-state"
+                className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
               >
-                {STATES.map((st) => (
-                  <option key={st} value={st}>
-                    {st === 'All States' ? 'All States (US)' : `State: ${st}`}
-                  </option>
-                ))}
-              </select>
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
-                ▼
+                Location / State
+              </label>
+              <div className="relative">
+                <MapPin className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="filter-state"
+                  value={filters.state}
+                  onChange={(e) => handleChange('state', e.target.value)}
+                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2 cursor-pointer"
+                >
+                  {STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
-          </div>
 
-          {/* Price Range Filter */}
-          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block md:col-span-2 lg:col-span-1`}>
-            <label
-              htmlFor="filter-price-tier"
-              className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-1"
-            >
-              Asking Price Tier
-            </label>
-            <div className="relative">
-              <select
-                id="filter-price-tier"
-                name="priceRange"
-                disabled={!isAuthenticated}
-                value={isAuthenticated ? filters.priceRange : 'All Prices'}
-                onChange={(e) => handleChange('priceRange', e.target.value)}
-                title={!isAuthenticated ? 'Sign in to filter blind teasers by asking price tier' : undefined}
-                className={`w-full pl-9 pr-8 py-2.5 rounded-xl border text-xs font-bold focus:outline-none transition-all appearance-none ${
-                  isAuthenticated
-                    ? 'border-slate-200 text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent cursor-pointer'
-                    : 'border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed'
-                }`}
-              >
-                <option value="All Prices">
-                  {isAuthenticated ? 'All Price Tiers' : 'Sign in for Price Tiers'}
-                </option>
-                {isAuthenticated && (
-                  <>
+            {isAuthenticated && (
+              <div>
+                <label
+                  htmlFor="filter-price"
+                  className="block text-xs font-bold uppercase tracking-wider text-folio-inkMuted mb-1.5"
+                >
+                  Asking Price Range
+                </label>
+                <div className="relative">
+                  <DollarSign className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    id="filter-price"
+                    value={filters.priceRange}
+                    onChange={(e) => handleChange('priceRange', e.target.value)}
+                    className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-sm border border-folio-rule bg-white text-sm font-medium text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2 cursor-pointer"
+                  >
+                    <option value="All Prices">All Asking Prices</option>
                     <option value="under-1m">Under $1,000,000</option>
-                    <option value="1m-1.5m">$1,000,000 - $1,500,000</option>
+                    <option value="1m-1.5m">$1,000,000 – $1,500,000</option>
                     <option value="over-1.5m">$1,500,000+</option>
-                  </>
-                )}
-              </select>
-              <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
-                ▼
+                  </select>
+                </div>
               </div>
-            </div>
+            )}
           </div>
-
         </div>
-
-        </div>
-      </ScrollReveal>
+      </div>
     </div>
   );
 };
-

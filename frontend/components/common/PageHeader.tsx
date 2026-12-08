@@ -1,6 +1,4 @@
 import React, { ReactNode } from 'react';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { AuroraText } from '@/registry/magicui/aurora-text';
 
 interface PageHeaderProps {
   title: string;
@@ -11,6 +9,10 @@ interface PageHeaderProps {
   children?: ReactNode;
 }
 
+/**
+ * Full-bleed PageHeader displaying sector photography behind a crisp uniform dark scrim,
+ * bold heading lines, readable subtitle lines, and optional callout actions.
+ */
 export const PageHeader = ({
   title,
   highlightWord,
@@ -20,43 +22,41 @@ export const PageHeader = ({
   children,
 }: PageHeaderProps) => {
   return (
-    <div
-      className={`relative bg-[#070a13] overflow-hidden ${
+    <section
+      className={`relative bg-folio-vault overflow-hidden border-b border-folio-vaultRule ${
         fullHeight
-          ? 'hero-desktop-viewport md:flex md:items-center md:justify-center'
-          : 'border-b border-blue-950/60'
+          ? 'hero-viewport-height flex items-center'
+          : 'py-14 sm:py-16 md:py-20'
       }`}
     >
-      {/* Background Local Asset image with obsidian-to-cobalt gradient & luminosity overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity transform scale-105"
-        style={{ backgroundImage: `url('${bgImageUrl}')` }}
+      <img
+        src={bgImageUrl}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center"
       />
-      <div
-        className={`absolute inset-0 pointer-events-none ${
-          fullHeight ? 'bg-landing-hero-gradient' : 'bg-section-cobalt-gradient'
-        }`}
-      />
+      <div className="absolute inset-0 bg-atrium-hero-scrim pointer-events-none" />
 
-      {/* Hero Content */}
       <div
-        className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center ${
-          fullHeight ? 'pt-10 pb-14 sm:pt-12 sm:pb-16 md:py-16' : 'py-10 sm:py-14 md:py-20 lg:py-24'
+        className={`relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center ${
+          fullHeight ? 'py-16 sm:py-20' : ''
         }`}
       >
-        <ScrollReveal direction="up" durationMs={650}>
-          <h1 className="font-black text-[26px] sm:text-4xl md:text-5xl lg:text-6xl text-white uppercase tracking-tight leading-[1.12] max-w-4xl mx-auto break-words">
-            {title}{' '}
-            {highlightWord && <AuroraText>{highlightWord}</AuroraText>}
-          </h1>
+        <h1 className="font-display font-extrabold text-[30px] sm:text-5xl lg:text-[54px] text-white uppercase tracking-[-0.03em] leading-[1.06] max-w-4xl mx-auto">
+          {title}{' '}
+          {highlightWord && (
+            <span className="text-folio-clearanceInk">{highlightWord}</span>
+          )}
+        </h1>
 
-          <p className="mt-3 md:mt-5 text-sm sm:text-base md:text-lg text-blue-50/90 max-w-2xl mx-auto font-medium leading-relaxed">
-            {subtitle}
-          </p>
+        <p className="mt-4 sm:mt-5 text-sm sm:text-lg text-[#EDF4FA] max-w-[60ch] mx-auto leading-relaxed font-normal">
+          {subtitle}
+        </p>
 
-          {children && <div className="mt-6 md:mt-8 flex justify-center w-full">{children}</div>}
-        </ScrollReveal>
+        {children && (
+          <div className="mt-7 sm:mt-9 flex justify-center w-full">{children}</div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };

@@ -76,3 +76,19 @@ Thumbs.db
 .cache/
 tmp/
 temp/
+
+# ==============================================================================
+# Impeccable Local Runtime Cache & Ephemeral Artifacts (Never Commit)
+# ==============================================================================
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/config.local.json
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+
+# ==============================================================================
+# AI Agent Skills & Hooks (Recommended: keep tooling local; docs/tokens stay tracked)
+# ==============================================================================
+.agent/
+.agents/hooks.json
