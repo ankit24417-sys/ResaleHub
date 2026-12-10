@@ -39,7 +39,7 @@ export function WorkspaceHeader({
   actions,
 }: WorkspaceHeaderProps) {
   return (
-    <section className="bg-folio-vault text-white border-b border-folio-vaultRule">
+    <section className="bg-folio-vault text-white border-b border-folio-goldBorder/35">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6">
           <div className="min-w-0">
@@ -52,7 +52,7 @@ export function WorkspaceHeader({
                       {crumb.label}
                     </Link>
                   ) : (
-                    <span className="text-folio-clearanceInk truncate max-w-[260px]">{crumb.label}</span>
+                    <span className="text-folio-goldInk truncate max-w-[260px]">{crumb.label}</span>
                   )}
                 </React.Fragment>
               ))}
@@ -86,7 +86,7 @@ export function WorkspaceHeader({
                 href={tab.href}
                 className={`inline-flex items-center gap-2 py-3 text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors ${
                   tab.active
-                    ? 'border-folio-clearanceInk text-folio-clearanceInk'
+                    ? 'border-folio-goldInk text-folio-goldInk'
                     : 'border-transparent text-folio-vaultMuted hover:text-white'
                 }`}
               >
@@ -95,7 +95,7 @@ export function WorkspaceHeader({
                   <span
                     className={`px-1.5 py-0.5 rounded-sm font-mono text-[11px] tabular-nums ${
                       tab.active
-                        ? 'bg-folio-clearanceInk/15 text-folio-clearanceInk'
+                        ? 'bg-folio-goldInk/20 text-folio-goldInk'
                         : 'bg-folio-vaultSurface text-folio-vaultMuted'
                     }`}
                   >

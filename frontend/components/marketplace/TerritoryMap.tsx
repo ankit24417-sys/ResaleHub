@@ -128,8 +128,8 @@ export const TerritoryMap = ({
             strokeWidth="2"
             strokeDasharray="6,4"
           />
-          <circle cx="200" cy="120" r="6" fill="#34D399" />
-          <circle cx="200" cy="120" r="12" fill="none" stroke="#34D399" strokeOpacity="0.4" strokeWidth="1.5" />
+          <circle cx="200" cy="120" r="6" fill="#FBBF24" />
+          <circle cx="200" cy="120" r="12" fill="none" stroke="#FBBF24" strokeOpacity="0.45" strokeWidth="1.5" />
         </svg>
 
         {/* Top Coordinates Summary */}
@@ -156,7 +156,7 @@ export const TerritoryMap = ({
         </div>
 
         <div className="relative z-10 text-center pointer-events-none">
-          <span className="inline-block bg-folio-vault/95 px-3 py-1.5 rounded-sm border border-folio-clearanceInk/40 text-xs font-semibold text-white tabular-nums">
+          <span className="inline-block bg-folio-vault/95 px-3 py-1.5 rounded-sm border border-folio-goldInk/55 text-xs font-semibold text-folio-goldInk tabular-nums">
             Protected Non-Compete Buffer (~{projected.spanKm} km span)
           </span>
         </div>

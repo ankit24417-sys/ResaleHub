@@ -195,7 +195,7 @@ export default function SellerOffersPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
                 Pending Seller Decision
               </span>
-              <p className="font-display font-extrabold text-2xl text-folio-clearance mt-1">
+              <p className="font-display font-extrabold text-2xl text-folio-seal mt-1">
                 {pendingCount} Open
               </p>
             </div>
@@ -203,7 +203,7 @@ export default function SellerOffersPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
                 Highest Submitted Bid
               </span>
-              <p className="font-display font-extrabold text-2xl text-folio-ink mt-1">
+              <p className="font-display font-extrabold text-2xl text-folio-clearance mt-1">
                 {topOffer > 0 ? formatCurrency(topOffer) : '—'}
               </p>
             </div>
@@ -227,7 +227,7 @@ export default function SellerOffersPage() {
                   onClick={() => setFilter(opt.id as OfferFilter)}
                   className={`min-h-[34px] px-3 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider border transition-colors ${
                     filter === opt.id
-                      ? 'bg-folio-vault text-folio-clearanceInk border-folio-vault'
+                      ? 'bg-folio-vault text-folio-goldInk border-folio-goldBorder/45'
                       : 'bg-white text-folio-inkSoft border-folio-rule hover:bg-folio-stone'
                   }`}
                 >
@@ -275,7 +275,7 @@ export default function SellerOffersPage() {
               )}
             </div>
           ) : (
-            <div className="space-y-5">
+            <div key={filter} className="space-y-5 panel-reveal">
               {filteredOffers.map((offer) => {
                 const offerId = offer._id || offer.id || '';
                 return (
@@ -286,7 +286,7 @@ export default function SellerOffersPage() {
                     {/* Top Row */}
                     <div className="p-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-folio-rule">
                       <div className="min-w-0">
-                        <span className="inline-block px-2 py-0.5 rounded-sm font-mono text-xs font-bold uppercase tracking-wider bg-folio-vault text-folio-clearanceInk tabular-nums">
+                        <span className="inline-block px-2 py-0.5 rounded-sm font-mono text-xs font-bold uppercase tracking-wider bg-folio-vault text-folio-goldInk border border-folio-goldBorder/35 tabular-nums">
                           LOI #{offerId.slice(-6).toUpperCase()}
                         </span>
                         <h3 className="font-display font-bold text-base sm:text-lg text-folio-ink uppercase tracking-tight mt-1.5">
@@ -300,7 +300,7 @@ export default function SellerOffersPage() {
                             ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/30'
                             : offer.status === 'rejected'
                             ? 'bg-rose-50 text-rose-700 border-rose-300'
-                            : 'bg-folio-sealSoft text-folio-seal border-folio-seal/30'
+                            : 'bg-folio-sealSoft text-folio-seal border-folio-goldBorder/45'
                         }`}
                       >
                         Status: {offer.status.replace('_', ' ')}

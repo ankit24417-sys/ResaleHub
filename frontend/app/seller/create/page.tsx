@@ -368,12 +368,12 @@ export default function SellerCreatePage() {
                   key={s.num}
                   type="button"
                   onClick={() => handleStepSelect(s.num)}
-                  className={`min-h-[40px] px-3 py-2 rounded-sm text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`min-h-[40px] px-3 py-2 rounded-sm text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border transition-colors ${
                     isCurrent
-                      ? 'bg-folio-vault text-folio-clearanceInk'
+                      ? 'bg-folio-vault text-folio-goldInk border-folio-goldBorder/40'
                       : isPast
-                      ? 'bg-folio-clearanceSoft text-folio-clearance hover:bg-folio-clearanceSoft/80'
-                      : 'text-folio-inkMuted hover:bg-folio-stone'
+                      ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/30 hover:bg-folio-clearanceSoft/80'
+                      : 'border-transparent text-folio-inkMuted hover:bg-folio-stone'
                   }`}
                 >
                   {isPast && <Check className="w-3.5 h-3.5 shrink-0 stroke-[2.5]" />}
@@ -396,7 +396,7 @@ export default function SellerCreatePage() {
           <div className="bg-folio-sheet rounded-md p-6 sm:p-8 lg:p-10 border border-folio-rule shadow-sm">
             {/* Step 1: Blind Teaser Identity */}
             {currentStep === 1 && (
-              <div className="space-y-5">
+              <div className="space-y-5 panel-reveal">
                 <div className="pb-4 border-b border-folio-ruleMuted">
                   <h2 className="font-display font-extrabold text-xl sm:text-2xl text-folio-ink uppercase tracking-tight">
                     Step 1 — Public Blind Teaser Identity
@@ -497,7 +497,7 @@ export default function SellerCreatePage() {
 
             {/* Step 2: Financial Metrics */}
             {currentStep === 2 && (
-              <div className="space-y-5">
+              <div className="space-y-5 panel-reveal">
                 <div className="pb-4 border-b border-folio-ruleMuted">
                   <h2 className="font-display font-extrabold text-xl sm:text-2xl text-folio-ink uppercase tracking-tight">
                     Step 2 — Financial Performance &amp; Recasting
@@ -595,7 +595,7 @@ export default function SellerCreatePage() {
 
             {/* Step 3: Confidential Brand & Physical Address */}
             {currentStep === 3 && (
-              <div className="space-y-5">
+              <div className="space-y-5 panel-reveal">
                 <div className="pb-4 border-b border-folio-ruleMuted">
                   <h2 className="font-display font-extrabold text-xl sm:text-2xl text-folio-ink uppercase tracking-tight">
                     Step 3 — Confidential Brand &amp; Location
@@ -684,7 +684,7 @@ export default function SellerCreatePage() {
 
             {/* Step 4: Franchisor & Territory Requirements */}
             {currentStep === 4 && (
-              <div className="space-y-6">
+              <div className="space-y-6 panel-reveal">
                 <div className="pb-4 border-b border-folio-ruleMuted">
                   <h2 className="font-display font-extrabold text-xl sm:text-2xl text-folio-ink uppercase tracking-tight">
                     Step 4 — Franchisor &amp; Territory Criteria
@@ -774,7 +774,7 @@ export default function SellerCreatePage() {
                               region: prev.region || preset.label,
                             }))
                           }
-                          className="px-2.5 py-1 rounded-sm bg-folio-bone hover:bg-folio-clearanceSoft hover:text-folio-clearance text-xs font-bold text-folio-inkSoft border border-folio-rule transition-colors"
+                          className="px-2.5 py-1 rounded-sm bg-folio-bone hover:bg-folio-sealSoft hover:text-folio-seal text-xs font-bold text-folio-inkSoft border border-folio-rule transition-colors"
                         >
                           {preset.label.split(',')[0]}
                         </button>
@@ -839,7 +839,7 @@ export default function SellerCreatePage() {
 
             {/* Step 5: Review & Publish */}
             {currentStep === 5 && (
-              <div className="space-y-6">
+              <div className="space-y-6 panel-reveal">
                 <div className="pb-4 border-b border-folio-ruleMuted">
                   <h2 className="font-display font-extrabold text-xl sm:text-2xl text-folio-ink uppercase tracking-tight">
                     Step 5 — Review &amp; Publish Blind Listing
@@ -855,7 +855,7 @@ export default function SellerCreatePage() {
                       <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted">
                         Public Guest View
                       </span>
-                      <span className="px-2 py-0.5 rounded-sm font-mono text-xs font-bold uppercase bg-folio-vault text-folio-clearanceInk">
+                      <span className="px-2 py-0.5 rounded-sm font-mono text-xs font-bold uppercase bg-folio-vault text-folio-goldInk border border-folio-goldBorder/35">
                         Blind
                       </span>
                     </div>
@@ -867,7 +867,7 @@ export default function SellerCreatePage() {
                         {formData.category} · {formData.region}
                       </p>
                     </div>
-                    <div className="p-4 rounded-sm bg-folio-vault text-center text-xs font-bold text-folio-clearanceInk uppercase flex items-center justify-center gap-2">
+                    <div className="p-4 rounded-sm bg-folio-vault text-center text-xs font-bold text-folio-goldInk border border-folio-goldBorder/35 uppercase flex items-center justify-center gap-2">
                       <Lock className="w-3.5 h-3.5 shrink-0" />
                       <span>Financials Redacted Behind NDA</span>
                     </div>

@@ -177,7 +177,7 @@ export default function FranchisorDashboardPage() {
         actions={
           <Link
             href="/franchisors"
-            className="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-clearanceInk text-white font-bold text-xs uppercase tracking-wider transition-colors"
+            className="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-goldInk text-white font-bold text-xs uppercase tracking-wider transition-colors"
           >
             Transfer Protocol Overview
           </Link>
@@ -249,7 +249,7 @@ export default function FranchisorDashboardPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
                 Escrow Transfer Fees
               </span>
-              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink mt-1">
+              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-seal mt-1">
                 {formatCurrency(escrowTransferFees)}
               </p>
               <p className="text-xs text-folio-inkSoft mt-1">
@@ -282,7 +282,7 @@ export default function FranchisorDashboardPage() {
                     onClick={() => setStatusFilter(opt.id as StageFilter)}
                     className={`min-h-[34px] px-3 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider border transition-colors ${
                       statusFilter === opt.id
-                        ? 'bg-folio-vault text-folio-clearanceInk border-folio-vault'
+                        ? 'bg-folio-vault text-folio-goldInk border-folio-goldBorder/45'
                         : 'bg-white text-folio-inkSoft border-folio-rule hover:bg-folio-stone'
                     }`}
                   >
@@ -316,7 +316,7 @@ export default function FranchisorDashboardPage() {
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-folio-rule">
+              <div key={statusFilter} className="divide-y divide-folio-rule panel-reveal">
                 {filteredCandidates.map((c) => {
                   const candidateId = c._id || c.id || '';
                   const isFullyApproved = c.stage >= 4 && c.status === 'Approved';
@@ -327,7 +327,7 @@ export default function FranchisorDashboardPage() {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                            <span className="px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-vault text-white">
+                            <span className="px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-vault text-folio-goldInk border border-folio-vaultRule">
                               {c.brand}
                             </span>
                             <span className="text-xs font-semibold text-folio-inkMuted tabular-nums">
@@ -346,7 +346,7 @@ export default function FranchisorDashboardPage() {
                           className={`self-start sm:self-auto px-2.5 py-1 rounded-sm text-xs font-bold uppercase tracking-wider border ${
                             isFullyApproved
                               ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/30'
-                              : 'bg-folio-sealSoft text-folio-seal border-folio-seal/30'
+                              : 'bg-folio-sealSoft text-folio-seal border-folio-goldBorder/45'
                           }`}
                         >
                           {c.status}
@@ -402,7 +402,7 @@ export default function FranchisorDashboardPage() {
                                 isComplete
                                   ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/35 font-bold'
                                   : isCurrent
-                                  ? 'bg-folio-vault text-folio-clearanceInk border-folio-vault font-bold'
+                                  ? 'bg-folio-vault text-folio-goldInk border-folio-goldBorder/50 font-bold'
                                   : 'bg-white text-folio-inkMuted border-folio-rule font-medium'
                               }`}
                             >
@@ -422,7 +422,7 @@ export default function FranchisorDashboardPage() {
                       {/* Footer Action Bar */}
                       <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2 text-xs font-semibold text-folio-inkSoft">
-                          <Clock className="w-4 h-4 text-folio-clearance shrink-0" />
+                          <Clock className="w-4 h-4 text-folio-seal shrink-0" />
                           <span>
                             Current Gate: {STAGES[c.stage - 1] || `Stage ${c.stage}`}
                           </span>

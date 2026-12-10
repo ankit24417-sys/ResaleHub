@@ -203,7 +203,7 @@ export default function ConsultantDashboardPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
                 Broker Commission Split
               </span>
-              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink mt-1">
+              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-seal mt-1">
                 50 / 50
               </p>
             </div>
@@ -234,7 +234,7 @@ export default function ConsultantDashboardPage() {
                     onClick={() => setStatusFilter(opt.id as LeadFilter)}
                     className={`min-h-[34px] px-3 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider border transition-colors ${
                       statusFilter === opt.id
-                        ? 'bg-folio-vault text-folio-clearanceInk border-folio-vault'
+                        ? 'bg-folio-vault text-folio-goldInk border-folio-goldBorder/45'
                         : 'bg-white text-folio-inkSoft border-folio-rule hover:bg-folio-stone'
                     }`}
                   >
@@ -277,7 +277,7 @@ export default function ConsultantDashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-folio-rule">
+              <div key={statusFilter} className="divide-y divide-folio-rule panel-reveal">
                 {filteredInquiries.map((inq) => (
                   <div
                     key={inq._id}
@@ -285,7 +285,7 @@ export default function ConsultantDashboardPage() {
                   >
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-vault text-folio-clearanceInk">
+                        <span className="px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-vault text-folio-goldInk border border-folio-goldBorder/35">
                           {TYPE_LABELS[inq.type] || inq.type}
                         </span>
                         {inq.category && (
@@ -298,7 +298,7 @@ export default function ConsultantDashboardPage() {
                             inq.status === 'contacted'
                               ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/30'
                               : inq.status === 'in_review'
-                              ? 'bg-folio-sealSoft text-folio-seal border-folio-seal/30'
+                              ? 'bg-folio-sealSoft text-folio-seal border-folio-goldBorder/40'
                               : 'bg-folio-stone text-folio-inkMuted border-folio-rule'
                           }`}
                         >

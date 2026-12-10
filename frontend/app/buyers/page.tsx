@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -194,48 +195,49 @@ export default function BuyersPage() {
         className="scroll-mt-20 bg-folio-bone py-14 md:py-20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-6">
-              <div>
-                <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em] leading-tight">
-                  MODEL YOUR <span className="text-folio-clearance">ACQUISITION ROI</span>
-                </h2>
-                <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed max-w-[56ch]">
-                  Simulate equity requirements, estimated SBA 7(a) debt service, and post-debt buyer cash flow before requesting Virtual Data Room access on a blind teaser.
-                </p>
-              </div>
-
-              <div className="bg-atrium-card rounded-md border border-folio-rule p-5 space-y-2.5 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-wider text-folio-ink flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-folio-clearance shrink-0" />
-                  <span>1.25x+ DSCR Lender Benchmark</span>
-                </p>
-                <p className="text-sm text-folio-inkSoft leading-relaxed">
-                  National SBA preferred lenders look for a Debt Service Coverage Ratio (Annual SDE / Annual Loan Payments) of 1.25x or higher to approve 10–15% down franchise transfers.
-                </p>
-              </div>
-
-              <div className="bg-atrium-card rounded-md border border-folio-rule grid grid-cols-2 divide-x divide-folio-rule shadow-sm">
-                <div className="p-5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted">
-                    NDA-to-LOI Speed
-                  </p>
-                  <p className="font-display font-extrabold text-2xl text-folio-ink mt-1 tabular-nums">
-                    14 Days
+          <ScrollReveal direction="up">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-6">
+                <div>
+                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em] leading-tight">
+                    MODEL YOUR <span className="text-folio-clearance">ACQUISITION ROI</span>
+                  </h2>
+                  <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed max-w-[56ch]">
+                    Simulate equity requirements, estimated SBA 7(a) debt service, and post-debt buyer cash flow before requesting Virtual Data Room access on a blind teaser.
                   </p>
                 </div>
-                <div className="p-5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted">
-                    Typical Equity Down
+
+                <div className="bg-atrium-card rounded-md border border-folio-rule p-5 space-y-2.5 shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wider text-folio-ink flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-folio-seal shrink-0" />
+                    <span>1.25x+ DSCR Lender Benchmark</span>
                   </p>
-                  <p className="font-display font-extrabold text-2xl text-folio-clearance mt-1 tabular-nums">
-                    10% – 15%
+                  <p className="text-sm text-folio-inkSoft leading-relaxed">
+                    National SBA preferred lenders look for a Debt Service Coverage Ratio (Annual SDE / Annual Loan Payments) of 1.25x or higher to approve 10–15% down franchise transfers.
                   </p>
                 </div>
-              </div>
-            </div>
 
-            <div className="lg:col-span-7 bg-atrium-card rounded-md border border-folio-rule shadow-md overflow-hidden">
+                <div className="bg-atrium-card rounded-md border border-folio-rule grid grid-cols-2 divide-x divide-folio-rule shadow-sm">
+                  <div className="p-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted">
+                      NDA-to-LOI Speed
+                    </p>
+                    <p className="font-display font-extrabold text-2xl text-folio-ink mt-1 tabular-nums">
+                      14 Days
+                    </p>
+                  </div>
+                  <div className="p-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted">
+                      Typical Equity Down
+                    </p>
+                    <p className="font-display font-extrabold text-2xl text-folio-clearance mt-1 tabular-nums">
+                      10% – 15%
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 bg-atrium-card rounded-md border border-folio-rule shadow-md overflow-hidden">
               <div className="p-6 sm:p-8 space-y-6">
                 <div>
                   <div className="flex justify-between items-center mb-2 gap-3">
@@ -313,7 +315,7 @@ export default function BuyersPage() {
               </div>
 
               {/* Dark Twilight Readout Sheet */}
-              <div className="bg-atrium-twilight text-white p-6 sm:p-8 space-y-5 border-t border-folio-vaultRule">
+              <div className="bg-atrium-twilight text-white p-6 sm:p-8 space-y-5 border-t border-folio-goldBorder/40">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 tabular-nums">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-folio-vaultMuted block">
@@ -339,7 +341,7 @@ export default function BuyersPage() {
                     <span className="text-xs font-bold uppercase tracking-wider text-folio-vaultMuted block">
                       Year-1 Cash-on-Cash
                     </span>
-                    <p className="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">
+                    <p className="font-display font-extrabold text-xl sm:text-2xl text-folio-goldInk mt-1">
                       {cashOnCash.toFixed(0)}%
                     </p>
                   </div>
@@ -372,57 +374,60 @@ export default function BuyersPage() {
                   </Link>
                   <a
                     href="#qualification"
-                    className="min-h-[44px] py-3 px-4 rounded-sm border border-white/30 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center transition-colors"
+                    className="min-h-[44px] py-3 px-4 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface/80 hover:border-folio-goldInk text-white font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center transition-colors"
                   >
                     View Capital Thresholds
                   </a>
                 </div>
               </div>
             </div>
-          </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 3. Turnkey Resale vs Ground-Up Buildout */}
-      <section className="bg-folio-vault text-white py-14 md:py-20 border-y border-folio-vaultRule">
+      <section className="bg-folio-vault text-white py-14 md:py-20 border-y border-folio-goldBorder/35">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8 md:mb-10 pb-5 border-b border-folio-vaultRule flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.02em]">
-              WHY ACQUIRE A <span className="text-folio-clearanceInk">TURNKEY RESALE</span>
+              WHY ACQUIRE A <span className="text-folio-goldInk">TURNKEY RESALE</span>
             </h2>
             <p className="text-sm sm:text-base text-folio-vaultMuted max-w-[56ch]">
               Compare proven store-level cash flow against the multi-quarter delays and ramp uncertainty of ground-up franchise construction.
             </p>
           </div>
 
-          <div className="bg-folio-vaultSurface/75 rounded-md border border-folio-vaultRule overflow-hidden shadow-lg">
-            <div className="hidden md:grid grid-cols-12 border-b border-folio-vaultRule bg-white/[0.04] px-6 py-4 text-xs font-bold uppercase tracking-wider">
-              <div className="col-span-3 text-folio-vaultMuted">Evaluation Factor</div>
-              <div className="col-span-5 text-folio-clearanceInk">ResaleHub Turnkey Acquisition</div>
-              <div className="col-span-4 text-folio-vaultMuted">New Ground-Up Opening</div>
-            </div>
+          <ScrollReveal direction="up">
+            <div className="bg-folio-vaultSurface/80 rounded-md border border-folio-vaultRule overflow-hidden shadow-lg">
+              <div className="hidden md:grid grid-cols-12 border-b border-folio-vaultRule bg-white/[0.04] px-6 py-4 text-xs font-bold uppercase tracking-wider">
+                <div className="col-span-3 text-folio-vaultMuted">Evaluation Factor</div>
+                <div className="col-span-5 text-folio-goldInk">ResaleHub Turnkey Acquisition</div>
+                <div className="col-span-4 text-folio-vaultMuted">New Ground-Up Opening</div>
+              </div>
 
-            <div className="divide-y divide-folio-vaultRule">
-              {comparisonRows.map((row) => (
-                <div
-                  key={row.metric}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 px-5 sm:px-6 py-5 items-center text-sm"
-                >
-                  <div className="md:col-span-3 font-display font-bold uppercase tracking-tight text-white">
-                    {row.metric}
+              <div className="divide-y divide-folio-vaultRule">
+                {comparisonRows.map((row) => (
+                  <div
+                    key={row.metric}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 px-5 sm:px-6 py-5 items-center text-sm hover:bg-white/[0.02] transition-colors"
+                  >
+                    <div className="md:col-span-3 font-display font-bold uppercase tracking-tight text-white">
+                      {row.metric}
+                    </div>
+                    <div className="md:col-span-5 flex items-start gap-2.5 text-white font-medium">
+                      <CheckCircle2 className="w-4 h-4 text-folio-clearanceInk shrink-0 mt-0.5" />
+                      <span>{row.resale}</span>
+                    </div>
+                    <div className="md:col-span-4 flex items-start gap-2.5 text-folio-vaultMuted">
+                      <XCircle className="w-4 h-4 text-folio-vaultMuted shrink-0 mt-0.5" />
+                      <span>{row.groundUp}</span>
+                    </div>
                   </div>
-                  <div className="md:col-span-5 flex items-start gap-2.5 text-white font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-folio-clearanceInk shrink-0 mt-0.5" />
-                    <span>{row.resale}</span>
-                  </div>
-                  <div className="md:col-span-4 flex items-start gap-2.5 text-folio-vaultMuted">
-                    <XCircle className="w-4 h-4 text-folio-vaultMuted shrink-0 mt-0.5" />
-                    <span>{row.groundUp}</span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -441,33 +446,35 @@ export default function BuyersPage() {
             </p>
           </div>
 
-          <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-folio-rule">
-            {steps.map((st) => {
-              const Icon = st.icon;
-              return (
-                <div key={st.num} className="p-6 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="font-mono text-2xl font-bold text-folio-clearance tabular-nums">
-                        {st.num}
-                      </span>
-                      <Icon className="w-5 h-5 text-folio-inkMuted" />
+          <ScrollReveal direction="up">
+            <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-folio-rule">
+              {steps.map((st) => {
+                const Icon = st.icon;
+                return (
+                  <div key={st.num} className="p-6 flex flex-col justify-between hover:bg-folio-bone transition-colors">
+                    <div>
+                      <div className="flex items-center justify-between mb-5">
+                        <span className="font-mono text-2xl font-bold text-folio-seal tabular-nums">
+                          {st.num}
+                        </span>
+                        <Icon className="w-5 h-5 text-folio-clearance" />
+                      </div>
+                      <h3 className="font-display font-bold text-base text-folio-ink uppercase tracking-tight mb-2">
+                        {st.title}
+                      </h3>
+                      <p className="text-sm text-folio-inkSoft leading-relaxed">
+                        {st.desc}
+                      </p>
                     </div>
-                    <h3 className="font-display font-bold text-base text-folio-ink uppercase tracking-tight mb-2">
-                      {st.title}
-                    </h3>
-                    <p className="text-sm text-folio-inkSoft leading-relaxed">
-                      {st.desc}
-                    </p>
+                    <div className="mt-6 pt-4 border-t border-folio-ruleMuted flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-clearance">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{st.tag}</span>
+                    </div>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-folio-ruleMuted flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-clearance">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>{st.tag}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -477,68 +484,70 @@ export default function BuyersPage() {
         className="scroll-mt-20 py-14 md:py-20 bg-folio-sheet border-y border-folio-rule"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-6">
-              <div>
-                <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em] leading-tight">
-                  FRANCHISOR BUYER <span className="text-folio-clearance">PRE-QUALIFICATION</span>
-                </h2>
-                <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-                  Franchise transfers require direct corporate brand approval alongside seller agreement. Completing capital verification up front unlocks immediate Data Room access and priority seller review.
-                </p>
+          <ScrollReveal direction="up">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-6">
+                <div>
+                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em] leading-tight">
+                    FRANCHISOR BUYER <span className="text-folio-clearance">PRE-QUALIFICATION</span>
+                  </h2>
+                  <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
+                    Franchise transfers require direct corporate brand approval alongside seller agreement. Completing capital verification up front unlocks immediate Data Room access and priority seller review.
+                  </p>
+                </div>
+
+                <div className="bg-folio-sealSoft/45 rounded-md border border-folio-goldBorder/35 p-5 space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-folio-ink flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-folio-seal shrink-0" />
+                    <span>Unlocked Inside Every Virtual Data Room</span>
+                  </p>
+                  <ul className="space-y-2">
+                    {vdrDeliverables.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-folio-inkSoft">
+                        <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  href={isAuthenticated ? '/#listings-grid' : '/signup'}
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                >
+                  <span>{isAuthenticated ? 'Open Active Deal Rooms' : 'Complete Buyer Verification'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
 
-              <div className="bg-[#EEF5F8] rounded-md border border-folio-rule p-5 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-folio-ink flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-folio-clearance shrink-0" />
-                  <span>Unlocked Inside Every Virtual Data Room</span>
-                </p>
-                <ul className="space-y-2">
-                  {vdrDeliverables.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm text-folio-inkSoft">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
+              <div className="lg:col-span-7 bg-atrium-card rounded-md border border-folio-rule shadow-sm overflow-hidden">
+                <div className="px-6 py-4 bg-folio-vault border-b border-folio-vaultRule flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
+                  <ShieldCheck className="w-4 h-4 text-folio-goldInk" />
+                  <span>Corporate Transfer Benchmark</span>
+                </div>
+                <div className="divide-y divide-folio-rule">
+                  {preQualCriteria.map((c) => (
+                    <div key={c.title} className="p-6">
+                      <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
+                        {c.title}
+                      </span>
+                      <p className="font-display font-extrabold text-xl text-folio-ink mt-1 tabular-nums">
+                        {c.val}
+                      </p>
+                      <p className="mt-2 text-sm text-folio-inkSoft leading-relaxed">
+                        {c.detail}
+                      </p>
+                    </div>
                   ))}
-                </ul>
-              </div>
-
-              <Link
-                href={isAuthenticated ? '/#listings-grid' : '/signup'}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
-              >
-                <span>{isAuthenticated ? 'Open Active Deal Rooms' : 'Complete Buyer Verification'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-7 bg-atrium-card rounded-md border border-folio-rule shadow-sm overflow-hidden">
-              <div className="px-6 py-4 bg-[#EEF5F8] border-b border-folio-rule flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-folio-ink">
-                <ShieldCheck className="w-4 h-4 text-folio-clearance" />
-                <span>Corporate Transfer Benchmark</span>
-              </div>
-              <div className="divide-y divide-folio-rule">
-                {preQualCriteria.map((c) => (
-                  <div key={c.title} className="p-6">
-                    <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
-                      {c.title}
-                    </span>
-                    <p className="font-display font-extrabold text-xl text-folio-ink mt-1 tabular-nums">
-                      {c.val}
-                    </p>
-                    <p className="mt-2 text-sm text-folio-inkSoft leading-relaxed">
-                      {c.detail}
-                    </p>
-                  </div>
-                ))}
+                </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 6. Interactive Buyer FAQ & Bottom CTA */}
-      <section className="py-14 md:py-20 bg-folio-bone">
+      <section id="faq" className="scroll-mt-20 py-14 md:py-20 bg-folio-bone">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8 pb-4 border-b border-folio-rule">
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
@@ -555,73 +564,81 @@ export default function BuyersPage() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 hover:bg-[#EDF5F8]/80 transition-colors"
+                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 hover:bg-folio-stone/70 transition-colors"
                   >
                     <span className="font-bold text-sm sm:text-base text-folio-ink">
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-folio-clearance shrink-0 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-folio-clearance shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 pt-2 text-sm text-folio-inkSoft leading-relaxed bg-[#F4F9FC]">
-                      {faq.a}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-5 sm:px-6 pb-5 pt-2 text-sm text-folio-inkSoft leading-relaxed bg-folio-bone">
+                        {faq.a}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
           </div>
 
           {/* Closing Conversion Plate */}
-          <div className="mt-12 md:mt-16 relative rounded-md bg-folio-vault text-white p-6 sm:p-10 lg:p-12 overflow-hidden border border-folio-vaultRule shadow-xl">
-            <img
-              src="/assets/images/hero-boardroom-default.jpg"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-[#0B132B]/80 pointer-events-none" />
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="max-w-xl">
-                <h3 className="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-[-0.02em] text-white">
-                  READY TO ACQUIRE A{' '}
-                  <span className="text-folio-clearanceInk">CASH-FLOWING FRANCHISE?</span>
-                </h3>
-                <p className="mt-2.5 text-sm text-folio-vaultMuted leading-relaxed">
-                  Explore active blind teasers across QSR, fitness, automotive, and home-service networks, or create your verified buyer profile in minutes.
-                </p>
-                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-wider text-folio-clearanceInk">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" />
-                    NDA-Protected Deal Rooms
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" />
-                    GeoJSON Territories
-                  </span>
+          <ScrollReveal direction="up">
+            <div className="mt-12 md:mt-16 relative rounded-md bg-folio-vault text-white p-6 sm:p-10 lg:p-12 overflow-hidden border border-folio-goldBorder/35 shadow-xl">
+              <img
+                src="/assets/images/hero-boardroom-default.jpg"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-[#07112A]/85 pointer-events-none" />
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="max-w-xl">
+                  <h3 className="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-[-0.02em] text-white">
+                    READY TO ACQUIRE A{' '}
+                    <span className="text-folio-goldInk">CASH-FLOWING FRANCHISE?</span>
+                  </h3>
+                  <p className="mt-2.5 text-sm text-folio-vaultMuted leading-relaxed">
+                    Explore active blind teasers across QSR, fitness, automotive, and home-service networks, or create your verified buyer profile in minutes.
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-wider text-folio-goldInk">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5" />
+                      NDA-Protected Deal Rooms
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-folio-clearanceInk">
+                      <MapPin className="w-3.5 h-3.5" />
+                      GeoJSON Territories
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                  <Link
+                    href="/#listings-grid"
+                    className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all"
+                  >
+                    <span>VIEW ACTIVE BLIND RESALES</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href={isAuthenticated ? '#acquisition-calculator' : '/signup'}
+                    className="min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface/80 hover:border-folio-goldInk text-white font-bold text-xs uppercase tracking-[0.09em] transition-colors"
+                  >
+                    {isAuthenticated ? 'MODEL ACQUISITION ROI' : 'CREATE BUYER ACCOUNT'}
+                  </Link>
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-                <Link
-                  href="/#listings-grid"
-                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all"
-                >
-                  <span>VIEW ACTIVE BLIND RESALES</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href={isAuthenticated ? '#acquisition-calculator' : '/signup'}
-                  className="min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm border border-white/30 bg-white/15 hover:bg-white/25 text-white font-bold text-xs uppercase tracking-[0.09em] transition-colors"
-                >
-                  {isAuthenticated ? 'MODEL ACQUISITION ROI' : 'CREATE BUYER ACCOUNT'}
-                </Link>
-              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
     </div>

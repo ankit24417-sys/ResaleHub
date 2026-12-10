@@ -41,9 +41,9 @@ export function AuthCardShell({
       />
       <div className="absolute inset-0 bg-atrium-hero-scrim pointer-events-none" />
 
-      <div className={`relative z-10 w-full ${maxWidthClass} mx-auto`}>
+      <div className={`relative z-10 w-full ${maxWidthClass} mx-auto panel-reveal`}>
         <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-xl overflow-hidden">
-          <div className="bg-folio-vault px-7 sm:px-9 py-6 border-b border-folio-vaultRule">
+          <div className="bg-folio-vault px-7 sm:px-9 py-6 border-b border-folio-goldBorder/40">
             <h1 className="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-white">
               {title}
             </h1>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
 import {
   CheckCircle2,
@@ -87,37 +88,39 @@ export default function ConsultantsPage() {
             </p>
           </div>
 
-          <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-folio-rule overflow-hidden">
-            <div className="p-6 sm:p-8">
-              <Handshake className="w-5 h-5 text-folio-clearance mb-4" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
-                Guaranteed 50/50 Splits
-              </h3>
-              <p className="text-sm text-folio-inkSoft leading-relaxed">
-                When you bring a pre-qualified buyer to an active ResaleHub listing, or refer a franchise seller into our studio, your 50% commission is legally protected in escrow.
-              </p>
-            </div>
+          <ScrollReveal direction="up">
+            <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-folio-rule overflow-hidden">
+              <div className="p-6 sm:p-8 hover:bg-folio-bone transition-colors">
+                <Handshake className="w-5 h-5 text-folio-seal mb-4" />
+                <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
+                  Guaranteed 50/50 Splits
+                </h3>
+                <p className="text-sm text-folio-inkSoft leading-relaxed">
+                  When you bring a pre-qualified buyer to an active ResaleHub listing, or refer a franchise seller into our studio, your 50% commission is legally protected in escrow.
+                </p>
+              </div>
 
-            <div className="p-6 sm:p-8">
-              <ShieldCheck className="w-5 h-5 text-folio-clearance mb-4" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
-                Protected Buyer Non-Circumvent
-              </h3>
-              <p className="text-sm text-folio-inkSoft leading-relaxed">
-                Register your prospective buyers with 12-month client exclusivity across all inventory in our network.
-              </p>
-            </div>
+              <div className="p-6 sm:p-8 hover:bg-folio-bone transition-colors">
+                <ShieldCheck className="w-5 h-5 text-folio-clearance mb-4" />
+                <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
+                  Protected Buyer Non-Circumvent
+                </h3>
+                <p className="text-sm text-folio-inkSoft leading-relaxed">
+                  Register your prospective buyers with 12-month client exclusivity across all inventory in our network.
+                </p>
+              </div>
 
-            <div className="p-6 sm:p-8">
-              <Award className="w-5 h-5 text-folio-clearance mb-4" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
-                Turnkey Virtual Data Rooms
-              </h3>
-              <p className="text-sm text-folio-inkSoft leading-relaxed">
-                Stop chasing tax returns and lease amendments. Our analyst team creates institutional VDR dossiers ready for immediate SBA lender underwriting.
-              </p>
+              <div className="p-6 sm:p-8 hover:bg-folio-bone transition-colors">
+                <Award className="w-5 h-5 text-folio-sapphire mb-4" />
+                <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
+                  Turnkey Virtual Data Rooms
+                </h3>
+                <p className="text-sm text-folio-inkSoft leading-relaxed">
+                  Stop chasing tax returns and lease amendments. Our analyst team creates institutional VDR dossiers ready for immediate SBA lender underwriting.
+                </p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -184,38 +187,40 @@ export default function ConsultantsPage() {
           </div>
 
           {/* Desktop Hairline Table */}
-          <div className="hidden md:block bg-atrium-card rounded-md border border-folio-rule overflow-hidden shadow-sm">
-            <table className="w-full text-left border-collapse tabular-nums">
-              <thead>
-                <tr className="bg-atrium-twilight text-white text-xs font-bold uppercase tracking-wider">
-                  <th className="py-4 px-6">Transaction Enterprise Value</th>
-                  <th className="py-4 px-6">Total Success Fee</th>
-                  <th className="py-4 px-6 text-folio-clearanceInk">Your Co-Op Commission (50%)</th>
-                  <th className="py-4 px-6">Escrow Settlement</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-folio-rule text-sm text-folio-inkSoft">
-                <tr className="hover:bg-[#EDF5F8]/70 transition-colors">
-                  <td className="py-4 px-6 font-bold text-folio-ink">$500,000 – $1,000,000</td>
-                  <td className="py-4 px-6">10.0% ($50k – $100k)</td>
-                  <td className="py-4 px-6 font-bold text-folio-clearance">$25,000 – $50,000</td>
-                  <td className="py-4 px-6">Direct Wire at Closing</td>
-                </tr>
-                <tr className="hover:bg-[#EDF5F8]/70 transition-colors">
-                  <td className="py-4 px-6 font-bold text-folio-ink">$1,000,000 – $2,500,000</td>
-                  <td className="py-4 px-6">8.0% ($80k – $200k)</td>
-                  <td className="py-4 px-6 font-bold text-folio-clearance">$40,000 – $100,000</td>
-                  <td className="py-4 px-6">Direct Wire at Closing</td>
-                </tr>
-                <tr className="hover:bg-[#EDF5F8]/70 transition-colors">
-                  <td className="py-4 px-6 font-bold text-folio-ink">$2,500,000+ (Multi-Unit)</td>
-                  <td className="py-4 px-6">6.0% – 7.0%</td>
-                  <td className="py-4 px-6 font-bold text-folio-clearance">$75,000 – $250,000+</td>
-                  <td className="py-4 px-6">Direct Wire at Closing</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ScrollReveal direction="up">
+            <div className="hidden md:block bg-atrium-card rounded-md border border-folio-rule overflow-hidden shadow-sm">
+              <table className="w-full text-left border-collapse tabular-nums">
+                <thead>
+                  <tr className="bg-folio-vault text-white text-xs font-bold uppercase tracking-wider border-b border-folio-goldBorder/40">
+                    <th className="py-4 px-6">Transaction Enterprise Value</th>
+                    <th className="py-4 px-6">Total Success Fee</th>
+                    <th className="py-4 px-6 text-folio-goldInk">Your Co-Op Commission (50%)</th>
+                    <th className="py-4 px-6">Escrow Settlement</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-folio-rule text-sm text-folio-inkSoft">
+                  <tr className="hover:bg-folio-stone/70 transition-colors">
+                    <td className="py-4 px-6 font-bold text-folio-ink">$500,000 – $1,000,000</td>
+                    <td className="py-4 px-6">10.0% ($50k – $100k)</td>
+                    <td className="py-4 px-6 font-bold text-folio-clearance">$25,000 – $50,000</td>
+                    <td className="py-4 px-6">Direct Wire at Closing</td>
+                  </tr>
+                  <tr className="hover:bg-folio-stone/70 transition-colors">
+                    <td className="py-4 px-6 font-bold text-folio-ink">$1,000,000 – $2,500,000</td>
+                    <td className="py-4 px-6">8.0% ($80k – $200k)</td>
+                    <td className="py-4 px-6 font-bold text-folio-clearance">$40,000 – $100,000</td>
+                    <td className="py-4 px-6">Direct Wire at Closing</td>
+                  </tr>
+                  <tr className="hover:bg-folio-stone/70 transition-colors">
+                    <td className="py-4 px-6 font-bold text-folio-ink">$2,500,000+ (Multi-Unit)</td>
+                    <td className="py-4 px-6">6.0% – 7.0%</td>
+                    <td className="py-4 px-6 font-bold text-folio-clearance">$75,000 – $250,000+</td>
+                    <td className="py-4 px-6">Direct Wire at Closing</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -225,7 +230,8 @@ export default function ConsultantsPage() {
         className="scroll-mt-20 py-14 md:py-20 bg-folio-bone"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-atrium-card rounded-md p-6 sm:p-10 border border-folio-rule shadow-md">
+          <ScrollReveal direction="up">
+            <div className="bg-atrium-card rounded-md p-6 sm:p-10 border border-folio-rule shadow-md">
             <div className="mb-8 pb-5 border-b border-folio-ruleMuted">
               <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
                 JOIN AS CERTIFIED <span className="text-folio-clearance">ADVISOR</span>
@@ -269,7 +275,7 @@ export default function ConsultantsPage() {
                       placeholder="e.g. Robert Vance, CBI"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
 
@@ -287,7 +293,7 @@ export default function ConsultantsPage() {
                       placeholder="e.g. Alliance Business Brokers"
                       value={formData.firm}
                       onChange={(e) => setFormData({ ...formData, firm: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
                 </div>
@@ -307,7 +313,7 @@ export default function ConsultantsPage() {
                       placeholder="robert@alliancebrokers.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
 
@@ -325,7 +331,7 @@ export default function ConsultantsPage() {
                       placeholder="+1 (555) 234-5678"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
                 </div>
@@ -383,7 +389,8 @@ export default function ConsultantsPage() {
                 </button>
               </form>
             )}
-          </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
     </div>

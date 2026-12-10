@@ -1,25 +1,30 @@
 ---
-name: ResaleHub Institutional Deep-Navy & Emerald Design System
-description: Confidential franchise M&A marketplace built on full-viewport clear architectural and sector photography behind uniform dark-navy scrims with crisp solid daylight (#F8FAFC/#FFFFFF) and dark (#0B132B) structural surfaces.
+name: ResaleHub Sovereign Navy, Gold & Emerald Design System
+description: Institutional franchise M&A marketplace built on full-viewport clear photography behind uniform Sovereign Navy scrims (rgba(7, 17, 42, 0.79)) with crisp daylight porcelain (#F4F6FA/#FFFFFF) and dark Sovereign Navy (#08142C/#11244D) surfaces, Warm Amber-Gold (#FBBF24/#B45309) accents, Vivid Emerald (#047857/#34D399) actions, and progressive scroll-to-reveal choreography.
 colors:
-  clearance-green: "#0B6850"
-  clearance-green-hover: "#084E3C"
+  clearance-green: "#047857"
+  clearance-green-hover: "#065F46"
   clearance-mint-ink: "#34D399"
-  clearance-soft: "#E6F6F1"
-  amber-seal: "#9A5B04"
-  seal-soft: "#FEF7E6"
-  folio-bone: "#F8FAFC"
-  folio-stone: "#F1F5F9"
+  clearance-soft: "#E6FBF3"
+  sovereign-gold: "#FBBF24"
+  sovereign-gold-border: "#D97706"
+  amber-seal: "#B45309"
+  seal-soft: "#FEF3C7"
+  sapphire-cobalt: "#1D4ED8"
+  sapphire-soft: "#EFF6FF"
+  sapphire-ink: "#60A5FA"
+  folio-bone: "#F4F6FA"
+  folio-stone: "#E8EEF6"
   folio-sheet: "#FFFFFF"
-  rule-border: "#E2E8F0"
-  rule-muted: "#F1F5F9"
-  midnight-ink: "#0F172A"
-  ink-soft: "#334155"
-  ink-muted: "#475569"
-  twilight-vault: "#0B132B"
-  twilight-surface: "#132145"
-  twilight-rule: "#1E2F59"
-  twilight-muted: "#CBD5E1"
+  rule-border: "#D5DFEC"
+  rule-muted: "#EAEFF6"
+  midnight-ink: "#09152E"
+  ink-soft: "#2B3B59"
+  ink-muted: "#4B5E80"
+  twilight-vault: "#08142C"
+  twilight-surface: "#11244D"
+  twilight-rule: "#1E3A70"
+  twilight-muted: "#D4E2F4"
 typography:
   display:
     fontFamily: "\"Archivo\", \"Public Sans\", sans-serif"
@@ -89,7 +94,7 @@ components:
     padding: "24px"
   docket-badge:
     backgroundColor: "{colors.twilight-vault}"
-    textColor: "{colors.clearance-mint-ink}"
+    textColor: "{colors.sovereign-gold}"
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "2px 8px"
@@ -99,50 +104,53 @@ components:
     height: "64px"
 ---
 
-# Design System: ResaleHub Institutional Deep-Navy & Emerald Design System
+# Design System: ResaleHub Sovereign Navy, Gold & Emerald Design System
 
 ## Overview
 
-**Creative North Star: "Institutional Deep-Navy & Emerald Clearance"**
+**Creative North Star: "Sovereign Navy, Warm Amber-Gold & Bright Emerald Clearance"**
 
-ResaleHub pairs financial-grade clarity with crisp full-viewport photography across every public surface. The landing page opens on clear architectural conference photography (`hero-landing.jpg`) veiled by a uniform dark-navy scrim (`rgba(8, 15, 36, 0.81)`)—delivering headline, subtitle, and entry actions with zero floating KPI cards—and transitions cleanly across a crisp `1px` boundary onto bright solid `#F8FAFC` / `#FFFFFF` discovery bands and `#0B132B` workflow vaults. Each stakeholder route (`/buyers`, `/sellers`, `/franchisors`, `/consultants`, `/resources`) opens full-viewport with its sector photograph, multi-line heading, subtitle, and entry CTAs cleanly centered over full-bleed photography.
+ResaleHub pairs institutional private-equity restraint with rich, authoritative color contrast and calibrated motion across every public and authenticated surface. The landing page opens on clear architectural conference photography (`hero-landing.jpg`) behind a uniform Sovereign Navy scrim (`rgba(7, 17, 42, 0.79)`), animating hero display elements smoothly on mount (`.hero-entrance*` CSS GPU transform + opacity) with zero floating KPI boxes. Below the hero, clean daylight porcelain (`#F4F6FA` / `#FFFFFF`) and Sovereign Navy (`#08142C` / `#11244D`) sections alternate across crisp `1px` borders (`#D5DFEC` light / `#1E3A70` dark), animated progressively below the fold via Web Animations API `ScrollReveal` (`IntersectionObserver`) and interactive `.panel-reveal` state reveals.
 
-ResaleHub omits multi-stop vertical scroll-transition washes between sections, keeps hero photography sharp edge-to-edge without hazy bottom horizon fog, and eliminates clipped gradient display typography, rainbow buttons, emoji headings, and eyebrow kickers.
+ResaleHub preserves full-bleed background photography at `opacity-100` behind uniform dark scrims without multi-stop scroll-transition washes, horizon gradient fog, clipped gradient display text, rainbow buttons, emoji headings, or eyebrow kickers.
 
 **Key Characteristics:**
-- Full-viewport clear background photography (`opacity-100`) behind uniform `rgba(8, 15, 36, 0.81)` scrims on landing and all role portals.
-- Crisp solid section surfaces (`#F8FAFC`, `#FFFFFF`, `#0B132B`) separated cleanly by `1px` hairline borders without intermediate wash gradients.
-- Uncluttered hero banners (no KPI card strip on `/` and no embedded Reference Index table on `/resources`).
+- Sovereign Navy (`#08142C`, `#11244D`) paired with Warm Amber-Gold highlights (`#FBBF24` dark-ground ink, `#B45309` WCAG AA light-ground accent, `#D97706` borders), Bright Emerald actions (`#047857`, `#065F46`, `#34D399`), and Royal Cobalt secondary accents (`#1D4ED8`, `#60A5FA`).
+- Daylight Porcelain surfaces (`#F4F6FA` bone, `#E8EEF6` stone, `#FFFFFF` elevated cards) and dark `#08142C` containers separated cleanly by `1px` structural hairlines (`#D5DFEC` / `#1E3A70`).
+- Progressive WAAPI `ScrollReveal` (`500ms cubic-bezier(0.16, 1, 0.3, 1)`) keeping initial SSR/viewport opacity at `1`, snappy `.panel-reveal` transitions (`240ms`) across interactive filters/tabs/accordions/modals, and `@media (prefers-reduced-motion: reduce)` opacity-only fallbacks.
 - Self-hosted `/fonts/*.woff2` variable `Archivo`, `Public Sans`, and `JetBrains Mono` typography with strict `tabular-nums`.
 
 ## Colors
 
 ### Primary
-- **Clearance Forest** (`#0B6850`): Solid primary CTA buttons (`.bg-atrium-cta`), range sliders, `:focus-visible` outlines, carets, scrollbars, and selection highlights.
-- **Deep Clearance Hover** (`#084E3C`): Hover/pressed anchor for emerald CTAs.
-- **Clearance Mint Ink** (`#34D399`): Highlight accent in dark hero titles, active navigation bottom rules, docket badges, and dark-band workflow stamps.
-- **Clearance Soft Tint** (`#E6F6F1`): Soft wash inside category chips, seller ecosystem column accents, and pre-qualification callouts.
+- **Clearance Forest** (`#047857`): Solid primary CTA buttons (`.bg-atrium-cta`), range slider thumbs, `:focus-visible` outlines, carets, active scrollbars, and selection highlights (`>= 5.55:1` with pure `#FFFFFF` text).
+- **Deep Clearance Hover** (`#065F46`): Hover/pressed anchor for emerald CTAs (`active:scale(0.99)`).
+- **Clearance Mint Ink** (`#34D399`): Luminous emerald verification badges, positive cash-flow readouts, and dark-ground confirmation highlights.
+- **Clearance Soft Tint** (`#E6FBF3`): Soft wash inside category chips, P&L SDE summary rows, and completed step pills.
 
 ### Secondary
-- **Ochre Amber Seal** (`#9A5B04`): Dedicated Tier-1 padlock and pre-NDA gate icon accent on light cards.
-- **Amber Seal Wash** (`#FEF7E6`): Restrained caution badge tint for non-qualified DSCR states.
+- **Sovereign Gold Ink** (`#FBBF24`): High-contrast warm gold emphasis on dark `#08142C` / `#11244D` grounds (`~10.5:1` contrast) for docket numbers, hero keyword highlights, workspace chips, and active filter tabs.
+- **Sovereign Gold Border** (`#D97706`): Subtle metallic gold hairline border accent (`border-folio-goldBorder/35` to `/50`) on active badges and featured panels.
+- **Ochre Amber Seal** (`#B45309`): Light-ground amber-gold accent (`5.02:1` on white) for padlock seals, step numerals, pending LOI counts, and NDA required pills.
+- **Amber Seal Wash** (`#FEF3C7`): Soft warm gold tint on pre-NDA status pills, Sellers ecosystem highlight card, and DSCR warning chips.
+- **Royal Cobalt Sapphire** (`#1D4ED8` / `#60A5FA` / `#EFF6FF`): Secondary role accent for Advisors / Franchisor links and category indicators.
 
 ### Neutral
-- **Folio Bone** (`#F8FAFC`): Primary light canvas and document body background.
-- **Folio Stone** (`#F1F5F9`): Neutral hover tint, skeleton base, and scrollbar track.
-- **Folio Sheet** (`#FFFFFF`): Clean elevated surface for search controls, listing dossier rows, calculators, and forms.
-- **Primary Hairline Rule** (`#E2E8F0`): Crisp `1px` border separating filters, cards, tables, and form inputs.
-- **Muted Hairline Rule** (`#F1F5F9`): Subtle interior divider inside dossier columns and lists.
-- **Midnight Ink** (`#0F172A`): Primary display and body ink on light grounds.
-- **Slate Copy** (`#334155`): Secondary prose and redacted table copy on light grounds.
-- **Slate Muted Metadata** (`#475569`): Form field captions, established dates, and staff metadata on light grounds.
-- **Twilight Vault** (`#0B132B`): Primary solid dark anchor for navbar, dark photo scrims (`rgba(8, 15, 36, 0.81)` / `rgba(11, 19, 43, 0.80)`), dark workflow bands, confidentiality ledger, NDA container, and footer.
-- **Twilight Surface** (`#132145`): Elevated dark navy cards, table rows, mobile drawers, pipeline stages, and footer ribbon.
-- **Twilight Rule** (`#1E2F59`): Crisp `1px` structural hairline inside dark bands and gap-px pipeline matrices.
-- **Twilight Muted Copy** (`#CBD5E1`): Readable lead paragraphs and footer disclaimers on dark grounds.
+- **Folio Bone** (`#F4F6FA`): Crisp cool porcelain document canvas (`body`).
+- **Folio Stone** (`#E8EEF6`): Hover tint, range tracks, and subtle inactive chip background.
+- **Folio Sheet** (`#FFFFFF`): Clean elevated surface for search filters, listing dossier cards, calculators, and forms.
+- **Primary Hairline Rule** (`#D5DFEC`): Crisp `1px` border separating filters, cards, tables, and inputs.
+- **Muted Hairline Rule** (`#EAEFF6`): Interior row dividers inside dossier columns and lists.
+- **Midnight Ink** (`#09152E`): High-contrast primary typography on light grounds.
+- **Slate Copy** (`#2B3B59`): Secondary prose on light grounds.
+- **Slate Muted Metadata** (`#4B5E80`): Accessible form labels, placeholders (`>= 5.8:1` on white), and metadata captions.
+- **Twilight Vault** (`#08142C`): Primary Sovereign Navy ground for navbar, workflow sections, confidentiality ledgers, active filter states, and footer.
+- **Twilight Surface** (`#11244D`): Elevated Sovereign Navy surface for cards inside dark bands, readouts, mobile drawers, and pipeline cells.
+- **Twilight Rule** (`#1E3A70`): Crisp `1px` structural hairline inside dark bands and `gap-px` pipeline matrices.
+- **Twilight Muted Copy** (`#D4E2F4`): Crisp pale slate lead copy and footer disclaimers on Sovereign Navy grounds.
 
 ### Named Rules
-**The Crisp Surface Boundary Rule.** Sections alternate cleanly between solid light (`#F8FAFC` / `#FFFFFF`) and solid dark (`#0B132B`) separated by `1px` structural borders—never bridging light and dark content with washed-out mid-tone transition gradients.
+**The Crisp Surface Boundary Rule.** Sections alternate cleanly between daylight porcelain (`#F4F6FA` / `#FFFFFF`) and Sovereign Navy (`#08142C` / `#11244D`) separated by `1px` structural hairlines (`#D5DFEC` or `border-folio-goldBorder/35`)—never bridging sections with muddy scroll transition gradients.
 
 ## Typography
 
@@ -151,7 +159,7 @@ ResaleHub omits multi-stop vertical scroll-transition washes between sections, k
 **Label/Mono Font:** `JetBrains Mono` (variable `400 700` self-hosted `/fonts/jetbrains-mono-*.woff2`)
 
 ### Hierarchy
-- **Display** (`800`, `30px–56px`, line-height `1.06`, `-0.03em` tracking): Uppercase hero headlines pairing solid white with crisp `#34D399` emerald highlight words.
+- **Display** (`800`, `30px–56px`, line-height `1.06`, `-0.03em` tracking): Uppercase hero headlines pairing solid white with `#FBBF24` Sovereign Gold and `#34D399` Emerald highlights.
 - **Headline** (`800`, `24px–42px`, line-height `1.1`): Band headlines across blind listings, confidentiality protocols, calculators, and pipelines.
 - **Title** (`800`, `18px–20px`, line-height `1.375`): Opportunity headlines, ecosystem columns, and guide titles.
 - **Body** (`400`, `16px` base / `14px` compact summaries, line-height `1.625`): Editorial paragraphs constrained around `48ch`–`64ch`.
@@ -162,48 +170,29 @@ ResaleHub omits multi-stop vertical scroll-transition washes between sections, k
 
 ## Layout
 
-Pages open with full-viewport `hero-viewport-height` photographic hero banners framing headline, concise subtitle lines, and primary actions—followed cleanly on `max-w-7xl px-4 sm:px-6 lg:px-8` containers by `SearchFilters`, `3-6-3` horizontal dossier rows (`ListingTeaserCard`), skyscraper-backed confidentiality ledgers (`hero-corporate-towers.jpg`), `3-col` ecosystem directories, `gap-px bg-folio-vaultRule` pipeline grids, and closing CTAs above the `#0B132B` Footer. All sections render immediately at opacity `1` (`ScrollReveal` renders statically) without horizontal overflow at `390px`.
+Pages open with full-viewport `hero-viewport-height` photographic banners framing headline, concise subtitle lines, and primary actions—followed cleanly on `max-w-7xl px-4 sm:px-6 lg:px-8` containers by `SearchFilters`, `3-6-3` horizontal dossier rows (`ListingTeaserCard`), skyscraper-backed confidentiality ledgers (`hero-corporate-towers.jpg`), `3-col` ecosystem directories, `gap-px` pipeline matrices, and closing CTAs above the `#08142C` Footer. All elements default to `opacity: 1` for instant first paint and capture integrity without horizontal overflow at `390px`.
 
-## Elevation & Depth
+## Motion & Choreography
 
-Subtle neutral elevation (`shadow-sm`, `shadow-md`, `shadow-xl`) combines with crisp `1px` structural borders (`#E2E8F0` light / `#1E2F59` dark) and clean translucent dark-navy glass (`bg-folio-vault/80 backdrop-blur-sm`) over visible full-color photography.
+- **First-Paint Hero Entrance (`.hero-entrance`, `.hero-entrance-1`, `.hero-entrance-2`):** GPU `heroRiseIn` keyframes (`520ms cubic-bezier(0.16, 1, 0.3, 1)`, staggered `0ms` / `80ms` / `150ms`) keep SSR opacity readable while animating hero headlines, copy, and CTAs upward cleanly (`12px -> 0`).
+- **Scroll-to-Reveal (`ScrollReveal.tsx`):** Progressive `IntersectionObserver` + Web Animations API (`element.animate(...)`) skips above-the-fold sections and animates below-the-fold matrices, cards, and calculators (`500ms cubic-bezier(0.16, 1, 0.3, 1)` with bounded `<= 220ms` cascade delays).
+- **Interactive Surface Reveals (`.panel-reveal`):** Fast `240ms` fade/rise transitions on VDR tab switches, multi-step studio panels, accordion FAQ disclosures, LOI lists, and modal dialogs.
+- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` and `ScrollReveal` `matchMedia` substitute gentle `160ms–180ms` opacity transitions with zero translation.
 
-### Named Rules
-**The Visible Photography Rule.** Background photography renders at `opacity-100` behind uniform dark scrims (`rgba(8, 15, 36, 0.81)` / `rgba(11, 19, 43, 0.80)`)—never flattened by pale horizon fog or `mix-blend-luminosity` washes.
+## Shapes & Interactive Affordances
 
-## Shapes
-
-Sharp `2px` (`rounded-sm`) radius frames interactive buttons, inputs, selects, docket chips, and phase badges; `6px` (`rounded-md`) radius frames cards, calculators, dossier rows, pipeline matrices, and conversion banners.
-
-## Components
-
-Interactive controls pair `>= 42px–48px` tap targets with explicit `2px solid #0B6850` `:focus-visible` outlines (`#34D399` over dark navigation controls).
-
-### Buttons
-- **Primary Solid (`.bg-atrium-cta`):** Crisp emerald forest (`#0B6850`, hover `#084E3C`) with pure white bold uppercase `12px` text (`2px` radius).
-- **Dark-Glass Secondary:** Translucent navy glass (`bg-folio-vault/80`, `hover: bg-folio-vault`) bordered at `1px solid rgba(255, 255, 255, 0.35)` with `backdrop-blur-sm`.
-
-### Inputs, Sliders & Scroll Surfaces
-- **Controls:** Crisp `2px` radius white inputs (`1px solid #E2E8F0`, `min-height: 42px`), shifting border to `#0B6850` on focus; range sliders feature `18px` `#0B6850` thumbs with `2px` white rings and subtle shadows.
-
-### Navigation
-- **Style:** Sticky `64px` `#0B132B` header bordered cleanly at bottom (`border-folio-clearanceInk/20`), self-hosted `Archivo` title, `#34D399` active links with `2px` bottom rule, solid `#0B6850` Sign Up button, and responsive mobile drawer.
+Sharp `2px` (`rounded-sm`) radius frames interactive buttons, inputs, selects, docket chips, and phase badges; `6px` (`rounded-md`) radius frames cards, calculators, dossier rows, pipeline matrices, and conversion banners. Range sliders feature `19px` `#047857` thumbs rimmed in `2px solid #FBBF24` Sovereign Gold; `:focus-visible` maintains `2px solid #047857` (or `#FBBF24`/`#34D399` over dark nav controls).
 
 ### Signature Component: Stealth Mandate Dossier Row
-Horizontal `12-column` row (`ListingTeaserCard`) uniting unobstructed operating photography (`3 cols`), redacted public summary (`6 cols`), and a clean `#F8FAFC` right gate panel (`3 cols`) presenting `#0B132B` docket badges, `#9A5B04` amber seal padlocks, redacted labels, and `.bg-atrium-cta` unlock buttons.
+Horizontal `12-column` row (`ListingTeaserCard`) uniting unobstructed operating photography (`3 cols`), redacted public summary (`6 cols`), and a clean `#F4F6FA` right gate panel (`3 cols`) presenting `#08142C` Sovereign Navy / `#FBBF24` Gold docket badges, `#B45309` Amber Seal padlocks, redacted labels, and `.bg-atrium-cta` unlock buttons.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** alternate cleanly between solid light (`#F8FAFC` / `#FFFFFF`) and solid dark (`#0B132B`) section grounds separated by crisp `1px` rules.
-- **Do** keep full-bleed background photography visible edge-to-edge (`opacity-100`) behind uniform dark-navy scrims (`bg-atrium-hero-scrim`: `rgba(8, 15, 36, 0.81)`).
-- **Do** open every stakeholder role page and Knowledge Center full-viewport with crisp heading, multi-line subtitle, and clean entry actions.
-- **Do** apply `gap-px bg-folio-vaultRule` hairline grids on multi-column workflow matrices and keep NDA legal clauses fully unclipped on mobile (`390px`).
-- **Do** preserve `:focus-visible` (`2px solid #0B6850` / `#34D399` on dark nav) across every button, link, input, select, and textarea.
+- **Do** alternate cleanly between daylight porcelain (`#F4F6FA` / `#FFFFFF`) and Sovereign Navy (`#08142C` / `#11244D`) grounds separated by `1px` borders (`#D5DFEC` / `#1E3A70` / `goldBorder/35`).
+- **Do** keep background photography visible (`opacity-100`) behind uniform scrims (`rgba(7, 17, 42, 0.79)` / `rgba(7, 17, 42, 0.85)`).
+- **Do** honor `prefers-reduced-motion: reduce` and keep SSR/viewport default opacity at `1`.
 
 ### Don't:
-- **Don't** add vertical scroll color-transition ramps, foggy horizon fade gradients, or blurred pastel washes between sections.
-- **Don't** place floating KPI card strips in opening hero banners or embed Reference Index boxes inside the `/resources` header.
-- **Don't** fade hero photography with `opacity-20 mix-blend-luminosity` washes.
-- **Don't** use gradient-clipped display text, rainbow buttons, emoji headings, or eyebrow kickers above section headings.
-- **Don't** cap scrollable legal/NDA clauses with short `overflow-y-auto` boxes that clip text on mobile.
+- **Don't** add multi-stop scroll color-transition washes, rainbow buttons, gradient text clipping, hero KPI cards, or `/resources` Reference Index tables.
+- **Don't** nest bordered cards inside cards in authenticated Operate workspaces or clip NDA clauses on mobile.

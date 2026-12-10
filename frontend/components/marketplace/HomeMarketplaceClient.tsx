@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { HeroBanner } from '@/components/marketplace/HeroBanner';
 import { SearchFilters } from '@/components/marketplace/SearchFilters';
 import { ListingTeaserCard, ListingTeaser } from '@/components/marketplace/ListingTeaserCard';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import {
   useAuth,
   getWorkspaceHomeForRole,
@@ -172,19 +173,19 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
       {isAuthenticated && user && (
         <section
           aria-label="Authenticated Workspace Bar"
-          className="bg-folio-vault text-white border-b border-folio-vaultRule"
+          className="bg-folio-vault text-white border-b border-folio-goldBorder/35"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="px-2 py-0.5 rounded-sm bg-folio-clearance/25 text-folio-clearanceInk border border-folio-clearanceInk/35 font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-sm bg-folio-goldInk/15 text-folio-goldInk border border-folio-goldInk/40 font-bold uppercase tracking-wider">
                   {user.role} Workspace
                 </span>
                 <span className="font-semibold text-white">
                   Signed in as {user.name}
                 </span>
                 {user.role === 'buyer' && typeof user.liquidCapital === 'number' && (
-                  <span className="text-folio-vaultMuted font-mono tabular-nums">
+                  <span className="text-folio-clearanceInk font-mono tabular-nums font-semibold">
                     · Verified Liquidity: ${user.liquidCapital.toLocaleString()}
                   </span>
                 )}
@@ -247,7 +248,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
             </div>
 
             {offersExpanded && myOffers.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-folio-vaultRule divide-y divide-folio-vaultRule">
+              <div className="mt-3 pt-3 border-t border-folio-vaultRule divide-y divide-folio-vaultRule panel-reveal">
                 {myOffers.map((off) => (
                   <div
                     key={off._id}
@@ -345,8 +346,10 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
             </div>
           ) : filteredListings.length > 0 ? (
             <div className="space-y-4">
-              {filteredListings.map((listing) => (
-                <ListingTeaserCard key={listing._id} listing={listing} />
+              {filteredListings.map((listing, idx) => (
+                <ScrollReveal key={listing._id} direction="up" delayMs={Math.min(idx, 3) * 55}>
+                  <ListingTeaserCard listing={listing} />
+                </ScrollReveal>
               ))}
             </div>
           ) : (
@@ -371,29 +374,30 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
       </div>
 
       {/* 4. Confidentiality Protocol Ledger over Architectural Tower Photography */}
-      <section className="relative bg-folio-vault text-white py-14 md:py-20 border-y border-folio-vaultRule overflow-hidden">
+      <section className="relative bg-folio-vault text-white py-14 md:py-20 border-y border-folio-goldBorder/35 overflow-hidden">
         <img
           src="/assets/images/hero-corporate-towers.jpg"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-[#0B132B]/80 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#07112A]/85 pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <ScrollReveal direction="up" className="lg:col-span-5 lg:sticky lg:top-24">
               <h2 className="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] uppercase tracking-[-0.02em] leading-[1.08] text-white">
                 HOW RESALEHUB GUARDS{' '}
-                <span className="text-folio-clearanceInk">CONFIDENTIALITY</span>
+                <span className="text-folio-goldInk">CONFIDENTIALITY</span>
               </h2>
+              <div className="w-12 h-[2px] bg-folio-clearanceInk mt-4" />
               <p className="mt-4 text-sm sm:text-base text-folio-vaultMuted max-w-[48ch] leading-relaxed">
                 We eliminate the catastrophic risks of leaked listings. Your employees, customers, and competitors never learn you are selling until closing.
               </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7 bg-[#0B132B]/75 backdrop-blur-sm rounded-md border border-white/15 divide-y divide-white/15 px-6 sm:px-8">
+            <ScrollReveal direction="up" delayMs={80} className="lg:col-span-7 bg-folio-vaultSurface/85 backdrop-blur-sm rounded-md border border-folio-vaultRule divide-y divide-folio-vaultRule px-6 sm:px-8 shadow-lg">
               <div className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
-                <div className="sm:col-span-2 font-mono text-lg font-bold text-folio-clearanceInk tabular-nums">
+                <div className="sm:col-span-2 font-mono text-xl font-bold text-folio-goldInk tabular-nums">
                   01
                 </div>
                 <div className="sm:col-span-10">
@@ -411,7 +415,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
               </div>
 
               <div className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
-                <div className="sm:col-span-2 font-mono text-lg font-bold text-folio-clearanceInk tabular-nums">
+                <div className="sm:col-span-2 font-mono text-xl font-bold text-folio-goldInk tabular-nums">
                   02
                 </div>
                 <div className="sm:col-span-10">
@@ -429,7 +433,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
               </div>
 
               <div className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
-                <div className="sm:col-span-2 font-mono text-lg font-bold text-folio-clearanceInk tabular-nums">
+                <div className="sm:col-span-2 font-mono text-xl font-bold text-folio-goldInk tabular-nums">
                   03
                 </div>
                 <div className="sm:col-span-10">
@@ -445,7 +449,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                   </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -459,21 +463,22 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
             </h2>
           </div>
 
+          <ScrollReveal direction="up">
           <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-folio-rule overflow-hidden">
             {/* Buyers */}
-            <div className="flex flex-col justify-between">
+            <div className="group flex flex-col justify-between">
               <div>
                 <div className="relative h-36 overflow-hidden border-b border-folio-rule">
                   <img
                     src="/assets/images/hero-buyers-qsr.jpg"
                     alt="Operating QSR franchise dining room"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-[#0B132B]/20" />
+                  <div className="absolute inset-0 bg-[#08142C]/25" />
                 </div>
                 <div className="p-6 sm:p-8">
                   <div className="flex items-center gap-2.5 text-folio-ink">
-                    <Users className="w-5 h-5 text-folio-clearance shrink-0" />
+                    <Users className="w-5 h-5 text-folio-sapphire shrink-0" />
                     <h3 className="font-display font-extrabold text-xl uppercase tracking-tight">
                       For Buyers
                     </h3>
@@ -497,7 +502,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                   </ul>
                   <Link
                     href="/buyers"
-                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm border border-folio-vaultRule/40 bg-folio-bone hover:bg-folio-vault hover:text-white text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
                   >
                     <span>Explore Buyer Services</span>
                     <ArrowRight className="w-4 h-4" />
@@ -506,33 +511,33 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
               </div>
             </div>
 
-            {/* Sellers */}
-            <div className="flex flex-col justify-between bg-folio-clearanceSoft/45">
+            {/* Sellers (Featured Sovereign Gold & Emerald Card) */}
+            <div className="group flex flex-col justify-between bg-folio-sealSoft/45">
               <div>
                 <div className="relative h-36 overflow-hidden border-b border-folio-rule">
                   <img
                     src="/assets/images/hero-sellers-analytics.jpg"
                     alt="Franchise valuation and exit preparation"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-[#0B132B]/20" />
+                  <div className="absolute inset-0 bg-[#08142C]/25" />
                 </div>
                 <div className="p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 text-folio-ink">
-                      <Building className="w-5 h-5 text-folio-clearance shrink-0" />
+                      <Building className="w-5 h-5 text-folio-seal shrink-0" />
                       <h3 className="font-display font-extrabold text-xl uppercase tracking-tight">
                         For Sellers
                       </h3>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded-sm bg-folio-vault text-folio-goldInk border border-folio-goldBorder/40 font-bold text-xs uppercase tracking-wider">
                       High Demand
                     </span>
                   </div>
                   <p className="mt-3 text-sm text-folio-inkSoft leading-relaxed">
                     Exit your franchise at maximum institutional multiple without alerting your staff, vendors, or competitors.
                   </p>
-                  <ul className="mt-5 pt-5 border-t border-folio-ruleMuted space-y-2.5 text-sm text-folio-inkSoft">
+                  <ul className="mt-5 pt-5 border-t border-folio-goldBorder/20 space-y-2.5 text-sm text-folio-inkSoft">
                     <li className="flex items-start gap-2.5">
                       <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
                       <span>Multi-step confidential Listing Studio</span>
@@ -551,22 +556,22 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                     className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
                   >
                     <span>Seller Solutions &amp; Studio</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 text-folio-goldInk" />
                   </Link>
                 </div>
               </div>
             </div>
 
             {/* Franchisors */}
-            <div className="flex flex-col justify-between">
+            <div className="group flex flex-col justify-between">
               <div>
                 <div className="relative h-36 overflow-hidden border-b border-folio-rule">
                   <img
                     src="/assets/images/hero-franchisors-enterprise.jpg"
                     alt="Corporate franchisor governance headquarters"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-[#0B132B]/20" />
+                  <div className="absolute inset-0 bg-[#08142C]/25" />
                 </div>
                 <div className="p-6 sm:p-8">
                   <div className="flex items-center gap-2.5 text-folio-ink">
@@ -594,7 +599,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                   </ul>
                   <Link
                     href="/franchisors"
-                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+                    className="mt-8 inline-flex items-center justify-between w-full min-h-[44px] py-3 px-4 rounded-sm border border-folio-vaultRule/40 bg-folio-bone hover:bg-folio-vault hover:text-white text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
                   >
                     <span>Franchisor Enterprise Portal</span>
                     <ArrowRight className="w-4 h-4" />
@@ -603,23 +608,24 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
               </div>
             </div>
           </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 6. Closing Boardroom CTA */}
-      <section className="relative bg-folio-vault py-14 md:py-20 border-t border-folio-vaultRule text-white overflow-hidden">
+      <section className="relative bg-folio-vault py-14 md:py-20 border-t border-folio-goldBorder/35 text-white overflow-hidden">
         <img
           src="/assets/images/hero-boardroom-default.jpg"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-[#0B132B]/80 pointer-events-none" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="absolute inset-0 bg-[#07112A]/85 pointer-events-none" />
+        <ScrollReveal direction="up" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.02em] text-white">
               READY TO ACQUIRE OR EXIT A{' '}
-              <span className="text-folio-clearanceInk">FRANCHISE?</span>
+              <span className="text-folio-goldInk">FRANCHISE?</span>
             </h2>
             <p className="mt-2.5 text-sm sm:text-base text-folio-vaultMuted max-w-[58ch]">
               Join over 1,200 verified buyers and franchise owners conducting confidential transactions.
@@ -640,12 +646,12 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
             </Link>
             <a
               href="#footer-contact"
-              className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-sm bg-white/15 hover:bg-white/25 text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.09em] transition-colors"
+              className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-sm bg-folio-vaultSurface/80 hover:bg-folio-vault text-white border border-folio-vaultRule hover:border-folio-goldInk backdrop-blur-sm font-bold text-xs uppercase tracking-[0.09em] transition-colors"
             >
               Speak with Senior Advisor
             </a>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

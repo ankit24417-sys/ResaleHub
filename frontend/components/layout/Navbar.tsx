@@ -83,7 +83,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-atrium-twilight border-b border-folio-clearanceInk/20 shadow-md">
+    <header className="sticky top-0 z-50 w-full bg-folio-vault border-b border-folio-goldBorder/35 shadow-md">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 h-14 sm:h-16">
           {/* Brand Logo */}
@@ -95,8 +95,8 @@ export const Navbar = () => {
               height={26}
               className="w-6 h-6 sm:w-[26px] sm:h-[26px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-display font-extrabold text-[19px] sm:text-[21px] tracking-[-0.02em] text-folio-bone leading-none whitespace-nowrap">
-              ResaleHub
+                    <span className="font-display font-extrabold text-[19px] sm:text-[21px] tracking-[-0.02em] text-white leading-none whitespace-nowrap">
+              Resale<span className="text-folio-goldInk">Hub</span>
             </span>
           </Link>
 
@@ -111,13 +111,13 @@ export const Navbar = () => {
                     href={item.href}
                     className={`relative py-5 text-xs font-bold uppercase tracking-[0.09em] whitespace-nowrap transition-colors duration-150 ${
                       active
-                        ? 'text-folio-clearanceInk'
+                        ? 'text-folio-goldInk'
                         : 'text-folio-vaultMuted hover:text-white'
                     }`}
                   >
                     {item.label}
                     {active && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-folio-clearanceInk" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-folio-goldInk" />
                     )}
                   </Link>
                 );
@@ -141,7 +141,7 @@ export const Navbar = () => {
                       aria-expanded={userDropdownOpen}
                       className="flex items-center gap-2.5 pl-2.5 pr-3.5 py-1.5 rounded-sm border border-folio-vaultRule hover:border-folio-clearanceInk bg-folio-vaultSurface/80 transition-colors"
                     >
-                      <div className="w-7 h-7 rounded-sm bg-folio-clearance/25 border border-folio-clearanceInk/40 text-folio-clearanceInk flex items-center justify-center font-bold text-xs uppercase">
+                      <div className="w-7 h-7 rounded-sm bg-folio-vault border border-folio-goldBorder/50 text-folio-goldInk flex items-center justify-center font-bold text-xs uppercase">
                         {user.name.charAt(0)}
                       </div>
                       <div className="text-left">
@@ -318,9 +318,10 @@ export const Navbar = () => {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-3 py-2.5 rounded-sm text-xs font-bold uppercase tracking-widest ${
+                  aria-label="Mobile Navigation"
+                  className={`px-3 py-2.5 rounded-sm text-xs font-bold uppercase tracking-widest transition-colors ${
                   isActive(item.href)
-                    ? 'bg-folio-vaultSurface text-folio-clearanceInk border border-folio-clearanceInk/40'
+                    ? 'bg-folio-vaultSurface text-folio-goldInk border border-folio-goldBorder/45'
                     : 'text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white border border-transparent'
                 }`}
               >

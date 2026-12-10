@@ -55,12 +55,12 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
   return (
     <article className="group bg-atrium-card rounded-md border border-folio-rule shadow-sm hover:border-folio-clearance hover:shadow-md transition-all duration-200 overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Clean Unobstructed Operating Unit Photograph */}
+        {/* Operating Unit Photograph */}
         <div className="lg:col-span-3 relative min-h-[200px] lg:min-h-[210px] bg-folio-stone overflow-hidden">
           <img
             src={listing.imageUrl}
             alt={listing.publicTitle}
-            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         </div>
 
@@ -68,14 +68,14 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
         <div className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-2 py-0.5 rounded-sm bg-atrium-twilight text-folio-clearanceInk font-mono text-xs font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-sm bg-folio-vault text-folio-goldInk border border-folio-vaultRule font-mono text-xs font-bold uppercase tracking-wider">
                 {docketCode}
               </span>
-              <span className="px-2 py-0.5 rounded-sm bg-folio-clearanceSoft border border-folio-clearance/25 text-folio-clearance text-xs font-bold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-sm bg-folio-clearanceSoft border border-folio-clearance/30 text-folio-clearance text-xs font-bold uppercase tracking-wider">
                 {listing.category}
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-folio-inkMuted">
-                <MapPin className="w-3.5 h-3.5 text-folio-clearance shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-folio-seal shrink-0" />
                 <span>{listing.region}</span>
               </span>
             </div>
@@ -114,7 +114,11 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
         </div>
 
         {/* Tier-1 Gate / Tier-2 Valuation Column */}
-        <div className="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-folio-rule bg-folio-bone p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div
+          className={`lg:col-span-3 border-t lg:border-t-0 lg:border-l border-folio-rule p-5 sm:p-6 flex flex-col justify-between gap-4 ${
+            isGated ? 'bg-folio-bone' : 'bg-folio-clearanceSoft/45'
+          }`}
+        >
           {isGated ? (
             <>
               <div className="space-y-3">
@@ -123,13 +127,15 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
                     <Lock className="w-3.5 h-3.5 text-folio-seal shrink-0" />
                     Financials Gated
                   </span>
-                  <span className="text-xs font-mono text-folio-inkMuted">BLIND TEASER</span>
+                  <span className="px-2 py-0.5 rounded-sm bg-folio-sealSoft text-folio-seal border border-folio-goldBorder/35 text-[11px] font-bold font-mono uppercase">
+                    Blind
+                  </span>
                 </div>
 
                 <div className="py-3 border-y border-folio-rule space-y-2 text-xs font-mono">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-folio-inkMuted uppercase">Asking</span>
-                    <span className="px-2 py-0.5 rounded-sm bg-atrium-twilight text-folio-clearanceInk uppercase">
+                    <span className="px-2 py-0.5 rounded-sm bg-folio-vault text-folio-goldInk uppercase font-bold">
                       NDA Required
                     </span>
                   </div>
@@ -142,9 +148,9 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
 
               <Link
                 href={`/login?redirect=/listings/${listing._id}`}
-                className="w-full min-h-[42px] py-2.5 px-4 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all"
+                className="w-full min-h-[42px] py-2.5 px-4 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all duration-200"
               >
-                <Lock className="w-3.5 h-3.5 shrink-0" />
+                <Lock className="w-3.5 h-3.5 text-folio-goldInk shrink-0" />
                 <span>Login to Unlock</span>
               </Link>
             </>
@@ -156,7 +162,7 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
                     <Unlock className="w-3.5 h-3.5 shrink-0" />
                     Tier-2 Unlocked
                   </span>
-                  <ShieldAlert className="w-4 h-4 text-folio-clearance shrink-0" />
+                  <ShieldAlert className="w-4 h-4 text-folio-seal shrink-0" />
                 </div>
 
                 <div className="py-3 border-y border-folio-rule space-y-2.5 tabular-nums">
@@ -181,10 +187,10 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
 
               <Link
                 href={`/listings/${listing._id}`}
-                className="w-full min-h-[42px] py-2.5 px-4 rounded-sm bg-atrium-twilight hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all"
+                className="w-full min-h-[42px] py-2.5 px-4 rounded-sm bg-folio-vault hover:bg-folio-vaultSurface text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-colors duration-200"
               >
                 <span>Open Deal Room</span>
-                <ArrowRight className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
+                <ArrowRight className="w-3.5 h-3.5 text-folio-goldInk shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </>
           )}

@@ -441,11 +441,11 @@ export default function ListingDetailPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Listing Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-folio-vaultMuted mb-3">
-            <Link href="/" className="hover:text-folio-clearanceInk transition-colors">
+            <Link href="/" className="hover:text-folio-goldInk transition-colors">
               Resales
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-folio-vaultMuted/60 shrink-0" />
-            <span className="text-folio-clearanceInk">{listing.category}</span>
+            <span className="text-folio-goldInk">{listing.category}</span>
             <ChevronRight className="w-3.5 h-3.5 text-folio-vaultMuted/60 shrink-0" />
             <span className="truncate max-w-[200px] sm:max-w-[300px] text-folio-vaultMuted">
               {ndaSigned && listing.privateData
@@ -470,7 +470,7 @@ export default function ListingDetailPage() {
                     <span>VDR Unlocked</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-sealSoft text-folio-seal border border-folio-seal/40">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-sealSoft text-folio-seal border border-folio-goldBorder/45">
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span>NDA Required</span>
                   </span>
@@ -481,7 +481,7 @@ export default function ListingDetailPage() {
                 {ndaSigned && listing.privateData ? (
                   <>
                     {listing.privateData.brandName}{' '}
-                    <span className="text-folio-clearanceInk">({listing.state})</span>
+                    <span className="text-folio-goldInk">({listing.state})</span>
                   </>
                 ) : (
                   listing.publicTitle
@@ -500,7 +500,7 @@ export default function ListingDetailPage() {
             </div>
 
             {/* Financial Summary Box (cleanly spaced with tabular-nums to prevent overlap) */}
-            <div className="rounded-md bg-folio-vaultSurface/95 border border-folio-vaultRule grid grid-cols-2 divide-x divide-folio-vaultRule w-full lg:w-auto lg:min-w-[350px] shrink-0 shadow-sm tabular-nums">
+            <div className="rounded-md bg-folio-vaultSurface/95 border border-folio-goldBorder/40 grid grid-cols-2 divide-x divide-folio-vaultRule w-full lg:w-auto lg:min-w-[350px] shrink-0 shadow-sm tabular-nums">
               <div className="px-4 sm:px-5 py-3.5">
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-folio-vaultMuted whitespace-nowrap">
                   Asking Price
@@ -584,7 +584,7 @@ export default function ListingDetailPage() {
               }}
               className="w-full sm:w-auto min-h-[38px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-atrium-twilight hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition-all shrink-0"
             >
-              <Upload className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
+              <Upload className="w-3.5 h-3.5 text-folio-goldInk shrink-0" />
               <span>{isQualifiedBuyer ? 'Update Proof of Funds' : 'Upload Proof of Funds'}</span>
             </button>
           </div>
@@ -621,10 +621,10 @@ export default function ListingDetailPage() {
                         aria-selected={isActive}
                         type="button"
                         onClick={() => setActiveTab(tab.id as VdrTab)}
-                        className={`min-h-[38px] px-3 py-2 rounded-sm text-xs font-bold uppercase tracking-wider transition-colors truncate ${
+                        className={`min-h-[38px] px-3 py-2 rounded-sm text-xs font-bold uppercase tracking-wider transition-colors truncate border ${
                           isActive
-                            ? 'bg-folio-vault text-folio-clearanceInk'
-                            : 'text-folio-inkSoft hover:bg-folio-stone hover:text-folio-ink'
+                            ? 'bg-folio-vault text-folio-goldInk border-folio-goldBorder/40'
+                            : 'border-transparent text-folio-inkSoft hover:bg-folio-stone hover:text-folio-ink'
                         }`}
                       >
                         {tab.label}
@@ -635,7 +635,7 @@ export default function ListingDetailPage() {
 
                 {/* Tab 1: Overview & Territory */}
                 {activeTab === 'overview' && (
-                  <div className="space-y-6">
+                  <div className="space-y-6 panel-reveal">
                     <div className="bg-folio-sheet rounded-md p-6 border border-folio-rule shadow-sm space-y-5">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-folio-ruleMuted">
                         <h2 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
@@ -677,7 +677,7 @@ export default function ListingDetailPage() {
 
                 {/* Tab 2: Audited P&L Financials */}
                 {activeTab === 'financials' && (
-                  <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden">
+                  <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden panel-reveal">
                     <div className="p-6 pb-4 border-b border-folio-rule flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <h2 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
@@ -753,7 +753,7 @@ export default function ListingDetailPage() {
 
                 {/* Tab 3: Franchisor Transfer & Commercial Lease (Flattened Single Matrix) */}
                 {activeTab === 'transfer' && (
-                  <div className="space-y-6">
+                  <div className="space-y-6 panel-reveal">
                     <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden">
                       <div className="p-6 pb-4 border-b border-folio-rule">
                         <h2 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
@@ -812,7 +812,7 @@ export default function ListingDetailPage() {
                             'Final Franchise Agreement Sign-off & Escrow Settlement',
                           ].map((st, i) => (
                             <li key={i} className="flex items-center gap-3 px-4 py-3 text-sm text-folio-ink">
-                              <span className="font-mono text-xs font-bold text-folio-clearance tabular-nums">
+                              <span className="font-mono text-xs font-bold text-folio-seal tabular-nums">
                                 0{i + 1}
                               </span>
                               <span>{st}</span>
@@ -872,7 +872,7 @@ export default function ListingDetailPage() {
 
                 {/* Tab 4: Downloadable VDR Dossiers */}
                 {activeTab === 'dossiers' && (
-                  <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden">
+                  <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden panel-reveal">
                     <div className="p-6 pb-4 border-b border-folio-rule">
                       <h2 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
                         Due Diligence Dossiers
@@ -889,7 +889,7 @@ export default function ListingDetailPage() {
                           className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-folio-bone transition-colors"
                         >
                           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                            <div className="w-10 h-10 shrink-0 rounded-sm bg-folio-vault text-folio-clearanceInk flex items-center justify-center">
+                            <div className="w-10 h-10 shrink-0 rounded-sm bg-folio-vault text-folio-goldInk border border-folio-goldBorder/35 flex items-center justify-center">
                               <FileText className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
@@ -907,7 +907,7 @@ export default function ListingDetailPage() {
                             onClick={() => handleDownloadDoc(idx, doc.title)}
                             className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-sm bg-atrium-twilight hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition-all shrink-0"
                           >
-                            <Download className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
+                            <Download className="w-3.5 h-3.5 text-folio-goldInk shrink-0" />
                             <span>Download PDF</span>
                           </button>
                         </div>
@@ -952,7 +952,7 @@ export default function ListingDetailPage() {
 
                 {/* Locked VDR Preview */}
                 <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden">
-                  <div className="p-5 border-b border-folio-rule flex items-center justify-between gap-3 bg-folio-bone">
+                  <div className="p-5 border-b border-folio-goldBorder/30 flex items-center justify-between gap-3 bg-folio-sealSoft/35">
                     <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-folio-ink">
                       <Lock className="w-4 h-4 text-folio-seal shrink-0" />
                       <span>Included Inside Encrypted Data Room</span>
@@ -1186,7 +1186,7 @@ export default function ListingDetailPage() {
           aria-labelledby="proof-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-folio-vault/80 backdrop-blur-sm"
         >
-          <div className="bg-folio-sheet rounded-md p-6 max-w-md w-full my-auto border border-folio-rule shadow-xl space-y-5">
+          <div className="bg-folio-sheet rounded-md p-6 max-w-md w-full my-auto border border-folio-rule shadow-xl space-y-5 panel-reveal">
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-folio-ruleMuted">
               <h3 id="proof-modal-title" className="font-display font-bold text-lg text-folio-ink uppercase">
                 Submit Proof of Funds
@@ -1275,7 +1275,7 @@ export default function ListingDetailPage() {
           aria-labelledby="offer-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-folio-vault/80 backdrop-blur-sm"
         >
-          <div className="bg-folio-sheet rounded-md p-6 max-w-lg w-full my-auto border border-folio-rule shadow-xl space-y-5">
+          <div className="bg-folio-sheet rounded-md p-6 max-w-lg w-full my-auto border border-folio-rule shadow-xl space-y-5 panel-reveal">
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-folio-ruleMuted">
               <h3 id="offer-modal-title" className="font-display font-bold text-lg text-folio-ink uppercase">
                 Submit Purchase Offer (LOI)

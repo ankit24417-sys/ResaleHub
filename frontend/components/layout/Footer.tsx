@@ -4,13 +4,13 @@ import { ShieldCheck, Lock, Award, FileText, Mail, Phone, MapPin } from 'lucide-
 
 export const Footer = () => {
   return (
-    <footer className="bg-folio-vault text-folio-vaultMuted border-t border-folio-vaultRule">
+    <footer className="bg-folio-vault text-folio-vaultMuted border-t border-folio-goldBorder/35">
       {/* Top Value Assurance Ribbon */}
-      <div className="border-b border-folio-vaultRule bg-folio-vaultSurface/60">
+      <div className="border-b border-folio-vaultRule bg-folio-vaultSurface/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 text-left">
             <div className="flex items-start gap-3">
-              <Lock className="w-4 h-4 text-folio-clearanceInk shrink-0 mt-0.5" />
+              <Lock className="w-4 h-4 text-folio-goldInk shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-white">100% Blind Listings</p>
                 <p className="text-xs text-folio-vaultMuted mt-0.5">
@@ -30,7 +30,7 @@ export const Footer = () => {
             </div>
 
             <div className="flex items-start gap-3">
-              <Award className="w-4 h-4 text-folio-clearanceInk shrink-0 mt-0.5" />
+              <Award className="w-4 h-4 text-folio-goldInk shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-white">Franchisor Aligned</p>
                 <p className="text-xs text-folio-vaultMuted mt-0.5">
@@ -65,7 +65,7 @@ export const Footer = () => {
                 className="w-[26px] h-[26px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
               <span className="font-display font-extrabold text-[21px] tracking-[-0.02em] text-white leading-none whitespace-nowrap">
-                ResaleHub
+                Resale<span className="text-folio-goldInk">Hub</span>
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-folio-vaultMuted">
@@ -75,21 +75,21 @@ export const Footer = () => {
 
           <div id="footer-contact" className="scroll-mt-24 space-y-2.5 text-sm text-folio-vaultMuted md:pt-1">
             <div className="flex items-center gap-2.5">
-              <MapPin className="w-4 h-4 text-folio-clearanceInk shrink-0" />
+              <MapPin className="w-4 h-4 text-folio-goldInk shrink-0" />
               <span>100 Wall Street, 24th Floor, New York, NY 10005</span>
             </div>
             <a
               href="tel:+18008407372"
-              className="flex items-center gap-2.5 hover:text-folio-clearanceInk transition-colors"
+              className="flex items-center gap-2.5 hover:text-folio-goldInk transition-colors"
             >
-              <Phone className="w-4 h-4 text-folio-clearanceInk shrink-0" />
+              <Phone className="w-4 h-4 text-folio-goldInk shrink-0" />
               <span>+1 (800) 840-RESALE (7372)</span>
             </a>
             <a
               href="mailto:advisory@resalehub.com"
-              className="flex items-center gap-2.5 hover:text-folio-clearanceInk transition-colors"
+              className="flex items-center gap-2.5 hover:text-folio-goldInk transition-colors"
             >
-              <Mail className="w-4 h-4 text-folio-clearanceInk shrink-0" />
+              <Mail className="w-4 h-4 text-folio-goldInk shrink-0" />
               <span>advisory@resalehub.com</span>
             </a>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
 import {
   ShieldCheck,
@@ -120,72 +121,76 @@ export default function FranchisorsPage() {
             </p>
           </div>
 
-          <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-folio-rule overflow-hidden">
-            <div className="p-6 sm:p-8">
-              <ShieldCheck className="w-5 h-5 text-folio-clearance mb-4" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
-                Zero Unqualified Operators
-              </h3>
-              <p className="text-sm text-folio-inkSoft leading-relaxed">
-                Every buyer must surpass your brand&apos;s specific liquidity, net worth, and criminal background standards before being presented for discovery interviews.
-              </p>
-            </div>
+          <ScrollReveal direction="up">
+            <div className="bg-atrium-card rounded-md border border-folio-rule shadow-sm grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-folio-rule overflow-hidden">
+              <div className="p-6 sm:p-8 hover:bg-folio-bone transition-colors">
+                <ShieldCheck className="w-5 h-5 text-folio-seal mb-4" />
+                <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
+                  Zero Unqualified Operators
+                </h3>
+                <p className="text-sm text-folio-inkSoft leading-relaxed">
+                  Every buyer must surpass your brand&apos;s specific liquidity, net worth, and criminal background standards before being presented for discovery interviews.
+                </p>
+              </div>
 
-            <div className="p-6 sm:p-8">
-              <TrendingUp className="w-5 h-5 text-folio-clearance mb-4" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
-                Royalty Continuity Preservation
-              </h3>
-              <p className="text-sm text-folio-inkSoft leading-relaxed">
-                Prevent revenue drops from tired or retiring franchisees. Transition underperforming stores to well-capitalized, growth-oriented multi-unit operators.
-              </p>
-            </div>
+              <div className="p-6 sm:p-8 hover:bg-folio-bone transition-colors">
+                <TrendingUp className="w-5 h-5 text-folio-clearance mb-4" />
+                <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
+                  Royalty Continuity Preservation
+                </h3>
+                <p className="text-sm text-folio-inkSoft leading-relaxed">
+                  Prevent revenue drops from tired or retiring franchisees. Transition underperforming stores to well-capitalized, growth-oriented multi-unit operators.
+                </p>
+              </div>
 
-            <div className="p-6 sm:p-8">
-              <FileCheck className="w-5 h-5 text-folio-clearance mb-4" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
-                Remodel &amp; PIP Enforcement
-              </h3>
-              <p className="text-sm text-folio-inkSoft leading-relaxed">
-                Tie resale transfer approval to Property Improvement Plans (PIP) and mandatory equipment upgrades funded through buyer escrow deposits.
-              </p>
+              <div className="p-6 sm:p-8 hover:bg-folio-bone transition-colors">
+                <FileCheck className="w-5 h-5 text-folio-sapphire mb-4" />
+                <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight mb-2">
+                  Remodel &amp; PIP Enforcement
+                </h3>
+                <p className="text-sm text-folio-inkSoft leading-relaxed">
+                  Tie resale transfer approval to Property Improvement Plans (PIP) and mandatory equipment upgrades funded through buyer escrow deposits.
+                </p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 3. 6-Stage Corporate Approval Pipeline (gap-px hairline matrix) */}
       <section
         id="workflow"
-        className="scroll-mt-20 bg-folio-vault text-white py-14 md:py-20 border-y border-folio-vaultRule"
+        className="scroll-mt-20 bg-folio-vault text-white py-14 md:py-20 border-y border-folio-goldBorder/35"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8 md:mb-10 pb-5 border-b border-folio-vaultRule flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.02em]">
-              6-STAGE CORPORATE <span className="text-folio-clearanceInk">APPROVAL PIPELINE</span>
+              6-STAGE CORPORATE <span className="text-folio-goldInk">APPROVAL PIPELINE</span>
             </h2>
             <p className="text-sm sm:text-base text-folio-vaultMuted max-w-[52ch]">
               Maintain full audit trails for legal compliance and franchise disclosure alignment.
             </p>
           </div>
 
-          <div className="bg-folio-vaultRule border border-folio-vaultRule rounded-md grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden shadow-lg">
-            {workflowStages.map((st) => (
-              <div key={st.step} className="p-6 sm:p-7 bg-folio-vaultSurface">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-xl font-bold text-folio-clearanceInk tabular-nums">
-                    Stage {st.step}
-                  </span>
+          <ScrollReveal direction="up">
+            <div className="bg-folio-vaultRule border border-folio-goldBorder/30 rounded-md grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden shadow-lg">
+              {workflowStages.map((st) => (
+                <div key={st.step} className="p-6 sm:p-7 bg-folio-vaultSurface hover:bg-[#162C5B] transition-colors">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-xl font-bold text-folio-goldInk tabular-nums">
+                      Stage {st.step}
+                    </span>
+                  </div>
+                  <h3 className="font-display font-bold text-base text-white uppercase tracking-tight mb-2">
+                    {st.title}
+                  </h3>
+                  <p className="text-sm text-folio-vaultMuted leading-relaxed">
+                    {st.desc}
+                  </p>
                 </div>
-                <h3 className="font-display font-bold text-base text-white uppercase tracking-tight mb-2">
-                  {st.title}
-                </h3>
-                <p className="text-sm text-folio-vaultMuted leading-relaxed">
-                  {st.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -195,7 +200,8 @@ export default function FranchisorsPage() {
         className="scroll-mt-20 py-14 md:py-20 bg-folio-bone"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-atrium-card rounded-md p-6 sm:p-10 border border-folio-rule shadow-md">
+          <ScrollReveal direction="up">
+            <div className="bg-atrium-card rounded-md p-6 sm:p-10 border border-folio-rule shadow-md">
             <div className="mb-8 pb-5 border-b border-folio-ruleMuted">
               <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
                 REQUEST ENTERPRISE <span className="text-folio-clearance">PORTAL DEMO</span>
@@ -239,7 +245,7 @@ export default function FranchisorsPage() {
                       placeholder="e.g. Sarah Jenkins (VP Franchise Development)"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
 
@@ -257,7 +263,7 @@ export default function FranchisorsPage() {
                       placeholder="sarah@franchisebrand.com"
                       value={formData.corporateEmail}
                       onChange={(e) => setFormData({ ...formData, corporateEmail: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
                 </div>
@@ -277,7 +283,7 @@ export default function FranchisorsPage() {
                       placeholder="e.g. Jersey Subs, FitStudio, etc."
                       value={formData.franchiseBrand}
                       onChange={(e) => setFormData({ ...formData, franchiseBrand: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                      className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                   </div>
 
@@ -315,7 +321,7 @@ export default function FranchisorsPage() {
                     placeholder="Share details regarding your current resale pipeline or franchisee retirement programs..."
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm text-folio-ink placeholder:text-folio-inkMuted focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                   />
                 </div>
 
@@ -329,7 +335,8 @@ export default function FranchisorsPage() {
                 </button>
               </form>
             )}
-          </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
     </div>

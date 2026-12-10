@@ -91,7 +91,7 @@ export const SearchFilters = ({
         {/* Top Control Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-folio-ruleMuted">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-sm bg-folio-clearanceSoft text-folio-clearance border border-folio-clearance/25 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-sm bg-folio-vault text-folio-goldInk border border-folio-vaultRule flex items-center justify-center shrink-0">
               <Filter className="w-4 h-4" />
             </div>
             <div className="min-w-0">
