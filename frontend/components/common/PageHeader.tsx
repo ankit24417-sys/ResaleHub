@@ -45,7 +45,7 @@ export const PageHeader = ({
         <h1 className="hero-entrance font-display font-extrabold text-[30px] sm:text-5xl lg:text-[54px] text-white uppercase tracking-[-0.03em] leading-[1.06] max-w-4xl mx-auto">
           {title}{' '}
           {highlightWord && (
-            <span className="text-folio-clearanceInk">{highlightWord}</span>
+            <span className="text-folio-goldInk">{highlightWord}</span>
           )}
         </h1>
 

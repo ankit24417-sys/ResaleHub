@@ -61,7 +61,7 @@ export function WorkspaceHeader({
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.01em] leading-tight text-white">
               {title}{' '}
               {highlightWord && (
-                <span className="text-folio-clearanceInk">{highlightWord}</span>
+                <span className="text-folio-goldInk">{highlightWord}</span>
               )}
             </h1>
 
