@@ -25,7 +25,7 @@ export const PageHeader = ({
     <section
       className={`relative bg-folio-vault overflow-hidden border-b border-folio-goldBorder/35 ${
         fullHeight
-          ? 'hero-viewport-height flex items-center'
+          ? 'hero-desktop-viewport md:flex md:items-center'
           : 'py-14 sm:py-16 md:py-20'
       }`}
     >
