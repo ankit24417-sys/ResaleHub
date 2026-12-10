@@ -2,13 +2,45 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Lock, ArrowRight } from 'lucide-react';
+import { Lock, ArrowRight, Calculator, Briefcase } from 'lucide-react';
+import {
+  useAuth,
+  getWorkspaceHomeForRole,
+  getWorkspaceLabelForRole,
+} from '@/context/AuthContext';
 
 /**
  * Full-bleed opening banner for ResaleHub with clean uniform photographic scrim,
- * uncluttered executive information, and primary/secondary actions.
+ * uncluttered executive information, and role-aware secondary action when signed in.
  */
 export const HeroBanner = () => {
+  const { isAuthenticated, user } = useAuth();
+
+  const secondaryAction =
+    isAuthenticated && user
+      ? user.role === 'buyer'
+        ? {
+            href: '/buyers#acquisition-calculator',
+            label: 'MODEL ACQUISITION ROI',
+            icon: <Calculator className="w-4 h-4 text-folio-clearanceInk shrink-0" />,
+          }
+        : user.role === 'seller'
+        ? {
+            href: '/seller/create',
+            label: 'CREATE BLIND LISTING',
+            icon: <Lock className="w-4 h-4 text-folio-clearanceInk shrink-0" />,
+          }
+        : {
+            href: getWorkspaceHomeForRole(user.role),
+            label: `OPEN ${getWorkspaceLabelForRole(user.role).toUpperCase()}`,
+            icon: <Briefcase className="w-4 h-4 text-folio-clearanceInk shrink-0" />,
+          }
+      : {
+          href: '/seller/create',
+          label: 'CREATE BLIND LISTING',
+          icon: <Lock className="w-4 h-4 text-folio-clearanceInk shrink-0" />,
+        };
+
   return (
     <section
       id="hero-top"
@@ -42,11 +74,11 @@ export const HeroBanner = () => {
           </a>
 
           <Link
-            href="/seller/create"
+            href={secondaryAction.href}
             className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-sm bg-folio-vault/80 hover:bg-folio-vault text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.1em] transition-colors"
           >
-            <Lock className="w-4 h-4 text-folio-clearanceInk shrink-0" />
-            <span>CREATE BLIND LISTING</span>
+            {secondaryAction.icon}
+            <span>{secondaryAction.label}</span>
           </Link>
         </div>
       </div>

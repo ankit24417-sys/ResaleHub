@@ -14,12 +14,42 @@ export interface User {
   liquidCapital?: number;
 }
 
+export function getWorkspaceHomeForRole(role?: User['role'] | string): string {
+  switch (role) {
+    case 'seller':
+      return '/seller/offers';
+    case 'franchisor':
+      return '/franchisor/dashboard';
+    case 'consultant':
+    case 'admin':
+      return '/consultant/dashboard';
+    case 'buyer':
+    default:
+      return '/#listings-grid';
+  }
+}
+
+export function getWorkspaceLabelForRole(role?: User['role'] | string): string {
+  switch (role) {
+    case 'seller':
+      return 'Seller Console';
+    case 'franchisor':
+      return 'Transfer Pipeline';
+    case 'consultant':
+    case 'admin':
+      return 'Advisor Portal';
+    case 'buyer':
+    default:
+      return 'Active Resales';
+  }
+}
+
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; message?: string }>;
+  login: (email: string, password: string) => Promise<{ success: boolean; user?: User; message?: string }>;
   register: (data: {
     name: string;
     email: string;
@@ -29,7 +59,7 @@ interface AuthContextType {
     phone?: string;
     netWorth?: number;
     liquidCapital?: number;
-  }) => Promise<{ success: boolean; message?: string }>;
+  }) => Promise<{ success: boolean; user?: User; message?: string }>;
   updateUser: (partial: Partial<User>) => void;
   logout: () => Promise<void>;
 }
@@ -119,7 +149,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem('resalehub_user', JSON.stringify(data.user));
       setCookie('token', data.token);
 
-      return { success: true };
+      return { success: true, user: data.user };
     } catch (err) {
       console.error('Login error:', err);
       return { success: false, message: 'Network error connecting to auth server.' };
@@ -155,7 +185,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem('resalehub_user', JSON.stringify(data.user));
       setCookie('token', data.token);
 
-      return { success: true };
+      return { success: true, user: data.user };
     } catch (err) {
       console.error('Registration error:', err);
       return { success: false, message: 'Network error connecting to auth server.' };

@@ -3,8 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Lock, Mail } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { Lock, Mail, ArrowRight } from 'lucide-react';
+import {
+  useAuth,
+  getWorkspaceHomeForRole,
+  getWorkspaceLabelForRole,
+} from '@/context/AuthContext';
 import {
   AuthCardShell,
   AuthPageSuspense,
@@ -16,10 +20,14 @@ import {
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get('redirect') || '/';
+  const rawRedirect = searchParams.get('redirect');
+  const explicitRedirect =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : null;
   const tabParam = searchParams.get('tab');
 
-  const { login } = useAuth();
+  const { user, isAuthenticated, login, logout } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,13 +36,12 @@ function LoginFormContent() {
 
   useEffect(() => {
     if (tabParam === 'register' || tabParam === 'signup') {
-      const target =
-        redirectPath !== '/'
-          ? `/signup?redirect=${encodeURIComponent(redirectPath)}`
-          : '/signup';
+      const target = explicitRedirect
+        ? `/signup?redirect=${encodeURIComponent(explicitRedirect)}`
+        : '/signup';
       router.replace(target);
     }
-  }, [tabParam, redirectPath, router]);
+  }, [tabParam, explicitRedirect, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +52,7 @@ function LoginFormContent() {
     setLoading(false);
 
     if (res.success) {
-      router.push(redirectPath);
+      router.push(explicitRedirect || getWorkspaceHomeForRole(res.user?.role));
     } else {
       setError(res.message || 'Invalid email or password.');
     }
@@ -58,6 +65,35 @@ function LoginFormContent() {
       error={error}
       maxWidthClass="max-w-[440px]"
     >
+      {isAuthenticated && user && (
+        <div className="mb-5 p-4 rounded-sm bg-folio-clearanceSoft border border-folio-clearance/25 space-y-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-folio-clearance">
+              Active Session Detected
+            </p>
+            <p className="text-xs text-folio-inkSoft mt-1">
+              Signed in as <strong className="text-folio-ink">{user.name}</strong> ({user.role}).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={explicitRedirect || getWorkspaceHomeForRole(user.role)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+            >
+              <span>Open {getWorkspaceLabelForRole(user.role)}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="px-3.5 py-2 rounded-sm border border-folio-rule bg-white hover:bg-folio-stone text-folio-inkSoft font-bold text-xs uppercase tracking-wider transition-colors"
+            >
+              Switch Account
+            </button>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="login-email" className={AUTH_LABEL_CLASS}>
@@ -132,8 +168,8 @@ function LoginFormContent() {
           <span className="text-xs font-medium text-folio-inkMuted">New to our platform?</span>
           <Link
             href={
-              redirectPath !== '/'
-                ? `/signup?redirect=${encodeURIComponent(redirectPath)}`
+              explicitRedirect
+                ? `/signup?redirect=${encodeURIComponent(explicitRedirect)}`
                 : '/signup'
             }
             className="inline-flex items-center min-h-[38px] px-4 py-1.5 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"

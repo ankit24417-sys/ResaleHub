@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
+import { useAuth } from '@/context/AuthContext';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 
 export default function BuyersPage() {
+  const { isAuthenticated } = useAuth();
   const [askingPrice, setAskingPrice] = useState(850000);
   const [annualSde, setAnnualSde] = useState(265000);
   const [downPct, setDownPct] = useState(0.15);
@@ -178,10 +180,10 @@ export default function BuyersPage() {
             BROWSE ACTIVE RESALES
           </Link>
           <Link
-            href="/signup"
+            href={isAuthenticated ? '#acquisition-calculator' : '/signup'}
             className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-folio-vault/80 hover:bg-folio-vault text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.1em] transition-colors"
           >
-            VERIFY BUYER PROFILE
+            {isAuthenticated ? 'MODEL ACQUISITION ROI' : 'VERIFY BUYER PROFILE'}
           </Link>
         </div>
       </PageHeader>
@@ -502,10 +504,10 @@ export default function BuyersPage() {
               </div>
 
               <Link
-                href="/signup"
+                href={isAuthenticated ? '/#listings-grid' : '/signup'}
                 className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
               >
-                <span>Complete Buyer Verification</span>
+                <span>{isAuthenticated ? 'Open Active Deal Rooms' : 'Complete Buyer Verification'}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -612,10 +614,10 @@ export default function BuyersPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/signup"
+                  href={isAuthenticated ? '#acquisition-calculator' : '/signup'}
                   className="min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm border border-white/30 bg-white/15 hover:bg-white/25 text-white font-bold text-xs uppercase tracking-[0.09em] transition-colors"
                 >
-                  CREATE BUYER ACCOUNT
+                  {isAuthenticated ? 'MODEL ACQUISITION ROI' : 'CREATE BUYER ACCOUNT'}
                 </Link>
               </div>
             </div>

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
+import { useAuth } from '@/context/AuthContext';
 import {
   Download,
   Lock,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export default function ResourcesPage() {
+  const { isAuthenticated } = useAuth();
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
 
   const guides = [
@@ -233,10 +235,10 @@ export default function ResourcesPage() {
                   Standard 1-Year Term
                 </span>
                 <Link
-                  href="/login"
+                  href={isAuthenticated ? '/#listings-grid' : '/login'}
                   className="inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-sm bg-atrium-cta text-white font-bold uppercase tracking-wider"
                 >
-                  Execute with Account
+                  {isAuthenticated ? 'Open Active Deal Rooms' : 'Execute with Account'}
                 </Link>
               </div>
             </div>

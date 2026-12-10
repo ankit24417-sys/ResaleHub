@@ -5,7 +5,11 @@ import Link from 'next/link';
 import { HeroBanner } from '@/components/marketplace/HeroBanner';
 import { SearchFilters } from '@/components/marketplace/SearchFilters';
 import { ListingTeaserCard, ListingTeaser } from '@/components/marketplace/ListingTeaserCard';
-import { useAuth } from '@/context/AuthContext';
+import {
+  useAuth,
+  getWorkspaceHomeForRole,
+  getWorkspaceLabelForRole,
+} from '@/context/AuthContext';
 import {
   ShieldCheck,
   Lock,
@@ -13,17 +17,31 @@ import {
   Building,
   CheckCircle2,
   Users,
+  FileCheck,
+  PlusCircle,
+  ChevronDown,
 } from 'lucide-react';
+
+interface MyOfferSummary {
+  _id: string;
+  listing: string;
+  listingTitle: string;
+  offerAmount: number;
+  status: string;
+  createdAt: string;
+}
 
 interface HomeMarketplaceClientProps {
   initialListings?: ListingTeaser[];
 }
 
 export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceClientProps) {
-  const { isAuthenticated, token } = useAuth();
+  const { user, isAuthenticated, token } = useAuth();
   const [listings, setListings] = useState<ListingTeaser[]>(initialListings);
   const [loading, setLoading] = useState(initialListings.length === 0);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [myOffers, setMyOffers] = useState<MyOfferSummary[]>([]);
+  const [offersExpanded, setOffersExpanded] = useState(false);
   const skipInitialGuestFetchRef = useRef(initialListings.length > 0);
 
   const [filters, setFilters] = useState({
@@ -63,7 +81,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
         const qs = params.toString();
         const url = qs ? `/api/listings?${qs}` : '/api/listings';
 
-        const res = await fetch(url, { headers });
+        const res = await fetch(url, { headers, cache: 'no-store' });
         if (!res.ok) {
           throw new Error('Failed to fetch listings from database.');
         }
@@ -87,6 +105,26 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
       setFilters((prev) => ({ ...prev, priceRange: 'All Prices' }));
     }
   }, [isAuthenticated, filters.priceRange]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !token) {
+      setMyOffers([]);
+      setOffersExpanded(false);
+      return;
+    }
+
+    fetch('/api/offers/my', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.offers)) {
+          setMyOffers(data.offers);
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated, token]);
 
   const filteredListings = useMemo(() => {
     return listings.filter((item) => {
@@ -129,6 +167,121 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
     <div className="min-h-screen bg-folio-bone">
       {/* 1. Full-Viewport Hero with Clear Executive Photography */}
       <HeroBanner />
+
+      {/* Signed-In Role Quick Dock (Visible strictly to authenticated sessions) */}
+      {isAuthenticated && user && (
+        <section
+          aria-label="Authenticated Workspace Bar"
+          className="bg-folio-vault text-white border-b border-folio-vaultRule"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <span className="px-2 py-0.5 rounded-sm bg-folio-clearance/25 text-folio-clearanceInk border border-folio-clearanceInk/35 font-bold uppercase tracking-wider">
+                  {user.role} Workspace
+                </span>
+                <span className="font-semibold text-white">
+                  Signed in as {user.name}
+                </span>
+                {user.role === 'buyer' && typeof user.liquidCapital === 'number' && (
+                  <span className="text-folio-vaultMuted font-mono tabular-nums">
+                    · Verified Liquidity: ${user.liquidCapital.toLocaleString()}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {user.role === 'seller' && (
+                  <>
+                    <Link
+                      href="/seller/offers"
+                      className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                    >
+                      <span>Purchase Offers</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      href="/seller/create"
+                      className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-clearanceInk text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5 text-folio-clearanceInk" />
+                      <span>Listing Studio</span>
+                    </Link>
+                  </>
+                )}
+                {user.role === 'franchisor' && (
+                  <Link
+                    href="/franchisor/dashboard"
+                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                  >
+                    <span>Open Transfer Queue</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                {(user.role === 'consultant' || user.role === 'admin') && (
+                  <Link
+                    href="/consultant/dashboard"
+                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                  >
+                    <span>Open Advisor Portal</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                {myOffers.length > 0 && (
+                  <button
+                    type="button"
+                    aria-expanded={offersExpanded}
+                    onClick={() => setOffersExpanded((prev) => !prev)}
+                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-clearanceInk text-folio-clearanceInk font-bold text-xs uppercase tracking-wider transition-colors tabular-nums"
+                  >
+                    <FileCheck className="w-3.5 h-3.5" />
+                    <span>My Submitted LOIs ({myOffers.length})</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${
+                        offersExpanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {offersExpanded && myOffers.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-folio-vaultRule divide-y divide-folio-vaultRule">
+                {myOffers.map((off) => (
+                  <div
+                    key={off._id}
+                    className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs tabular-nums"
+                  >
+                    <div className="min-w-0">
+                      <Link
+                        href={`/listings/${off.listing}`}
+                        className="font-bold text-white hover:text-folio-clearanceInk transition-colors truncate block"
+                      >
+                        {off.listingTitle}
+                      </Link>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="font-mono font-bold text-folio-clearanceInk">
+                        ${Number(off.offerAmount || 0).toLocaleString()}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-folio-vaultMuted uppercase font-bold text-[11px]">
+                        {off.status.replace('_', ' ')}
+                      </span>
+                      <Link
+                        href={`/listings/${off.listing}`}
+                        className="text-folio-clearanceInk font-bold uppercase hover:underline"
+                      >
+                        Open
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 2 & 3. SearchFilters + Blind Listings */}
       <div className="bg-folio-bone pb-14 md:pb-20">
@@ -474,10 +627,16 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <Link
-              href="/signup"
+              href={
+                isAuthenticated && user
+                  ? getWorkspaceHomeForRole(user.role)
+                  : '/signup'
+              }
               className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shadow-md"
             >
-              Create Confidential Account
+              {isAuthenticated && user
+                ? `Open ${getWorkspaceLabelForRole(user.role)}`
+                : 'Create Confidential Account'}
             </Link>
             <a
               href="#footer-contact"

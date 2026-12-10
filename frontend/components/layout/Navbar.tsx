@@ -2,8 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  useAuth,
+  getWorkspaceHomeForRole,
+  getWorkspaceLabelForRole,
+} from '@/context/AuthContext';
 import {
   ShieldCheck,
   Menu,
@@ -13,6 +17,8 @@ import {
   Building2,
   PlusCircle,
   Briefcase,
+  Calculator,
+  BookOpen,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -25,10 +31,26 @@ const NAV_ITEMS = [
 
 export const Navbar = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const handleSignOut = async () => {
+    setUserDropdownOpen(false);
+    setMobileMenuOpen(false);
+    await logout();
+    if (
+      pathname.startsWith('/seller/') ||
+      pathname.startsWith('/franchisor/') ||
+      pathname.startsWith('/consultant/') ||
+      pathname.startsWith('/listings/') ||
+      pathname.startsWith('/dashboard/')
+    ) {
+      router.push('/');
+    }
+  };
 
   useEffect(() => {
     setUserDropdownOpen(false);
@@ -79,8 +101,8 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation & Auth */}
-          <div className="hidden lg:flex items-center gap-7 xl:gap-8">
-            <nav aria-label="Primary Navigation" className="flex items-center gap-6 xl:gap-8">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-7">
+            <nav aria-label="Primary Navigation" className="flex items-center gap-5 xl:gap-7">
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.href);
                 return (
@@ -102,106 +124,141 @@ export const Navbar = () => {
               })}
             </nav>
 
-            <div className="flex items-center gap-3 pl-5 border-l border-folio-vaultRule">
+            <div className="flex items-center gap-3 pl-4 xl:pl-5 border-l border-folio-vaultRule">
               {isAuthenticated && user ? (
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-3 pl-2.5 pr-4 py-1.5 rounded-sm border border-folio-vaultRule hover:border-folio-clearanceInk bg-folio-vaultSurface/80 transition-colors"
+                <div className="flex items-center gap-2.5">
+                  <Link
+                    href={getWorkspaceHomeForRole(user.role)}
+                    className="inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.07em] whitespace-nowrap transition-colors shadow-sm"
                   >
-                    <div className="w-7 h-7 rounded-sm bg-folio-clearance/25 border border-folio-clearanceInk/40 text-folio-clearanceInk flex items-center justify-center font-bold text-xs uppercase">
-                      {user.name.charAt(0)}
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-bold text-white leading-tight truncate max-w-[120px]">
-                        {user.name.split(' ')[0]}
-                      </p>
-                      <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-folio-clearanceInk leading-none">
-                        {user.role}
-                      </span>
-                    </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-folio-vaultMuted" />
-                  </button>
+                    {getWorkspaceLabelForRole(user.role)}
+                  </Link>
 
-                  {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-64 bg-folio-vault rounded-md shadow-xl border border-folio-vaultRule py-2 z-50">
-                      <div className="px-4 py-3 border-b border-folio-vaultRule">
-                        <p className="text-xs font-bold uppercase text-white tracking-wider">
-                          {user.name}
+                  <div className="relative" ref={dropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                      aria-expanded={userDropdownOpen}
+                      className="flex items-center gap-2.5 pl-2.5 pr-3.5 py-1.5 rounded-sm border border-folio-vaultRule hover:border-folio-clearanceInk bg-folio-vaultSurface/80 transition-colors"
+                    >
+                      <div className="w-7 h-7 rounded-sm bg-folio-clearance/25 border border-folio-clearanceInk/40 text-folio-clearanceInk flex items-center justify-center font-bold text-xs uppercase">
+                        {user.name.charAt(0)}
+                      </div>
+                      <div className="text-left">
+                        <p className="text-xs font-bold text-white leading-tight truncate max-w-[110px]">
+                          {user.name.split(' ')[0]}
                         </p>
-                        <p className="text-xs text-folio-vaultMuted truncate">{user.email}</p>
-                        <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-bold bg-folio-clearance/25 text-folio-clearanceInk uppercase tracking-wider border border-folio-clearanceInk/35">
-                          {user.role} Account
+                        <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-folio-clearanceInk leading-none">
+                          {user.role}
                         </span>
                       </div>
+                      <ChevronDown className="w-3.5 h-3.5 text-folio-vaultMuted" />
+                    </button>
 
-                      <div className="py-1">
-                        {user.role === 'seller' && (
-                          <>
+                    {userDropdownOpen && (
+                      <div className="absolute right-0 mt-2 w-64 bg-folio-vault rounded-md shadow-xl border border-folio-vaultRule py-2 z-50">
+                        <div className="px-4 py-3 border-b border-folio-vaultRule">
+                          <p className="text-xs font-bold uppercase text-white tracking-wider">
+                            {user.name}
+                          </p>
+                          <p className="text-xs text-folio-vaultMuted truncate">{user.email}</p>
+                          <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-bold bg-folio-clearance/25 text-folio-clearanceInk uppercase tracking-wider border border-folio-clearanceInk/35">
+                            {user.role} Account
+                          </span>
+                        </div>
+
+                        <div className="py-1">
+                          {user.role === 'buyer' && (
                             <Link
-                              href="/seller/offers"
+                              href="/buyers#acquisition-calculator"
                               onClick={() => setUserDropdownOpen(false)}
                               className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
                             >
-                              <Briefcase className="w-4 h-4 text-folio-clearanceInk" />
-                              Review Purchase Offers (LOIs)
+                              <Calculator className="w-4 h-4 text-folio-clearanceInk" />
+                              Acquisition ROI Calculator
                             </Link>
+                          )}
+                          {user.role === 'seller' && (
+                            <>
+                              <Link
+                                href="/seller/offers"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
+                              >
+                                <Briefcase className="w-4 h-4 text-folio-clearanceInk" />
+                                Review Purchase Offers (LOIs)
+                              </Link>
+                              <Link
+                                href="/seller/create"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
+                              >
+                                <PlusCircle className="w-4 h-4 text-folio-clearanceInk" />
+                                Seller Listing Studio
+                              </Link>
+                            </>
+                          )}
+                          {user.role === 'franchisor' && (
                             <Link
-                              href="/seller/create"
+                              href="/franchisor/dashboard"
                               onClick={() => setUserDropdownOpen(false)}
                               className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
                             >
-                              <PlusCircle className="w-4 h-4 text-folio-clearanceInk" />
-                              Seller Listing Studio
+                              <ShieldCheck className="w-4 h-4 text-folio-clearanceInk" />
+                              Franchisor Transfer Queue
                             </Link>
-                          </>
-                        )}
-                        {user.role === 'franchisor' && (
+                          )}
+                          {(user.role === 'consultant' || user.role === 'admin') && (
+                            <>
+                              <Link
+                                href="/consultant/dashboard"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
+                              >
+                                <Briefcase className="w-4 h-4 text-folio-clearanceInk" />
+                                Advisor Co-Op Portal
+                              </Link>
+                              <Link
+                                href="/seller/create"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
+                              >
+                                <PlusCircle className="w-4 h-4 text-folio-clearanceInk" />
+                                Refer Blind Listing
+                              </Link>
+                            </>
+                          )}
                           <Link
-                            href="/franchisor/dashboard"
+                            href="/#listings-grid"
                             onClick={() => setUserDropdownOpen(false)}
                             className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
                           >
-                            <ShieldCheck className="w-4 h-4 text-folio-clearanceInk" />
-                            Franchisor Transfer Queue
+                            <Building2 className="w-4 h-4 text-folio-vaultMuted" />
+                            Browse Franchise Resales
                           </Link>
-                        )}
-                        {(user.role === 'consultant' || user.role === 'admin') && (
                           <Link
-                            href="/consultant/dashboard"
+                            href="/resources"
                             onClick={() => setUserDropdownOpen(false)}
                             className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
                           >
-                            <Briefcase className="w-4 h-4 text-folio-clearanceInk" />
-                            Advisor Co-Op Portal
+                            <BookOpen className="w-4 h-4 text-folio-vaultMuted" />
+                            M&amp;A Guides &amp; NDA Terms
                           </Link>
-                        )}
-                        <Link
-                          href="/"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white"
-                        >
-                          <Building2 className="w-4 h-4 text-folio-vaultMuted" />
-                          Browse Franchise Resales
-                        </Link>
-                      </div>
+                        </div>
 
-                      <div className="border-t border-folio-vaultRule pt-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUserDropdownOpen(false);
-                            logout();
-                          }}
-                          className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-rose-300 hover:bg-rose-950/60 transition-colors"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          Sign Out
-                        </button>
+                        <div className="border-t border-folio-vaultRule pt-1">
+                          <button
+                            type="button"
+                            onClick={handleSignOut}
+                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-rose-300 hover:bg-rose-950/60 transition-colors"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            Sign Out
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div className="flex items-center gap-2.5">
@@ -282,6 +339,24 @@ export const Navbar = () => {
                     Role: {user.role}
                   </span>
                 </div>
+                {user.role === 'buyer' && (
+                  <div className="space-y-2">
+                    <Link
+                      href="/#listings-grid"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block text-center w-full py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
+                    >
+                      Browse Unlocked Resales
+                    </Link>
+                    <Link
+                      href="/buyers#acquisition-calculator"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block text-center w-full py-2.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-white font-bold text-xs uppercase tracking-wider"
+                    >
+                      Acquisition ROI Calculator
+                    </Link>
+                  </div>
+                )}
                 {user.role === 'seller' && (
                   <div className="space-y-2">
                     <Link
@@ -296,7 +371,7 @@ export const Navbar = () => {
                       onClick={() => setMobileMenuOpen(false)}
                       className="block text-center w-full py-2.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-white font-bold text-xs uppercase tracking-wider"
                     >
-                      + Create Blind Resale Listing
+                      Seller Listing Studio
                     </Link>
                   </div>
                 )}
@@ -304,26 +379,32 @@ export const Navbar = () => {
                   <Link
                     href="/franchisor/dashboard"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block text-center w-full py-2.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-white font-bold text-xs uppercase tracking-wider"
+                    className="block text-center w-full py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
                   >
                     Franchisor Transfer Queue
                   </Link>
                 )}
                 {(user.role === 'consultant' || user.role === 'admin') && (
-                  <Link
-                    href="/consultant/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block text-center w-full py-2.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-white font-bold text-xs uppercase tracking-wider"
-                  >
-                    Advisor Co-Op Portal
-                  </Link>
+                  <div className="space-y-2">
+                    <Link
+                      href="/consultant/dashboard"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block text-center w-full py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
+                    >
+                      Advisor Co-Op Portal
+                    </Link>
+                    <Link
+                      href="/seller/create"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block text-center w-full py-2.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-white font-bold text-xs uppercase tracking-wider"
+                    >
+                      Refer Blind Listing
+                    </Link>
+                  </div>
                 )}
                 <button
                   type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    logout();
-                  }}
+                  onClick={handleSignOut}
                   className="w-full text-center py-2 text-xs font-bold text-rose-300 uppercase tracking-wider"
                 >
                   Sign Out

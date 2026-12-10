@@ -3,8 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { User, Mail, Lock, Briefcase, Building2, DollarSign, TrendingUp } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { User, Mail, Lock, Briefcase, Building2, DollarSign, TrendingUp, ArrowRight } from 'lucide-react';
+import {
+  useAuth,
+  getWorkspaceHomeForRole,
+  getWorkspaceLabelForRole,
+} from '@/context/AuthContext';
 import {
   AuthCardShell,
   AuthPageSuspense,
@@ -16,9 +20,13 @@ import {
 function SignUpFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get('redirect') || '/';
+  const rawRedirect = searchParams.get('redirect');
+  const explicitRedirect =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : null;
 
-  const { register } = useAuth();
+  const { user, isAuthenticated, register, logout } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,7 +54,7 @@ function SignUpFormContent() {
     setLoading(false);
 
     if (res.success) {
-      router.push(redirectPath);
+      router.push(explicitRedirect || getWorkspaceHomeForRole(res.user?.role || role));
     } else {
       setError(res.message || 'Registration failed.');
     }
@@ -59,6 +67,35 @@ function SignUpFormContent() {
       error={error}
       maxWidthClass="max-w-[490px]"
     >
+      {isAuthenticated && user && (
+        <div className="mb-5 p-4 rounded-sm bg-folio-clearanceSoft border border-folio-clearance/25 space-y-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-folio-clearance">
+              Already Signed In
+            </p>
+            <p className="text-xs text-folio-inkSoft mt-1">
+              Signed in as <strong className="text-folio-ink">{user.name}</strong> ({user.role}).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={explicitRedirect || getWorkspaceHomeForRole(user.role)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+            >
+              <span>Open {getWorkspaceLabelForRole(user.role)}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="px-3.5 py-2 rounded-sm border border-folio-rule bg-white hover:bg-folio-stone text-folio-inkSoft font-bold text-xs uppercase tracking-wider transition-colors"
+            >
+              Switch Account
+            </button>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="signup-name" className={AUTH_LABEL_CLASS}>
@@ -212,8 +249,8 @@ function SignUpFormContent() {
           <span className="text-xs font-medium text-folio-inkMuted">Already have an account?</span>
           <Link
             href={
-              redirectPath !== '/'
-                ? `/login?redirect=${encodeURIComponent(redirectPath)}`
+              explicitRedirect
+                ? `/login?redirect=${encodeURIComponent(explicitRedirect)}`
                 : '/login'
             }
             className="inline-flex items-center min-h-[38px] px-4 py-1.5 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"

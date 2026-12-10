@@ -1,25 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { PageHeader } from '@/components/common/PageHeader';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
+import { WorkspaceHeader, WorkspaceAuthGuard } from '@/components/workspace/WorkspaceHeader';
 import {
-  ShieldCheck,
-  CheckCircle2,
   Clock,
   ArrowRight,
-  TrendingUp,
-  DollarSign,
-  Users,
-  Building,
   Check,
-  ChevronRight,
   FileText,
   AlertCircle,
   FileCheck,
-  Sparkles,
+  Circle,
+  X,
 } from 'lucide-react';
 
 interface TransferCandidate {
@@ -35,7 +28,7 @@ interface TransferCandidate {
   creditScore: string;
   backgroundCheckStatus: 'Clear' | 'In Review' | 'Flagged';
   fddAcknowledgedDate: string;
-  stage: number; // 1 to 4 (PRD 4-Step State Machine)
+  stage: number;
   status: 'In Review' | 'Approved' | 'Action Needed';
   listing?: {
     grossRevenue?: number;
@@ -47,24 +40,26 @@ interface TransferCandidate {
   };
 }
 
-// Exact PRD FR-FRA-02 Four-Step Sequential State Machine
 const STAGES = [
   '1. Initial Screening',
-  '2. FDD Receipt Acknowledgement',
+  '2. FDD Acknowledgement',
   '3. Corporate Interview',
-  '4. Final Franchise Agreement Sign-off',
+  '4. Final Sign-Off',
 ];
 
+type StageFilter = 'all' | 'In Review' | 'Approved';
+
 export default function FranchisorDashboardPage() {
-  const { token } = useAuth();
+  const { user, token, isAuthenticated, isLoading } = useAuth();
   const [candidates, setCandidates] = useState<TransferCandidate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StageFilter>('all');
 
   useEffect(() => {
     const fetchTransfers = async () => {
-      if (!token) {
+      if (!token || !user || !['franchisor', 'admin'].includes(user.role)) {
         setLoading(false);
         return;
       }
@@ -88,8 +83,10 @@ export default function FranchisorDashboardPage() {
       }
     };
 
-    fetchTransfers();
-  }, [token]);
+    if (!isLoading) {
+      fetchTransfers();
+    }
+  }, [token, user, isLoading]);
 
   const handleAdvanceStage = async (id: string) => {
     try {
@@ -112,7 +109,7 @@ export default function FranchisorDashboardPage() {
         prev.map((c) => ((c._id || c.id) === id ? updated : c))
       );
       setNotification(
-        `Candidate ${updated.candidateName} advanced to Stage ${updated.stage}: ${STAGES[updated.stage - 1]}`
+        `${updated.candidateName} advanced to ${STAGES[updated.stage - 1] || `Stage ${updated.stage}`}.`
       );
       setTimeout(() => setNotification(null), 4000);
     } catch (err: any) {
@@ -120,6 +117,14 @@ export default function FranchisorDashboardPage() {
       setTimeout(() => setNotification(null), 4000);
     }
   };
+
+  const filteredCandidates = useMemo(() => {
+    if (statusFilter === 'all') return candidates;
+    return candidates.filter((c) => c.status === statusFilter);
+  }, [candidates, statusFilter]);
+
+  const inReviewCount = candidates.filter((c) => c.status !== 'Approved').length;
+  const approvedCount = candidates.filter((c) => c.status === 'Approved').length;
 
   const avgLiquidity =
     candidates.length > 0
@@ -135,274 +140,330 @@ export default function FranchisorDashboardPage() {
   );
 
   const escrowTransferFees = candidates.reduce(
-    (sum, c) => sum + (c.listing?.privateData?.franchisorApprovalDetails?.transferFee || 0),
+    (sum, c) =>
+      sum + (c.listing?.privateData?.franchisorApprovalDetails?.transferFee || 0),
     0
   );
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', {
+  const formatCurrency = (val: number) =>
+    new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
       maximumFractionDigits: 0,
     }).format(val);
-  };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* 1. Header */}
-      <PageHeader
-        title="CORPORATE TRANSFER"
-        highlightWord="PIPELINE"
-        subtitle="Manage brand compliance, audit incoming buyer capital, and execute sequential 4-stage transfer approvals across your franchise system."
-        bgImageUrl="/assets/images/hero-corporate-towers.jpg"
+    <div className="min-h-screen bg-folio-bone">
+      <WorkspaceHeader
+        breadcrumbs={[
+          { label: 'Resales', href: '/' },
+          { label: 'Franchisor Portal' },
+        ]}
+        title="Corporate Transfer"
+        highlightWord="Pipeline"
+        subtitle="Audit incoming franchisee liquidity, enforce brand standards, and execute sequential 4-stage transfer sign-offs."
+        tabs={[
+          {
+            label: 'Approval Queue',
+            href: '/franchisor/dashboard',
+            active: true,
+            badge: candidates.length,
+          },
+          {
+            label: 'Active Blind Resales',
+            href: '/#listings-grid',
+          },
+        ]}
+        actions={
+          <Link
+            href="/franchisors"
+            className="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-clearanceInk text-white font-bold text-xs uppercase tracking-wider transition-colors"
+          >
+            Transfer Protocol Overview
+          </Link>
+        }
       />
 
-      {/* Notification Toast */}
-      {notification && (
-        <div className="sticky top-24 z-50 max-w-lg mx-auto my-4 p-4 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xs shadow-2xl flex items-center justify-between animate-in fade-in">
-          <span>{notification}</span>
-          <button onClick={() => setNotification(null)} className="ml-2 font-black">
-            ✕
-          </button>
-        </div>
-      )}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        
-        {/* Metric Cards Ribbon */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-12">
-          <ScrollReveal delayMs={0}>
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between gap-3 h-full">
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Active Store Transfers
-                </span>
-                <p className="font-black text-2xl sm:text-3xl text-slate-900 mt-1">{candidates.length} Candidates</p>
-                <p className="text-[11px] text-emerald-600 font-bold mt-0.5">Brand transfer queue</p>
-              </div>
-              <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
-                <Building className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal delayMs={80}>
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between gap-3 h-full">
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Annual Royalty Protected
-                </span>
-                <p className="font-black text-2xl sm:text-3xl text-emerald-600 mt-1">{formatCurrency(annualRoyaltyProtected)}</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">Recurring system revenues</p>
-              </div>
-              <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold border border-emerald-200">
-                <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal delayMs={160}>
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between gap-3 h-full">
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Average Buyer Liquidity
-                </span>
-                <p className="font-black text-2xl sm:text-3xl text-slate-900 mt-1">{formatCurrency(avgLiquidity)}</p>
-                <p className="text-[11px] text-emerald-600 font-bold mt-0.5">&gt; 30% Asking Price Rule</p>
-              </div>
-              <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
-                <DollarSign className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal delayMs={240}>
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between gap-3 h-full">
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Escrow Transfer Fees
-                </span>
-                <p className="font-black text-2xl sm:text-3xl text-slate-900 mt-1">{formatCurrency(escrowTransferFees)}</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">Guaranteed closing escrow</p>
-              </div>
-              <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-bold">
-                <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-
-        {/* Transfer Pipeline Section */}
-        <ScrollReveal direction="up" delayMs={60}>
-        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-2xl space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3 sm:gap-4">
-            <div>
-              <h3 className="font-black text-xl sm:text-2xl text-slate-900 uppercase tracking-tight">
-                TRANSFER MILESTONE APPROVAL QUEUE
-              </h3>
-            </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-slate-950 text-emerald-400 font-black text-xs uppercase tracking-wider">
-              {candidates.length} Candidates Under Review
-            </span>
+      <WorkspaceAuthGuard
+        isLoading={isLoading}
+        isAuthenticated={isAuthenticated}
+        user={user}
+        allowedRoles={['franchisor', 'admin']}
+        loginRedirect="/franchisor/dashboard"
+        portalName="Franchisor Corporate Transfer Pipeline"
+      >
+        {notification && (
+          <div className="sticky top-20 z-40 max-w-xl mx-4 sm:mx-auto mt-4 p-3.5 rounded-sm bg-folio-vault text-white border border-folio-clearanceInk text-xs font-bold shadow-lg flex items-center justify-between gap-3">
+            <span>{notification}</span>
+            <button
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setNotification(null)}
+              className="text-folio-clearanceInk hover:text-white shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
+        )}
 
-          {/* Candidates Pipeline Cards */}
-          {loading ? (
-            <div className="py-16 text-center space-y-3">
-              <div className="w-10 h-10 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin mx-auto" />
-              <p className="font-black text-xs uppercase tracking-widest text-slate-500">
-                Loading Franchisor Pipeline from Database...
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+          {/* Unified 4-Column Hairline Metrics Strip */}
+          <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-folio-rule tabular-nums">
+            <div className="p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
+                Active Store Transfers
+              </span>
+              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink mt-1">
+                {candidates.length} Candidates
+              </p>
+              <p className="text-xs font-semibold text-folio-clearance mt-1">
+                Brand transfer queue
               </p>
             </div>
-          ) : error ? (
-            <div className="py-12 text-center bg-rose-50 rounded-2xl border border-rose-200 p-6">
-              <AlertCircle className="w-10 h-10 text-rose-400 mx-auto mb-2" />
-              <p className="font-black text-sm text-slate-900 uppercase">Unable to Load Pipeline</p>
-              <p className="text-xs text-slate-600 mt-1">{error}</p>
+
+            <div className="p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
+                Annual Royalty Protected
+              </span>
+              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-clearance mt-1">
+                {formatCurrency(annualRoyaltyProtected)}
+              </p>
+              <p className="text-xs text-folio-inkSoft mt-1">
+                Recurring system revenues
+              </p>
             </div>
-          ) : candidates.length === 0 ? (
-            <div className="py-12 text-center bg-slate-50 rounded-2xl border border-slate-200 p-6">
-              <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <p className="font-black text-sm text-slate-900 uppercase">No Active Transfer Applications</p>
+
+            <div className="p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
+                Average Buyer Liquidity
+              </span>
+              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink mt-1">
+                {formatCurrency(avgLiquidity)}
+              </p>
+              <p className="text-xs font-semibold text-folio-clearance mt-1">
+                Exceeds 30% equity floor
+              </p>
             </div>
-          ) : (
-            <div className="space-y-6">
-              {candidates.map((c, idx) => {
-                const candidateId = c._id || c.id || '';
-                return (
-              <ScrollReveal key={candidateId} delayMs={Math.min(idx, 4) * 80}>
-              <div
-                className="p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500/50 transition-all space-y-5"
-              >
-                {/* Top Info */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-slate-900 text-white">
-                        {c.brand}
-                      </span>
-                      <span className="text-xs text-slate-500 font-bold">
-                        Unit: {c.storeUnit} • {c.region}
-                      </span>
-                    </div>
-                    <h4 className="font-black text-base sm:text-lg text-slate-900 uppercase">
-                      {c.candidateName} —{' '}
-                      <span className="text-slate-500 font-bold">{c.company}</span>
-                    </h4>
-                  </div>
 
-                  {/* Vetting Profiles (Credit Score, Background, Liquidity, Net Worth) */}
-                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="text-[9px] font-black uppercase text-slate-400 block">
-                        Credit Score
-                      </span>
-                      <span className="font-black text-slate-900 text-xs">
-                        {c.creditScore}
-                      </span>
-                    </div>
+            <div className="p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted block">
+                Escrow Transfer Fees
+              </span>
+              <p className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink mt-1">
+                {formatCurrency(escrowTransferFees)}
+              </p>
+              <p className="text-xs text-folio-inkSoft mt-1">
+                Closing fee allocation
+              </p>
+            </div>
+          </div>
 
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="text-[9px] font-black uppercase text-slate-400 block">
-                        Background Check
-                      </span>
-                      <span className="font-black text-emerald-600 text-xs flex items-center gap-1">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                        {c.backgroundCheckStatus}
-                      </span>
-                    </div>
+          {/* Flat Single-Level Approval Queue */}
+          <div className="bg-folio-sheet rounded-md border border-folio-rule shadow-sm overflow-hidden">
+            <div className="p-5 sm:px-6 border-b border-folio-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display font-bold text-lg sm:text-xl text-folio-ink uppercase tracking-tight">
+                  Transfer Milestone Approval Queue
+                </h2>
+                <p className="text-xs text-folio-inkMuted mt-0.5 tabular-nums">
+                  {filteredCandidates.length} candidate{filteredCandidates.length === 1 ? '' : 's'} shown
+                </p>
+              </div>
 
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="text-[9px] font-black uppercase text-slate-400 block">
-                        Liquid Capital
-                      </span>
-                      <span className="font-black text-emerald-600 text-xs">
-                        {formatCurrency(c.liquidCapital)}
-                      </span>
-                    </div>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter transfer candidates">
+                {[
+                  { id: 'all', label: `All (${candidates.length})` },
+                  { id: 'In Review', label: `In Review (${inReviewCount})` },
+                  { id: 'Approved', label: `Approved (${approvedCount})` },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setStatusFilter(opt.id as StageFilter)}
+                    className={`min-h-[34px] px-3 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider border transition-colors ${
+                      statusFilter === opt.id
+                        ? 'bg-folio-vault text-folio-clearanceInk border-folio-vault'
+                        : 'bg-white text-folio-inkSoft border-folio-rule hover:bg-folio-stone'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="text-[9px] font-black uppercase text-slate-400 block">
-                        Audited Net Worth
-                      </span>
-                      <span className="font-black text-slate-900 text-xs">
-                        {formatCurrency(c.netWorth)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+            {loading ? (
+              <div className="py-16 text-center space-y-3">
+                <div className="w-8 h-8 rounded-full border-2 border-folio-clearance border-t-transparent animate-spin mx-auto" />
+                <p className="text-xs font-bold uppercase tracking-wider text-folio-inkMuted">
+                  Loading Franchisor Pipeline...
+                </p>
+              </div>
+            ) : error ? (
+              <div className="p-8 text-center space-y-2">
+                <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
+                <p className="font-bold text-sm text-folio-ink uppercase">Unable to Load Pipeline</p>
+                <p className="text-xs text-folio-inkSoft max-w-md mx-auto">{error}</p>
+              </div>
+            ) : filteredCandidates.length === 0 ? (
+              <div className="p-12 text-center space-y-2">
+                <FileText className="w-9 h-9 text-folio-inkMuted mx-auto" />
+                <p className="font-bold text-sm text-folio-ink uppercase">
+                  No Transfer Applications in View
+                </p>
+                <p className="text-xs text-folio-inkSoft">
+                  Candidate transfer dossiers appear here once an LOI enters corporate brand review.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-folio-rule">
+                {filteredCandidates.map((c) => {
+                  const candidateId = c._id || c.id || '';
+                  const isFullyApproved = c.stage >= 4 && c.status === 'Approved';
 
-                {/* Exact 4-Step State Machine Pipeline */}
-                <div className="pt-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[10px] font-bold">
-                    {STAGES.map((st, idx) => {
-                      const isComplete = c.stage > idx + 1 || (c.stage === 4 && c.status === 'Approved');
-                      const isCurrent = !isComplete && c.stage === idx + 1;
-                      return (
-                        <div
-                          key={idx}
-                          className={`p-3 rounded-xl text-center border transition-all ${
-                            isComplete
-                              ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-black'
-                              : isCurrent
-                              ? 'bg-slate-950 text-emerald-400 border-slate-950 font-black shadow-md'
-                              : 'bg-white text-slate-400 border-slate-200'
+                  return (
+                    <div key={candidateId} className="p-5 sm:p-6 space-y-4">
+                      {/* Header Row */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span className="px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-vault text-white">
+                              {c.brand}
+                            </span>
+                            <span className="text-xs font-semibold text-folio-inkMuted tabular-nums">
+                              Unit {c.storeUnit} · {c.region}
+                            </span>
+                          </div>
+                          <h3 className="font-display font-bold text-base sm:text-lg text-folio-ink uppercase tracking-tight">
+                            {c.candidateName}{' '}
+                            <span className="text-folio-inkMuted font-semibold">
+                              — {c.company}
+                            </span>
+                          </h3>
+                        </div>
+
+                        <span
+                          className={`self-start sm:self-auto px-2.5 py-1 rounded-sm text-xs font-bold uppercase tracking-wider border ${
+                            isFullyApproved
+                              ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/30'
+                              : 'bg-folio-sealSoft text-folio-seal border-folio-seal/30'
                           }`}
                         >
-                          <span className="block truncate">{st}</span>
-                          {isComplete && <span className="text-[9px] uppercase">✓ Completed</span>}
-                          {isCurrent && <span className="text-[9px] uppercase">● Active Gate</span>}
-                          {!isComplete && !isCurrent && <span className="text-[9px] uppercase">○ Pending</span>}
+                          {c.status}
+                        </span>
+                      </div>
+
+                      {/* Hairline Qualification Row */}
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-folio-rule border border-folio-rule rounded-sm overflow-hidden tabular-nums">
+                        <div className="px-4 py-3 bg-folio-bone">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-folio-inkMuted block">
+                            Credit Score
+                          </span>
+                          <span className="font-mono font-bold text-sm text-folio-ink mt-0.5 block">
+                            {c.creditScore}
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                        <div className="px-4 py-3 bg-folio-bone">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-folio-inkMuted block">
+                            Background Check
+                          </span>
+                          <span className="font-bold text-sm text-folio-clearance mt-0.5 inline-flex items-center gap-1">
+                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                            <span>{c.backgroundCheckStatus}</span>
+                          </span>
+                        </div>
+                        <div className="px-4 py-3 bg-folio-bone">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-folio-inkMuted block">
+                            Liquid Capital
+                          </span>
+                          <span className="font-mono font-bold text-sm text-folio-clearance mt-0.5 block">
+                            {formatCurrency(c.liquidCapital)}
+                          </span>
+                        </div>
+                        <div className="px-4 py-3 bg-folio-bone">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-folio-inkMuted block">
+                            Audited Net Worth
+                          </span>
+                          <span className="font-mono font-bold text-sm text-folio-ink mt-0.5 block">
+                            {formatCurrency(c.netWorth)}
+                          </span>
+                        </div>
+                      </div>
 
-                {/* Bottom Action Controls */}
-                <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
-                    <Clock className="w-4 h-4 text-emerald-500" />
-                    <span>Current Stage: {STAGES[c.stage - 1]}</span>
-                  </div>
+                      {/* 4-Stage Sequential Gate Stepper */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                        {STAGES.map((st, idx) => {
+                          const isComplete = c.stage > idx + 1 || isFullyApproved;
+                          const isCurrent = !isComplete && c.stage === idx + 1;
+                          return (
+                            <div
+                              key={idx}
+                              className={`px-3 py-2.5 rounded-sm border flex items-center justify-between gap-2 transition-colors ${
+                                isComplete
+                                  ? 'bg-folio-clearanceSoft text-folio-clearance border-folio-clearance/35 font-bold'
+                                  : isCurrent
+                                  ? 'bg-folio-vault text-folio-clearanceInk border-folio-vault font-bold'
+                                  : 'bg-white text-folio-inkMuted border-folio-rule font-medium'
+                              }`}
+                            >
+                              <span className="truncate">{st}</span>
+                              {isComplete ? (
+                                <Check className="w-3.5 h-3.5 shrink-0 stroke-[2.5]" />
+                              ) : isCurrent ? (
+                                <Clock className="w-3.5 h-3.5 shrink-0" />
+                              ) : (
+                                <Circle className="w-3 h-3 shrink-0 opacity-50" />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
 
-                  <div className="w-full sm:w-auto flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleAdvanceStage(candidateId)}
-                      disabled={c.stage >= 4 && c.status === 'Approved'}
-                      className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-md flex items-center gap-1.5"
-                    >
-                      {c.stage === 3 ? (
-                        <>
-                          <FileCheck className="w-3.5 h-3.5 stroke-[2.5]" />
-                          <span>Issue Final Brand Transfer Sign-off</span>
-                        </>
-                      ) : c.stage >= 4 ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          <span>Transfer Fully Approved</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Advance to Stage {c.stage + 1}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
+                      {/* Footer Action Bar */}
+                      <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-folio-inkSoft">
+                          <Clock className="w-4 h-4 text-folio-clearance shrink-0" />
+                          <span>
+                            Current Gate: {STAGES[c.stage - 1] || `Stage ${c.stage}`}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleAdvanceStage(candidateId)}
+                          disabled={isFullyApproved}
+                          className={`w-full sm:w-auto min-h-[40px] justify-center px-4 py-2 rounded-sm font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 ${
+                            isFullyApproved
+                              ? 'bg-folio-stone text-folio-inkMuted border border-folio-rule cursor-default'
+                              : 'bg-atrium-cta text-white shadow-sm'
+                          }`}
+                        >
+                          {c.stage === 3 ? (
+                            <>
+                              <FileCheck className="w-3.5 h-3.5" />
+                              <span>Issue Final Brand Sign-Off</span>
+                            </>
+                          ) : isFullyApproved ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Transfer Approved</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Advance to Stage {c.stage + 1}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              </ScrollReveal>
-              );
-              })}
-            </div>
-          )}
-
+            )}
+          </div>
         </div>
-        </ScrollReveal>
-
-      </div>
+      </WorkspaceAuthGuard>
     </div>
   );
 }

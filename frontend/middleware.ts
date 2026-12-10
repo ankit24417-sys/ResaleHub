@@ -10,6 +10,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/listings/') ||
     pathname.startsWith('/seller/') ||
     pathname.startsWith('/franchisor/') ||
+    pathname.startsWith('/consultant/') ||
     pathname.startsWith('/dashboard/');
 
   // If attempting to access a protected route without a valid token cookie
@@ -27,6 +28,7 @@ export const config = {
     '/listings/:path*',
     '/seller/:path*',
     '/franchisor/:path*',
+    '/consultant/:path*',
     '/dashboard/:path*',
   ],
 };

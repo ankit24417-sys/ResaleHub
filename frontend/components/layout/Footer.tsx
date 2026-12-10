@@ -97,7 +97,7 @@ export const Footer = () => {
 
         {/* Regulatory Disclaimers & Copyright */}
         <div className="mt-8 pt-6 md:mt-10 md:pt-8 border-t border-folio-vaultRule text-xs text-folio-vaultMuted space-y-4">
-          <p className="leading-relaxed">
+          <p className="leading-relaxed max-w-[75ch]">
             <strong className="text-white">Brokerage &amp; Compliance Disclaimer:</strong> ResaleHub is a specialized commercial M&amp;A marketing and transaction platform. All franchise listing summaries and teaser financials are provided by sellers and certified by third-party accountants. Prospective buyers must execute a binding Non-Disclosure Agreement (NDA) and conduct independent accounting, operational, and legal due diligence before making any purchase commitment. All brand trademarks (e.g. Jersey Mike&apos;s, Anytime Fitness, AAMCO) are the proprietary property of their respective franchisors.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 text-center sm:text-left">

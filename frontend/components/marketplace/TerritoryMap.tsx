@@ -7,6 +7,7 @@ interface TerritoryMapProps {
   region: string;
   brandName?: string;
   coordinates?: number[][][];
+  embedded?: boolean;
 }
 
 const DEFAULT_POLYGON: number[][] = [
@@ -45,13 +46,12 @@ function projectPolygonToSvg(ring: number[][]) {
     maxExtent = Math.max(maxExtent, Math.abs(pt.x), Math.abs(pt.y));
   }
 
-  // Fit inside SVG viewBox 400x240 centered at (200, 120)
   const scale = 74 / maxExtent;
   const svgPoints = offsets
     .map((pt) => `${(200 + pt.x * scale).toFixed(1)},${(120 - pt.y * scale).toFixed(1)}`)
     .join(' ');
 
-  const spanKm = ((maxExtent * 2 * 111.32)).toFixed(1);
+  const spanKm = (maxExtent * 2 * 111.32).toFixed(1);
 
   return {
     svgPoints,
@@ -66,109 +66,112 @@ export const TerritoryMap = ({
   region,
   brandName = 'Confidential Franchise',
   coordinates,
+  embedded = false,
 }: TerritoryMapProps) => {
   const projected = useMemo(() => {
-    const outerRing = coordinates?.[0] && coordinates[0].length >= 3
-      ? coordinates[0]
-      : DEFAULT_POLYGON;
+    const outerRing =
+      coordinates?.[0] && coordinates[0].length >= 3
+        ? coordinates[0]
+        : DEFAULT_POLYGON;
     return projectPolygonToSvg(outerRing);
   }, [coordinates]);
 
-  const formattedLat = `${Math.abs(projected.centroidLat).toFixed(4)}° ${projected.centroidLat >= 0 ? 'N' : 'S'}`;
-  const formattedLng = `${Math.abs(projected.centroidLng).toFixed(4)}° ${projected.centroidLng >= 0 ? 'E' : 'W'}`;
+  const formattedLat = `${Math.abs(projected.centroidLat).toFixed(4)}° ${
+    projected.centroidLat >= 0 ? 'N' : 'S'
+  }`;
+  const formattedLng = `${Math.abs(projected.centroidLng).toFixed(4)}° ${
+    projected.centroidLng >= 0 ? 'E' : 'W'
+  }`;
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
-        <div>
-          <h3 className="font-black text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
-            GEOJSON SPATIAL BOUNDARY
-          </h3>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <Shield className="w-3 h-3 shrink-0" />
-            {brandName} Protected Rights
-          </span>
-        </div>
+    <div
+      className={
+        embedded
+          ? 'pt-4 border-t border-folio-ruleMuted space-y-4'
+          : 'bg-folio-sheet rounded-md p-5 sm:p-6 border border-folio-rule shadow-sm space-y-4'
+      }
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-folio-ruleMuted gap-2">
+        <h3 className="font-display font-bold text-base sm:text-lg text-folio-ink uppercase tracking-tight">
+          GeoJSON Spatial Boundary
+        </h3>
+        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-bold uppercase tracking-wider bg-folio-clearanceSoft text-folio-clearance border border-folio-clearance/25">
+          <Shield className="w-3.5 h-3.5 shrink-0" />
+          <span>{brandName} Protected Rights</span>
+        </span>
       </div>
 
-      {/* Styled Spatial Territory Map Container */}
-      <div className="relative min-h-[18rem] sm:min-h-[20rem] w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex flex-col justify-between gap-3 p-4 sm:p-6">
-        {/* Subtle Map Grid Pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#3341551a_1px,transparent_1px),linear-gradient(to_bottom,#3341551a_1px,transparent_1px)] bg-[size:2rem_2rem] pointer-events-none" />
+      {/* Institutional Deep-Navy Spatial Territory Viewport */}
+      <div className="relative min-h-[17rem] sm:min-h-[19rem] w-full rounded-sm overflow-hidden bg-folio-vault border border-folio-vaultRule flex flex-col justify-between gap-3 p-4 sm:p-5">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1E2F5955_1px,transparent_1px),linear-gradient(to_bottom,#1E2F5955_1px,transparent_1px)] bg-[size:2rem_2rem] pointer-events-none" />
 
-        {/* Dynamic GeoJSON SVG Polygon Overlay */}
         <svg
           className="absolute inset-0 w-full h-full pointer-events-none"
           viewBox="0 0 400 240"
           preserveAspectRatio="xMidYMid meet"
         >
-          <defs>
-            <linearGradient id="territoryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#059669" stopOpacity="0.15" />
-            </linearGradient>
-          </defs>
           <circle
             cx="200"
             cy="120"
             r="92"
             fill="none"
-            stroke="#10b981"
-            strokeOpacity="0.25"
-            strokeWidth="1.2"
+            stroke="#34D399"
+            strokeOpacity="0.22"
+            strokeWidth="1"
             strokeDasharray="4,4"
           />
           <polygon
             points={projected.svgPoints}
-            fill="url(#territoryGrad)"
-            stroke="#10b981"
-            strokeWidth="2.5"
+            fill="#0B6850"
+            fillOpacity="0.28"
+            stroke="#34D399"
+            strokeWidth="2"
             strokeDasharray="6,4"
           />
-          <circle cx="200" cy="120" r="7" fill="#10b981" />
-          <circle cx="200" cy="120" r="16" fill="#10b981" fillOpacity="0.25" className="animate-ping" />
+          <circle cx="200" cy="120" r="6" fill="#34D399" />
+          <circle cx="200" cy="120" r="12" fill="none" stroke="#34D399" strokeOpacity="0.4" strokeWidth="1.5" />
         </svg>
 
-        {/* Top Info Overlay */}
+        {/* Top Coordinates Summary */}
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="bg-slate-900/90 backdrop-blur-md px-3 sm:px-3.5 py-2 rounded-xl border border-slate-800 text-xs">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">
+          <div className="bg-folio-vaultSurface/95 px-3 py-2 rounded-sm border border-folio-vaultRule text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-folio-vaultMuted block">
               Market Corridor
             </span>
             <p className="font-bold text-white flex items-center gap-1.5 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              {region}
+              <MapPin className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
+              <span>{region}</span>
             </p>
           </div>
 
-          <div className="bg-slate-900/90 backdrop-blur-md px-3 sm:px-3.5 py-2 rounded-xl border border-slate-800 sm:text-right text-xs">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">
-              Boundary Type
+          <div className="bg-folio-vaultSurface/95 px-3 py-2 rounded-sm border border-folio-vaultRule sm:text-right text-xs tabular-nums">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-folio-vaultMuted block">
+              Boundary Specification
             </span>
-            <p className="font-bold text-emerald-400 flex items-center gap-1 sm:justify-end mt-0.5">
+            <p className="font-bold text-folio-clearanceInk flex items-center gap-1.5 sm:justify-end mt-0.5">
               <Layers className="w-3.5 h-3.5 shrink-0" />
-              GeoJSON 2dsphere ({projected.vertexCount} pts)
+              <span>GeoJSON 2dsphere ({projected.vertexCount} pts)</span>
             </p>
           </div>
         </div>
 
-        {/* Center Target Indicator */}
         <div className="relative z-10 text-center pointer-events-none">
-          <div className="inline-block bg-slate-950/90 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-full border border-emerald-500/40 shadow-lg text-[10px] sm:text-[11px] font-bold text-slate-200">
-            Store Location & Protected Non-Compete Buffer (~{projected.spanKm} km span)
-          </div>
+          <span className="inline-block bg-folio-vault/95 px-3 py-1.5 rounded-sm border border-folio-clearanceInk/40 text-xs font-semibold text-white tabular-nums">
+            Protected Non-Compete Buffer (~{projected.spanKm} km span)
+          </span>
         </div>
 
-        {/* Bottom Coordinates Strip */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/80 gap-2">
-          <span>Centroid: {formattedLat}, {formattedLng}</span>
-          <span className="text-emerald-400 font-bold">100% Exclusivity Guaranteed by Franchisor</span>
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono text-folio-vaultMuted pt-2 border-t border-folio-vaultRule gap-1.5 tabular-nums">
+          <span>
+            Centroid: {formattedLat}, {formattedLng}
+          </span>
+          <span className="text-folio-clearanceInk font-semibold">
+            Exclusive Operating Territory Protected
+          </span>
         </div>
       </div>
 
-      <p className="text-xs text-slate-500 leading-relaxed font-normal">
+      <p className="text-xs text-folio-inkSoft leading-relaxed max-w-[70ch]">
         The franchisor covenants that no other franchise unit, corporate outlet, or ghost kitchen delivery hub will be licensed within this demarcated boundary for the duration of the 10-year franchise term.
       </p>
     </div>
