@@ -58,7 +58,7 @@ export const Footer = () => {
           <div className="space-y-3 md:space-y-4 max-w-md">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
               <img
-                src="/assets/images/logo.png"
+                src="/assets/images/logo.png?v=2"
                 alt="ResaleHub Logo"
                 width={26}
                 height={26}

@@ -170,7 +170,7 @@ ResaleHub preserves full-bleed background photography at `opacity-100` behind un
 
 ## Layout
 
-Pages open with full-viewport `hero-viewport-height` photographic banners framing headline, concise subtitle lines, and primary actions—followed cleanly on `max-w-7xl px-4 sm:px-6 lg:px-8` containers by `SearchFilters`, `3-6-3` horizontal dossier rows (`ListingTeaserCard`), skyscraper-backed confidentiality ledgers (`hero-corporate-towers.jpg`), `3-col` ecosystem directories, `gap-px` pipeline matrices, and closing CTAs above the `#08142C` Footer. All elements default to `opacity: 1` for instant first paint and capture integrity without horizontal overflow at `390px`.
+The landing route `/` opens on a full-bleed photographic banner framing the `ONE PLATFORM. EVERY RESALE.` tagline, uppercase `THE INSTITUTIONAL PLATFORM FOR FRANCHISE RESALES` headline (`#FBBF24` Sovereign Gold highlight matching `Hub`), dual entry actions, inline Franchisor & Consultant routing prompts, and an anchored 4-column Authority KPI strip (`$140M+`, `100%`, `1,250+`, `64 Days`), followed on `max-w-7xl px-4 sm:px-6 lg:px-8` containers by the What Is ResaleHub split, 2×2 Stakeholder Grid, 3-Pillar Architecture cards, 2-column photo-top Buyer/Seller tools, Asymmetric Franchisor Governance split, Embedded `SearchFilters` + `ListingTeaserCard` dossiers, and 8-question Exclusive FAQ Accordion above the `#08142C` Footer. Subpages open with full-viewport `hero-viewport-height` sector banners. All sections default to `opacity: 1` for instant first paint and capture integrity without horizontal overflow at `390px`.
 
 ## Motion & Choreography
 

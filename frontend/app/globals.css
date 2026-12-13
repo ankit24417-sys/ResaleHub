@@ -109,8 +109,8 @@
 
 @keyframes panelFadeIn {
   from {
-    opacity: 0.6;
-    transform: translate3d(0, 6px, 0);
+    opacity: 0.98;
+    transform: translate3d(0, -6px, 0);
   }
   to {
     opacity: 1;
@@ -150,9 +150,12 @@
 
   .hero-entrance,
   .hero-entrance-1,
-  .hero-entrance-2,
-  .panel-reveal {
+  .hero-entrance-2 {
     animation: panelFadeSimple 160ms ease-out both;
+  }
+
+  .panel-reveal {
+    animation: none;
   }
 
   .transition-transform {
@@ -180,6 +183,10 @@ body {
   .hero-viewport-height {
     min-height: calc(100vh - 4rem);
     min-height: calc(100dvh - 4rem);
+  }
+  .mobile-nav-drawer {
+    max-height: calc(100vh - 4rem);
+    max-height: calc(100dvh - 4rem);
   }
 }
 

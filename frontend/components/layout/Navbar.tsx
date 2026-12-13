@@ -217,12 +217,12 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-folio-vault border-b border-folio-goldBorder/35 shadow-md">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 h-14 sm:h-16">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-5 xl:px-8">
+        <div className="flex items-center justify-between gap-2 xl:gap-3 h-14 sm:h-16">
           {/* Brand Logo */}
-          <Link href="/" className="inline-flex items-center gap-2.5 group shrink-0">
+          <Link href="/" className="inline-flex items-center gap-2 sm:gap-2.5 group shrink-0">
             <img
-              src="/assets/images/logo.png"
+              src="/assets/images/logo.png?v=2"
               alt="ResaleHub Logo"
               width={26}
               height={26}
@@ -234,11 +234,11 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation & Auth */}
-          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
+          <div className="hidden lg:flex items-center gap-2.5 xl:gap-6 min-w-0">
             <nav
               ref={navContainerRef}
               aria-label="Primary Navigation"
-              className="flex items-center gap-3.5 xl:gap-5"
+              className="flex items-center gap-2.5 xl:gap-5"
             >
               {NAV_MENU.map((item) => {
                 const active = isActive(item.href);
@@ -250,7 +250,7 @@ export const Navbar = () => {
                       key={item.id}
                       href={item.href}
                       onClick={() => setOpenNavId(null)}
-                      className={`relative py-5 text-[11px] xl:text-xs font-bold uppercase tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
+                      className={`relative py-5 text-[11px] xl:text-xs font-bold uppercase tracking-[0.04em] xl:tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
                         active
                           ? 'text-folio-goldInk'
                           : 'text-folio-vaultMuted hover:text-white'
@@ -272,7 +272,7 @@ export const Navbar = () => {
                       aria-haspopup="menu"
                       aria-label={`${item.label} menu`}
                       onClick={() => setOpenNavId(isOpen ? null : item.id)}
-                      className={`relative py-5 inline-flex items-center gap-1 text-[11px] xl:text-xs font-bold uppercase tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
+                      className={`relative py-5 inline-flex items-center gap-0.5 xl:gap-1 text-[11px] xl:text-xs font-bold uppercase tracking-[0.04em] xl:tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
                         active || isOpen
                           ? 'text-folio-goldInk'
                           : 'text-folio-vaultMuted hover:text-white'
@@ -318,12 +318,12 @@ export const Navbar = () => {
               })}
             </nav>
 
-            <div className="flex items-center gap-2.5 pl-3.5 xl:pl-5 border-l border-folio-vaultRule">
+            <div className="flex items-center gap-2 xl:gap-2.5 pl-2.5 xl:pl-5 border-l border-folio-vaultRule shrink-0">
               {isAuthenticated && user ? (
                 <div className="flex items-center gap-2">
                   <Link
                     href={getWorkspaceHomeForRole(user.role)}
-                    className="inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.07em] whitespace-nowrap transition-colors shadow-sm"
+                    className="inline-flex items-center justify-center min-h-[36px] px-2.5 xl:px-3 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.04em] xl:tracking-[0.07em] whitespace-nowrap transition-colors shadow-sm"
                   >
                     {getWorkspaceLabelForRole(user.role)}
                   </Link>
@@ -333,12 +333,13 @@ export const Navbar = () => {
                       type="button"
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                       aria-expanded={userDropdownOpen}
-                      className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-sm border border-folio-vaultRule hover:border-folio-clearanceInk bg-folio-vaultSurface/80 transition-colors"
+                      aria-label={`${user.name} account menu`}
+                      className="flex items-center gap-1.5 xl:gap-2 pl-1.5 pr-2 xl:pl-2 xl:pr-3 py-1.5 rounded-sm border border-folio-vaultRule hover:border-folio-clearanceInk bg-folio-vaultSurface/80 transition-colors"
                     >
-                      <div className="w-7 h-7 rounded-sm bg-folio-vault border border-folio-goldBorder/50 text-folio-goldInk flex items-center justify-center font-bold text-xs uppercase">
+                      <div className="w-7 h-7 rounded-sm bg-folio-vault border border-folio-goldBorder/50 text-folio-goldInk flex items-center justify-center font-bold text-xs uppercase shrink-0">
                         {user.name.charAt(0)}
                       </div>
-                      <div className="text-left">
+                      <div className="hidden xl:block text-left">
                         <p className="text-xs font-bold text-white leading-tight truncate max-w-[96px]">
                           {user.name.split(' ')[0]}
                         </p>
@@ -346,7 +347,7 @@ export const Navbar = () => {
                           {user.role}
                         </span>
                       </div>
-                      <ChevronDown className="w-3.5 h-3.5 text-folio-vaultMuted" />
+                      <ChevronDown className="w-3.5 h-3.5 text-folio-vaultMuted shrink-0" />
                     </button>
 
                     {userDropdownOpen && (
@@ -458,13 +459,13 @@ export const Navbar = () => {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/login"
-                    className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-xs uppercase tracking-[0.08em] whitespace-nowrap transition-colors"
+                    className="inline-flex items-center justify-center min-h-[36px] px-3 xl:px-3.5 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap transition-colors"
                   >
                     Login
                   </Link>
                   <Link
                     href="/signup"
-                    className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
+                    className="inline-flex items-center justify-center min-h-[36px] px-3 xl:px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
                   >
                     Sign Up
                   </Link>
@@ -509,7 +510,7 @@ export const Navbar = () => {
 
       {/* Mobile Navigation Drawer with Horizontal Drill-Down */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-folio-vaultRule bg-folio-vault px-4 pt-4 pb-6 space-y-4 shadow-2xl mobile-nav-drawer overflow-y-auto overscroll-contain panel-reveal">
+        <div className="lg:hidden absolute left-0 right-0 top-full z-50 border-t border-b border-folio-goldBorder/35 bg-folio-vault px-4 pt-4 pb-6 space-y-4 shadow-2xl mobile-nav-drawer overflow-y-auto overscroll-contain panel-reveal">
           {!activeMobileGroup ? (
             <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
               {NAV_MENU.map((item) => {
