@@ -21,7 +21,9 @@ import {
   Briefcase,
   Calculator,
   BookOpen,
+  Download,
 } from 'lucide-react';
+import { InstallAppModal } from './InstallAppModal';
 
 interface NavSubItem {
   label: string;
@@ -155,6 +157,7 @@ export const Navbar = () => {
   const [mobileDrillId, setMobileDrillId] = useState<string | null>(null);
   const [openNavId, setOpenNavId] = useState<string | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
 
   const navContainerRef = useRef<HTMLElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -180,6 +183,7 @@ export const Navbar = () => {
     setOpenNavId(null);
     setMobileMenuOpen(false);
     setMobileDrillId(null);
+    setInstallModalOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -216,6 +220,7 @@ export const Navbar = () => {
   const activeMobileGroup = NAV_MENU.find((item) => item.id === mobileDrillId);
 
   return (
+    <>
     <header className="sticky top-0 z-50 w-full bg-folio-vault border-b border-folio-goldBorder/35 shadow-md">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-5 xl:px-8">
         <div className="flex items-center justify-between gap-2 xl:gap-3 h-14 sm:h-16">
@@ -463,12 +468,14 @@ export const Navbar = () => {
                   >
                     Login
                   </Link>
-                  <Link
-                    href="/signup"
-                    className="inline-flex items-center justify-center min-h-[36px] px-3 xl:px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
+                  <button
+                    type="button"
+                    onClick={() => setInstallModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 xl:px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
                   >
-                    Sign Up
-                  </Link>
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    <span>Install App</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -484,12 +491,14 @@ export const Navbar = () => {
                 >
                   Login
                 </Link>
-                <Link
-                  href="/signup"
-                  className="hidden min-[480px]:inline-flex items-center justify-center min-h-[36px] px-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider shadow-sm"
+                <button
+                  type="button"
+                  onClick={() => setInstallModalOpen(true)}
+                  className="hidden min-[440px]:inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider shadow-sm whitespace-nowrap"
                 >
-                  Sign Up
-                </Link>
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Install App</span>
+                </button>
               </div>
             )}
             <button
@@ -676,18 +685,28 @@ export const Navbar = () => {
                 >
                   Login
                 </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center min-h-[42px] rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setMobileDrillId(null);
+                    setInstallModalOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
                 >
-                  Sign Up
-                </Link>
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Install App</span>
+                </button>
               </div>
             )}
           </div>
         </div>
       )}
     </header>
+    <InstallAppModal
+      isOpen={installModalOpen}
+      onClose={() => setInstallModalOpen(false)}
+    />
+    </>
   );
 };
