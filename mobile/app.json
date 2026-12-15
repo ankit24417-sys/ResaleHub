@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "ResaleHub",
+    "slug": "resalehub-mobile",
+    "scheme": "resalehub",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.resalehub.app",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Confirm your identity via Face ID before executing legally binding franchise NDAs and accessing Virtual Data Rooms."
+      }
+    },
+    "android": {
+      "package": "com.resalehub.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#08142C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow ResaleHub to verify identity before signing NDAs."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

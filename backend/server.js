@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
@@ -12,6 +14,8 @@ import transferRoutes from './routes/transferRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -46,6 +50,14 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Expose local brand & listing photography so mobile clients resolve relative /assets/images/* URLs directly
+app.use(
+  '/assets/images',
+  express.static(path.resolve(__dirname, '../frontend/assets/images'), {
+    maxAge: process.env.NODE_ENV === 'production' ? '7d' : '0',
+  })
+);
 
 // Root status route
 app.get('/', (req, res) => {
