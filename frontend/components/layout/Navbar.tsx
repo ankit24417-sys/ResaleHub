@@ -326,12 +326,23 @@ export const Navbar = () => {
             <div className="flex items-center gap-2 xl:gap-2.5 pl-2.5 xl:pl-5 border-l border-folio-vaultRule shrink-0">
               {isAuthenticated && user ? (
                 <div className="flex items-center gap-2">
-                  <Link
-                    href={getWorkspaceHomeForRole(user.role)}
-                    className="inline-flex items-center justify-center min-h-[36px] px-2.5 xl:px-3 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.04em] xl:tracking-[0.07em] whitespace-nowrap transition-colors shadow-sm"
+                  {user.role !== 'buyer' && (
+                    <Link
+                      href={getWorkspaceHomeForRole(user.role)}
+                      className="inline-flex items-center justify-center h-[36px] px-2.5 xl:px-3.5 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap transition-colors"
+                    >
+                      {getWorkspaceLabelForRole(user.role)}
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setInstallModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 h-[36px] px-2.5 xl:px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
                   >
-                    {getWorkspaceLabelForRole(user.role)}
-                  </Link>
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    <span>Install App</span>
+                  </button>
 
                   <div className="relative" ref={userDropdownRef}>
                     <button
@@ -339,19 +350,14 @@ export const Navbar = () => {
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                       aria-expanded={userDropdownOpen}
                       aria-label={`${user.name} account menu`}
-                      className="flex items-center gap-1.5 xl:gap-2 pl-1.5 pr-2 xl:pl-2 xl:pr-3 py-1.5 rounded-sm border border-folio-vaultRule hover:border-folio-clearanceInk bg-folio-vaultSurface/80 transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 h-[36px] px-2.5 xl:px-3.5 rounded-sm border border-white/25 hover:border-folio-clearanceInk bg-folio-vaultSurface/80 text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap transition-colors"
                     >
-                      <div className="w-7 h-7 rounded-sm bg-folio-vault border border-folio-goldBorder/50 text-folio-goldInk flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                      <span className="w-5 h-5 rounded-sm bg-folio-vault border border-folio-goldBorder/50 text-folio-goldInk flex items-center justify-center font-bold text-[11px] uppercase shrink-0">
                         {user.name.charAt(0)}
-                      </div>
-                      <div className="hidden xl:block text-left">
-                        <p className="text-xs font-bold text-white leading-tight truncate max-w-[96px]">
-                          {user.name.split(' ')[0]}
-                        </p>
-                        <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-folio-clearanceInk leading-none">
-                          {user.role}
-                        </span>
-                      </div>
+                      </span>
+                      <span className="truncate max-w-[80px] leading-none">
+                        {user.name.split(' ')[0]}
+                      </span>
                       <ChevronDown className="w-3.5 h-3.5 text-folio-vaultMuted shrink-0" />
                     </button>
 
@@ -464,14 +470,14 @@ export const Navbar = () => {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/login"
-                    className="inline-flex items-center justify-center min-h-[36px] px-3 xl:px-3.5 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap transition-colors"
+                    className="inline-flex items-center justify-center h-[36px] px-3 xl:px-3.5 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap transition-colors"
                   >
                     Login
                   </Link>
                   <button
                     type="button"
                     onClick={() => setInstallModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 xl:px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
+                    className="inline-flex items-center justify-center gap-1.5 h-[36px] px-3 xl:px-3.5 rounded-sm bg-atrium-cta text-white font-bold text-[11px] xl:text-xs uppercase tracking-[0.06em] xl:tracking-[0.08em] whitespace-nowrap shadow-sm transition-all"
                   >
                     <Download className="w-3.5 h-3.5 shrink-0" />
                     <span>Install App</span>
@@ -484,23 +490,21 @@ export const Navbar = () => {
           {/* Mobile Controls */}
           <div className="flex lg:hidden items-center gap-2 shrink-0">
             {!isAuthenticated && (
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center min-h-[36px] px-3 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-xs uppercase tracking-wider"
-                >
-                  Login
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setInstallModalOpen(true)}
-                  className="hidden min-[440px]:inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider shadow-sm whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5 shrink-0" />
-                  <span>Install App</span>
-                </button>
-              </div>
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center h-[36px] px-3 rounded-sm border border-white/25 text-white hover:bg-white/10 font-bold text-xs uppercase tracking-wider"
+              >
+                Login
+              </Link>
             )}
+            <button
+              type="button"
+              onClick={() => setInstallModalOpen(true)}
+              className="hidden min-[440px]:inline-flex items-center justify-center gap-1.5 h-[36px] px-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider shadow-sm whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>Install App</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -668,6 +672,18 @@ export const Navbar = () => {
                     </Link>
                   </div>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setMobileDrillId(null);
+                    setInstallModalOpen(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 min-h-[42px] rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Install App</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleSignOut}
