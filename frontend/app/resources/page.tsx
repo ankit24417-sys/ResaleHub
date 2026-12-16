@@ -68,7 +68,7 @@ export default function ResourcesPage() {
   return (
     <div className="bg-stone-50 text-slate-900">
       {/* 1. Dark Photographic Hero */}
-      <section className="relative overflow-hidden bg-slate-950 text-white py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-slate-950 text-white py-14 lg:py-20">
         <img
           src="/assets/images/hero-resources-research.jpg"
           alt="Institutional franchise research and M&A documentation library"
@@ -122,7 +122,7 @@ export default function ResourcesPage() {
       )}
 
       {/* 2. Downloadable Guides & Reports */}
-      <section id="resources-guides" className="scroll-mt-20 py-20 lg:py-28 bg-stone-50">
+      <section id="resources-guides" className="scroll-mt-20 py-14 lg:py-20 bg-stone-50">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-12">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
@@ -175,7 +175,7 @@ export default function ResourcesPage() {
       {/* 3. Digital NDA Specification */}
       <section
         id="nda-terms"
-        className="scroll-mt-20 bg-slate-950 text-white py-20 lg:py-28"
+        className="scroll-mt-20 bg-slate-950 text-white py-14 lg:py-20"
       >
         <div id="vdr" className="scroll-mt-20" />
         <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -256,18 +256,21 @@ export default function ResourcesPage() {
       </section>
 
       {/* 4. Legal Transfer FAQ */}
-      <section id="faq" className="scroll-mt-20 py-20 lg:py-28 bg-white">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <div className="mb-10">
+      <section id="faq" className="scroll-mt-20 py-14 lg:py-20 bg-white">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-28">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
               Legal &amp; Tax Reference
             </p>
-            <h2 className="font-heading rh-rise mt-4 text-3xl sm:text-4xl font-semibold tracking-tight">
+            <h2 className="font-heading rh-rise mt-4 text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
               Legal transfer <span className="text-amber-600">documentation FAQ</span>
             </h2>
+            <p className="mt-5 leading-relaxed text-slate-600">
+              Key asset purchase, commercial lease assignment, and FDD Item 19 diligence checkpoints reviewed prior to closing.
+            </p>
           </div>
 
-          <div className="flex flex-col divide-y divide-slate-200 border-y border-slate-200">
+          <div className="lg:col-span-8 flex flex-col divide-y divide-slate-200 border-y border-slate-200">
             <details className="rh-faq group py-6" open>
               <summary className="flex cursor-pointer list-none items-start justify-between gap-6">
                 <span className="font-heading text-lg font-medium text-slate-900">

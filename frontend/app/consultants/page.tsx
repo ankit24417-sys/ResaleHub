@@ -49,7 +49,7 @@ export default function ConsultantsPage() {
   return (
     <div className="bg-stone-50 text-slate-900">
       {/* 1. Hero */}
-      <section className="relative overflow-hidden bg-slate-950 text-white py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-slate-950 text-white py-14 lg:py-20">
         <img
           src="/assets/images/hero-consultants-advisory.jpg"
           alt="Senior M&A franchise consultants collaborating in executive boardroom"
@@ -128,7 +128,7 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 2. Value Propositions */}
-      <section id="coop-model" className="py-20 lg:py-28 bg-stone-50">
+      <section id="coop-model" className="py-14 lg:py-20 bg-stone-50">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7">
@@ -186,7 +186,7 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 3. Commission Split Table */}
-      <section id="splits" className="py-20 lg:py-28 bg-white border-y border-slate-200">
+      <section id="splits" className="py-14 lg:py-20 bg-white border-y border-slate-200">
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <div className="mb-10">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
@@ -241,7 +241,7 @@ export default function ConsultantsPage() {
       </section>
 
       {/* 4. Advisor Registration */}
-      <section id="register" className="py-20 lg:py-28 bg-stone-50">
+      <section id="register" className="py-14 lg:py-20 bg-stone-50">
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
             <div className="mb-8 pb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

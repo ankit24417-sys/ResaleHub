@@ -37,7 +37,7 @@ export default function SellersPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/40" />
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 py-20 lg:py-28">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7">
               <p className="inline-flex items-center gap-3 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
@@ -144,10 +144,10 @@ export default function SellersPage() {
       </section>
 
       {/* 2. Valuation Lens, 5-Step Listing Studio & Privacy Shields */}
-      <section id="valuation-and-listing" className="bg-stone-50 py-20 lg:py-28">
+      <section id="valuation-and-listing" className="bg-stone-50 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
                 Prepare the right story
               </p>
@@ -333,7 +333,7 @@ export default function SellersPage() {
       </section>
 
       {/* 3. 90-Day Exit Roadmap + Purchase Offers Console */}
-      <section id="exit-roadmap" className="border-y border-slate-200 bg-white py-20 lg:py-28">
+      <section id="exit-roadmap" className="border-y border-slate-200 bg-white py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div className="lg:col-span-7">
@@ -349,9 +349,9 @@ export default function SellersPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 flex flex-col gap-4">
-              <article className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+              <article className="flex-1 grid grid-cols-1 sm:grid-cols-[7rem_1fr] items-center gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-amber-700">
                     Days 01–30
@@ -366,7 +366,7 @@ export default function SellersPage() {
                 </div>
               </article>
 
-              <article className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
+              <article className="flex-1 grid grid-cols-1 sm:grid-cols-[7rem_1fr] items-center gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-amber-700">
                     Days 31–60
@@ -381,7 +381,7 @@ export default function SellersPage() {
                 </div>
               </article>
 
-              <article className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
+              <article className="flex-1 grid grid-cols-1 sm:grid-cols-[7rem_1fr] items-center gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-amber-700">
                     Days 61–90
@@ -459,10 +459,10 @@ export default function SellersPage() {
       </section>
 
       {/* 4. Seller Questions FAQ + Bottom CTA */}
-      <section id="seller-faq" className="bg-stone-50 py-20 lg:py-28">
+      <section id="seller-faq" className="bg-stone-50 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            <div className="lg:col-span-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-28">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
                 Seller questions
               </p>

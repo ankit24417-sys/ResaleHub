@@ -16,7 +16,7 @@ export const HeroBanner = () => {
       />
       <div className="rh-hero-veil absolute inset-0" />
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-20 pb-16 lg:pt-28 lg:pb-24">
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-14 pb-12 lg:pt-20 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
           <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-3 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
@@ -128,7 +128,7 @@ export const HeroBanner = () => {
         </div>
 
         {/* Bottom 4-Column KPI Strip */}
-        <div className="mt-16 lg:mt-24 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10">
+        <div className="mt-12 lg:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/15">
           <div className="bg-slate-950/80 backdrop-blur p-6 sm:p-8">
             <p className="font-heading text-3xl sm:text-4xl font-semibold">$140M+</p>
             <p className="mt-2 font-mono text-xs uppercase tracking-widest text-amber-300">

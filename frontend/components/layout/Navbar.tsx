@@ -91,8 +91,8 @@ export const Navbar = () => {
   return (
     <>
       <nav className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-xl border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex items-center justify-between gap-6">
-          <Link href="/" className="flex items-center shrink-0" aria-label="ResaleHub home">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="ResaleHub home">
             <img
               src="/assets/images/logo.png?v=2"
               alt="ResaleHub"
@@ -100,10 +100,13 @@ export const Navbar = () => {
               height={40}
               className="h-10 w-10 object-contain"
             />
+            <span className="font-heading text-lg font-semibold tracking-tight text-white">
+              Resale<span className="text-amber-400">Hub</span>
+            </span>
           </Link>
 
-          {/* Desktop Center Navigation */}
-          <div className="hidden lg:flex items-center gap-8 text-sm text-slate-300">
+          {/* Desktop Navigation — shifted right near action controls */}
+          <div className="hidden lg:flex items-center gap-6 xl:gap-7 lg:ml-auto lg:mr-3 xl:mr-5 text-sm text-slate-300">
             {NAV_MENU.map((item) => {
               const active = isActive(item.href);
               return (

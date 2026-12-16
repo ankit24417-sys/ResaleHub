@@ -86,9 +86,9 @@ export default function FranchisorsPage() {
       {/* 1. Ambient Dark Hero + Transfer Workspace Card */}
       <section className="relative overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/40" />
-        <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 py-20 lg:py-28">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-7">
               <p className="inline-flex items-center gap-3 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
@@ -234,7 +234,7 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 2. Six Stages */}
-      <section id="transfer-stages" className="bg-stone-50 py-20 lg:py-28">
+      <section id="transfer-stages" className="bg-stone-50 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <div className="lg:col-span-4 lg:sticky lg:top-28">
@@ -278,7 +278,7 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 3. Brand Rules */}
-      <section className="bg-white py-20 lg:py-28 border-y border-slate-200">
+      <section className="bg-white py-14 lg:py-20 border-y border-slate-200">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-7">
@@ -294,21 +294,38 @@ export default function FranchisorsPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <article className="lg:col-span-5 rounded-3xl bg-slate-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/15">
-              <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
-                01 / Operator standards
-              </p>
-              <h3 className="font-heading mt-5 text-2xl font-semibold">
-                Qualify to your brand&apos;s floor
-              </h3>
-              <p className="mt-4 text-slate-300 leading-relaxed">
-                Configure minimum liquidity, FICO, and net-worth thresholds around your transfer policy. Make the gate visible before discovery, not after your team has invested time in a buyer who cannot qualify.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-2 text-xs text-slate-200">
-                <span className="rounded-full border border-white/15 px-3 py-1.5">Liquidity</span>
-                <span className="rounded-full border border-white/15 px-3 py-1.5">FICO</span>
-                <span className="rounded-full border border-white/15 px-3 py-1.5">Net worth</span>
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <article className="lg:col-span-5 rounded-3xl bg-slate-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/15 flex flex-col justify-between">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
+                  01 / Operator standards
+                </p>
+                <h3 className="font-heading mt-5 text-2xl font-semibold">
+                  Qualify to your brand&apos;s floor
+                </h3>
+                <p className="mt-4 text-slate-300 leading-relaxed">
+                  Configure minimum liquidity, FICO, and net-worth thresholds around your transfer policy. Make the gate visible before discovery, not after your team has invested time in a buyer who cannot qualify.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-2 text-xs text-slate-200">
+                  <span className="rounded-full border border-white/15 px-3 py-1.5">Liquidity</span>
+                  <span className="rounded-full border border-white/15 px-3 py-1.5">FICO</span>
+                  <span className="rounded-full border border-white/15 px-3 py-1.5">Net worth</span>
+                </div>
+              </div>
+
+              <div className="mt-8 border-t border-white/10 pt-5 flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  Pre-Discovery Gate
+                </span>
+                <a
+                  href="#transfer-stages"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                >
+                  <span>See all six review stages</span>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
+                </a>
               </div>
             </article>
 
@@ -351,7 +368,7 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 4. Corporate Transfer Programs */}
-      <section id="programs" className="bg-stone-50 py-20 lg:py-28">
+      <section id="programs" className="bg-stone-50 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-7">
@@ -505,10 +522,10 @@ export default function FranchisorsPage() {
       </section>
 
       {/* 5. Portal Demo Form */}
-      <section id="demo" className="bg-white py-20 lg:py-28 border-t border-slate-200">
+      <section id="demo" className="bg-white py-14 lg:py-20 border-t border-slate-200">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
                 See the transfer portal
               </p>

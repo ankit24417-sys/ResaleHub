@@ -26,7 +26,7 @@ export const Footer = () => {
 
         <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-6">
-            <Link href="/" aria-label="ResaleHub home" className="inline-block">
+            <Link href="/" aria-label="ResaleHub home" className="inline-flex items-center gap-3">
               <img
                 src="/assets/images/logo.png?v=2"
                 alt="ResaleHub"
@@ -34,6 +34,9 @@ export const Footer = () => {
                 height={48}
                 className="h-12 w-12 object-contain"
               />
+              <span className="font-heading text-xl font-semibold tracking-tight text-white">
+                Resale<span className="text-amber-400">Hub</span>
+              </span>
             </Link>
             <p className="mt-5 max-w-md text-sm leading-relaxed">
               The premier institutional franchise brokerage platform built for confidential

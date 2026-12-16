@@ -63,9 +63,9 @@ export default function BuyersPage() {
       {/* 1. Ambient Dark Hero + Acquisition Workspace */}
       <section
         id="top"
-        className="relative overflow-hidden bg-slate-950 py-20 text-white lg:py-28"
+        className="relative overflow-hidden bg-slate-950 py-14 text-white lg:py-20"
       >
-        <div className="absolute right-0 top-0 h-80 w-full max-w-3xl bg-gradient-to-bl from-amber-500/10 via-slate-900/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.14),_rgba(15,23,42,0.22)_45%,_transparent_70%)]" />
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
@@ -164,7 +164,7 @@ export default function BuyersPage() {
       </section>
 
       {/* 2. SBA 7(a) Calculator & Readiness Checklist */}
-      <section id="buyer-tools" className="bg-stone-50 py-20 lg:py-28">
+      <section id="buyer-tools" className="bg-stone-50 py-14 lg:py-20">
         <div id="acquisition-calculator" className="scroll-mt-24" />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
@@ -287,40 +287,57 @@ export default function BuyersPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="h-full rounded-3xl bg-slate-950 p-7 text-white sm:p-9">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
-                  Before you request a data room
-                </p>
-                <h3 className="font-heading mt-4 text-2xl font-semibold leading-tight">
-                  A strong buyer profile makes the search more useful.
-                </h3>
-                <p className="mt-4 leading-relaxed text-slate-300">
-                  Share your intended investment range, available liquidity, acquisition experience, and preferred markets. A completed profile helps sellers assess fit without disclosing sensitive details to unverified parties.
-                </p>
-                <div className="mt-7 border-t border-white/10 pt-6">
-                  <p className="font-mono text-xs uppercase tracking-widest text-slate-400">
-                    Buyer readiness checklist
+              <div className="h-full rounded-3xl bg-slate-950 p-7 text-white sm:p-9 flex flex-col justify-between">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
+                    Before you request a data room
                   </p>
-                  <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-200">
-                    <li className="flex gap-3">
-                      <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                        <path d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>Documented liquid capital and funding plan</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                        <path d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>Clear operating role and acquisition criteria</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                        <path d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>Readiness to complete diligence and franchisor review</span>
-                    </li>
-                  </ul>
+                  <h3 className="font-heading mt-4 text-2xl font-semibold leading-tight">
+                    A strong buyer profile makes the search more useful.
+                  </h3>
+                  <p className="mt-4 leading-relaxed text-slate-300">
+                    Share your intended investment range, available liquidity, acquisition experience, and preferred markets. A completed profile helps sellers assess fit without disclosing sensitive details to unverified parties.
+                  </p>
+                  <div className="mt-7 border-t border-white/10 pt-6">
+                    <p className="font-mono text-xs uppercase tracking-widest text-slate-400">
+                      Buyer readiness checklist
+                    </p>
+                    <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-200">
+                      <li className="flex gap-3">
+                        <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Documented liquid capital and funding plan</span>
+                      </li>
+                      <li className="flex gap-3">
+                        <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Clear operating role and acquisition criteria</span>
+                      </li>
+                      <li className="flex gap-3">
+                        <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Readiness to complete diligence and franchisor review</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-7 border-t border-white/10 pt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                    Step 02 · Pre-NDA Screening
+                  </span>
+                  <Link
+                    href={isAuthenticated ? '/#listings' : '/signup'}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                  >
+                    <span>{isAuthenticated ? 'Open active opportunities' : 'Create buyer profile'}</span>
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M5 12h14m-6-6l6 6-6 6" />
+                    </svg>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -331,11 +348,11 @@ export default function BuyersPage() {
       {/* 3. Your Acquisition Path */}
       <section
         id="buyer-journey"
-        className="border-y border-slate-200 bg-white py-20 lg:py-28"
+        className="border-y border-slate-200 bg-white py-14 lg:py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4 lg:sticky lg:top-28">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
                 Your acquisition path
               </p>
@@ -418,10 +435,10 @@ export default function BuyersPage() {
       </section>
 
       {/* 4. Protected Diligence & Gated VDR */}
-      <section id="buyer-diligence" className="bg-stone-50 py-20 lg:py-28">
+      <section id="buyer-diligence" className="bg-stone-50 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
                 Protected diligence
               </p>
@@ -513,10 +530,10 @@ export default function BuyersPage() {
       {/* 5. Buyer Library & First Step Card */}
       <section
         id="buyer-guides"
-        className="border-y border-slate-200 bg-white py-20 lg:py-28"
+        className="border-y border-slate-200 bg-white py-14 lg:py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
                 Buyer library
