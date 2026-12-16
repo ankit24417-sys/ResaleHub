@@ -14,8 +14,6 @@ import {
   X,
   LogOut,
   ChevronDown,
-  ChevronRight,
-  ChevronLeft,
   Building2,
   PlusCircle,
   Briefcase,
@@ -25,17 +23,10 @@ import {
 } from 'lucide-react';
 import { InstallAppModal } from './InstallAppModal';
 
-interface NavSubItem {
-  label: string;
-  desc: string;
-  href: string;
-}
-
 interface NavMenuEntry {
   id: string;
   label: string;
   href: string;
-  subItems?: NavSubItem[];
 }
 
 const NAV_MENU: NavMenuEntry[] = [
@@ -43,55 +34,11 @@ const NAV_MENU: NavMenuEntry[] = [
     id: 'buyers',
     label: 'BUYERS',
     href: '/buyers',
-    subItems: [
-      {
-        label: 'Active Blind Resales',
-        desc: 'Browse anonymized, cash-flowing operational units',
-        href: '/#listings-grid',
-      },
-      {
-        label: 'Buyer Resale Services',
-        desc: 'How turnkey acquisitions work from NDA to closing',
-        href: '/buyers',
-      },
-      {
-        label: 'Acquisition ROI Calculator',
-        desc: 'Model 10-year SBA 7(a) debt service & DSCR ratios',
-        href: '/buyers#acquisition-calculator',
-      },
-      {
-        label: 'Franchisor Pre-Qualification',
-        desc: 'Liquid capital, net worth, & FICO readiness floors',
-        href: '/buyers#qualification',
-      },
-    ],
   },
   {
     id: 'sellers',
     label: 'SELLERS',
     href: '/sellers',
-    subItems: [
-      {
-        label: 'Selling a Franchise',
-        desc: 'Confidential exit roadmap & 4 privacy shields',
-        href: '/sellers',
-      },
-      {
-        label: 'SDE Valuation Calculator',
-        desc: 'Estimate asking multiples from gross revenue & SDE',
-        href: '/sellers#calculator',
-      },
-      {
-        label: 'Seller Listing Studio',
-        desc: 'Create a 5-step blind teaser & GeoJSON territory',
-        href: '/seller/create',
-      },
-      {
-        label: 'Purchase Offers (LOIs)',
-        desc: 'Compare NDA-cleared buyer LOIs & cash down terms',
-        href: '/seller/offers',
-      },
-    ],
   },
   {
     id: 'franchisors',
@@ -102,45 +49,11 @@ const NAV_MENU: NavMenuEntry[] = [
     id: 'consultants',
     label: 'CONSULTANTS',
     href: '/consultants',
-    subItems: [
-      {
-        label: 'M&A Broker Co-Op Network',
-        desc: '12-month non-circumvention & escrow commission split',
-        href: '/consultants',
-      },
-      {
-        label: 'Commission Split Structure',
-        desc: 'Guaranteed 50/50 split schedule across deal sizes',
-        href: '/consultants#splits',
-      },
-      {
-        label: 'Advisor Co-Op Portal',
-        desc: 'Manage inbound advisory leads & co-broker mandates',
-        href: '/consultant/dashboard',
-      },
-    ],
   },
   {
     id: 'resources',
     label: 'RESOURCES',
     href: '/resources',
-    subItems: [
-      {
-        label: 'Downloadable Guides & Reports',
-        desc: 'Valuation multiples, due diligence & SBA playbooks',
-        href: '/resources#resources-guides',
-      },
-      {
-        label: 'Digital NDA v2.4 Spec',
-        desc: 'Review FORM NDA-2026-FRANCHISE binding covenants',
-        href: '/resources#nda-terms',
-      },
-      {
-        label: 'Legal Transfer Documentation FAQ',
-        desc: 'Asset vs. stock sale, commercial lease & FDD Item 19',
-        href: '/resources#faq',
-      },
-    ],
   },
   {
     id: 'contact',
@@ -154,18 +67,14 @@ export const Navbar = () => {
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileDrillId, setMobileDrillId] = useState<string | null>(null);
-  const [openNavId, setOpenNavId] = useState<string | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
 
-  const navContainerRef = useRef<HTMLElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
 
   const handleSignOut = async () => {
     setUserDropdownOpen(false);
     setMobileMenuOpen(false);
-    setMobileDrillId(null);
     await logout();
     if (
       pathname.startsWith('/seller/') ||
@@ -180,28 +89,21 @@ export const Navbar = () => {
 
   useEffect(() => {
     setUserDropdownOpen(false);
-    setOpenNavId(null);
     setMobileMenuOpen(false);
-    setMobileDrillId(null);
     setInstallModalOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (navContainerRef.current && !navContainerRef.current.contains(target)) {
-        setOpenNavId(null);
-      }
       if (userDropdownRef.current && !userDropdownRef.current.contains(target)) {
         setUserDropdownOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setOpenNavId(null);
         setUserDropdownOpen(false);
         setMobileMenuOpen(false);
-        setMobileDrillId(null);
       }
     };
     document.addEventListener('mousedown', handlePointerDown);
@@ -216,8 +118,6 @@ export const Navbar = () => {
     if (href === '/' || href.startsWith('/#')) return false;
     return pathname.startsWith(href);
   };
-
-  const activeMobileGroup = NAV_MENU.find((item) => item.id === mobileDrillId);
 
   return (
     <>
@@ -241,84 +141,27 @@ export const Navbar = () => {
           {/* Desktop Navigation & Auth */}
           <div className="hidden lg:flex items-center gap-2.5 xl:gap-6 min-w-0">
             <nav
-              ref={navContainerRef}
               aria-label="Primary Navigation"
               className="flex items-center gap-2.5 xl:gap-5"
             >
               {NAV_MENU.map((item) => {
                 const active = isActive(item.href);
-                const isOpen = openNavId === item.id;
-
-                if (!item.subItems) {
-                  return (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      onClick={() => setOpenNavId(null)}
-                      className={`relative py-5 text-[11px] xl:text-xs font-bold uppercase tracking-[0.04em] xl:tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
-                        active
-                          ? 'text-folio-goldInk'
-                          : 'text-folio-vaultMuted hover:text-white'
-                      }`}
-                    >
-                      {item.label}
-                      {active && (
-                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-folio-goldInk" />
-                      )}
-                    </Link>
-                  );
-                }
 
                 return (
-                  <div key={item.id} className="relative">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-haspopup="menu"
-                      aria-label={`${item.label} menu`}
-                      onClick={() => setOpenNavId(isOpen ? null : item.id)}
-                      className={`relative py-5 inline-flex items-center gap-0.5 xl:gap-1 text-[11px] xl:text-xs font-bold uppercase tracking-[0.04em] xl:tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
-                        active || isOpen
-                          ? 'text-folio-goldInk'
-                          : 'text-folio-vaultMuted hover:text-white'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 motion-reduce:transition-none ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                      {active && (
-                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-folio-goldInk" />
-                      )}
-                    </button>
-
-                    {isOpen && (
-                      <div
-                        role="menu"
-                        aria-label={`${item.label} submenu`}
-                        className="absolute left-0 top-full mt-1 w-72 bg-folio-vault rounded-md shadow-2xl border border-folio-goldBorder/40 py-2 z-50 panel-reveal"
-                      >
-                        {item.subItems.map((sub) => (
-                          <Link
-                            key={sub.href + sub.label}
-                            role="menuitem"
-                            href={sub.href}
-                            onClick={() => setOpenNavId(null)}
-                            className="block px-4 py-2.5 hover:bg-folio-vaultSurface transition-colors group"
-                          >
-                            <span className="block text-xs font-bold uppercase tracking-wider text-white group-hover:text-folio-goldInk transition-colors">
-                              {sub.label}
-                            </span>
-                            <span className="block text-[11px] text-folio-vaultMuted mt-0.5 leading-snug">
-                              {sub.desc}
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className={`relative py-5 text-[11px] xl:text-xs font-bold uppercase tracking-[0.04em] xl:tracking-[0.08em] whitespace-nowrap transition-colors duration-150 ${
+                      active
+                        ? 'text-folio-goldInk'
+                        : 'text-folio-vaultMuted hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                    {active && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-folio-goldInk" />
                     )}
-                  </div>
+                  </Link>
                 );
               })}
             </nav>
@@ -507,10 +350,7 @@ export const Navbar = () => {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setMobileMenuOpen(!mobileMenuOpen);
-                setMobileDrillId(null);
-              }}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-expanded={mobileMenuOpen}
               className="p-2 rounded-sm text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-folio-clearanceInk focus-visible:outline-offset-2"
               aria-label="Toggle Navigation Menu"
@@ -521,83 +361,25 @@ export const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer with Horizontal Drill-Down */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden absolute left-0 right-0 top-full z-50 border-t border-b border-folio-goldBorder/35 bg-folio-vault px-4 pt-4 pb-6 space-y-4 shadow-2xl mobile-nav-drawer overflow-y-auto overscroll-contain panel-reveal">
-          {!activeMobileGroup ? (
-            <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
-              {NAV_MENU.map((item) => {
-                if (item.subItems) {
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setMobileDrillId(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-3 rounded-sm text-xs font-bold uppercase tracking-widest transition-colors ${
-                        isActive(item.href)
-                          ? 'bg-folio-vaultSurface text-folio-goldInk border border-folio-goldBorder/45'
-                          : 'text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white border border-transparent'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronRight className="w-4 h-4 text-folio-goldInk shrink-0" />
-                    </button>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-3 rounded-sm text-xs font-bold uppercase tracking-widest transition-colors ${
-                      isActive(item.href)
-                        ? 'bg-folio-vaultSurface text-folio-goldInk border border-folio-goldBorder/45'
-                        : 'text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white border border-transparent'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          ) : (
-            <div key={activeMobileGroup.id} className="space-y-3 panel-reveal">
-              <button
-                type="button"
-                onClick={() => setMobileDrillId(null)}
-                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-folio-goldInk text-xs font-bold uppercase tracking-wider"
+          <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
+            {NAV_MENU.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center justify-between px-3 py-3 rounded-sm text-xs font-bold uppercase tracking-widest transition-colors ${
+                  isActive(item.href)
+                    ? 'bg-folio-vaultSurface text-folio-goldInk border border-folio-goldBorder/45'
+                    : 'text-folio-vaultMuted hover:bg-folio-vaultSurface hover:text-white border border-transparent'
+                }`}
               >
-                <ChevronLeft className="w-4 h-4 shrink-0" />
-                <span>Back to Main Menu</span>
-              </button>
-
-              <p className="px-3 pt-1 font-display text-xs font-extrabold uppercase tracking-wider text-folio-clearanceInk">
-                {activeMobileGroup.label}
-              </p>
-
-              <div className="flex flex-col divide-y divide-folio-vaultRule border border-folio-vaultRule rounded-sm bg-folio-vaultSurface/70">
-                {activeMobileGroup.subItems?.map((sub) => (
-                  <Link
-                    key={sub.href + sub.label}
-                    href={sub.href}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      setMobileDrillId(null);
-                    }}
-                    className="px-4 py-3 hover:bg-folio-vaultSurface transition-colors"
-                  >
-                    <span className="block text-xs font-bold uppercase tracking-wider text-white">
-                      {sub.label}
-                    </span>
-                    <span className="block text-[11px] text-folio-vaultMuted mt-0.5">
-                      {sub.desc}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </nav>
 
           <div className="pt-4 border-t border-folio-vaultRule">
             {isAuthenticated && user ? (
@@ -676,7 +458,6 @@ export const Navbar = () => {
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setMobileDrillId(null);
                     setInstallModalOpen(true);
                   }}
                   className="w-full flex items-center justify-center gap-1.5 min-h-[42px] rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"
@@ -705,7 +486,6 @@ export const Navbar = () => {
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setMobileDrillId(null);
                     setInstallModalOpen(true);
                   }}
                   className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider"

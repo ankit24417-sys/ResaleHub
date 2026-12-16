@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PageQuickNav } from '@/components/common/PageQuickNav';
 import { useAuth } from '@/context/AuthContext';
 import {
   Download,
@@ -100,6 +101,15 @@ export default function ResourcesPage() {
           </a>
         </div>
       </PageHeader>
+
+      <PageQuickNav
+        ariaLabel="Resource sections and specifications"
+        items={[
+          { label: 'Downloadable Guides & Reports', href: '#resources-guides' },
+          { label: 'Digital NDA v2.4 Spec', href: '#nda-terms' },
+          { label: 'Legal Transfer Documentation FAQ', href: '#faq' },
+        ]}
+      />
 
       {/* Download Toast */}
       {downloadSuccess && (

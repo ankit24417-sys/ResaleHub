@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PageQuickNav } from '@/components/common/PageQuickNav';
 import {
   ShieldAlert,
   Lock,
@@ -78,6 +79,17 @@ export default function SellersPage() {
           </a>
         </div>
       </PageHeader>
+
+      <PageQuickNav
+        ariaLabel="Seller sections and portals"
+        items={[
+          { label: 'SDE Valuation Calculator', href: '#calculator' },
+          { label: '4 Privacy Shields', href: '#privacy' },
+          { label: '60-Day Exit Roadmap', href: '#timeline' },
+          { label: 'Seller Listing Studio', href: '/seller/create', accent: true },
+          { label: 'Purchase Offers (LOIs)', href: '/seller/offers', accent: true },
+        ]}
+      />
 
       {/* 2. Interactive Valuation Calculator */}
       <section
@@ -335,13 +347,21 @@ export default function SellersPage() {
                     Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.
                   </p>
                 </div>
-                <Link
-                  href="/seller/create"
-                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shrink-0 shadow-md"
-                >
-                  <span>LAUNCH SELLER LISTING STUDIO</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                  <Link
+                    href="/seller/create"
+                    className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shadow-md"
+                  >
+                    <span>LAUNCH SELLER LISTING STUDIO</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href="/seller/offers"
+                    className="min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface/80 hover:border-folio-goldInk text-white font-bold text-xs uppercase tracking-[0.09em] transition-colors"
+                  >
+                    REVIEW PURCHASE OFFERS (LOIS)
+                  </Link>
+                </div>
               </div>
             </div>
           </ScrollReveal>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PageQuickNav } from '@/components/common/PageQuickNav';
 import { useAuth } from '@/context/AuthContext';
 import {
   ShieldCheck,
@@ -188,6 +189,17 @@ export default function BuyersPage() {
           </Link>
         </div>
       </PageHeader>
+
+      <PageQuickNav
+        ariaLabel="Buyer sections and tools"
+        items={[
+          { label: 'Active Blind Resales', href: '/#listings-grid', accent: true },
+          { label: 'Acquisition ROI Calculator', href: '#acquisition-calculator' },
+          { label: '4-Step Onboarding Guide', href: '#buyer-guide' },
+          { label: 'Franchisor Pre-Qualification', href: '#qualification' },
+          { label: 'Buying FAQ', href: '#faq' },
+        ]}
+      />
 
       {/* 2. Interactive Acquisition ROI Estimator */}
       <section

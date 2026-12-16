@@ -1,14 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ScrollReveal } from '@/components/common/ScrollReveal';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PageQuickNav } from '@/components/common/PageQuickNav';
 import {
   CheckCircle2,
   Handshake,
   Send,
   ShieldCheck,
   Award,
+  ArrowRight,
 } from 'lucide-react';
 
 export default function ConsultantsPage() {
@@ -71,6 +74,16 @@ export default function ConsultantsPage() {
           </a>
         </div>
       </PageHeader>
+
+      <PageQuickNav
+        ariaLabel="Consultant sections and portal"
+        items={[
+          { label: 'M&A Broker Co-Op Network', href: '#coop-model' },
+          { label: 'Commission Split Structure', href: '#splits' },
+          { label: 'Register as Advisor', href: '#register' },
+          { label: 'Advisor Co-Op Portal', href: '/consultant/dashboard', accent: true },
+        ]}
+      />
 
       {/* 2. Co-Brokerage Value Props */}
       <section
@@ -232,13 +245,22 @@ export default function ConsultantsPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up">
             <div className="bg-atrium-card rounded-md p-6 sm:p-10 border border-folio-rule shadow-md">
-            <div className="mb-8 pb-5 border-b border-folio-ruleMuted">
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
-                JOIN AS CERTIFIED <span className="text-folio-clearance">ADVISOR</span>
-              </h2>
-              <p className="text-sm text-folio-inkSoft mt-2">
-                Gain access to co-brokerage inventory and submit buyer registrations.
-              </p>
+            <div className="mb-8 pb-5 border-b border-folio-ruleMuted flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-folio-ink uppercase tracking-[-0.02em]">
+                  JOIN AS CERTIFIED <span className="text-folio-clearance">ADVISOR</span>
+                </h2>
+                <p className="text-sm text-folio-inkSoft mt-2">
+                  Gain access to co-brokerage inventory and submit buyer registrations.
+                </p>
+              </div>
+              <Link
+                href="/consultant/dashboard"
+                className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-sm border border-folio-rule bg-folio-bone hover:border-folio-clearance text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors shrink-0"
+              >
+                <span>Open Advisor Co-Op Portal</span>
+                <ArrowRight className="w-3.5 h-3.5 text-folio-clearance shrink-0" />
+              </Link>
             </div>
 
             {registered ? (
