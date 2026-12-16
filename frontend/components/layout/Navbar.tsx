@@ -151,23 +151,25 @@ export const Navbar = () => {
                   )
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setInstallModalOpen(true)}
-                  className="rh-press inline-flex items-center gap-2 h-[36px] rounded-full bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
-                >
-                  <svg
-                    className="h-4 w-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
+                {user.role !== 'admin' && !pathname.startsWith('/admin') && (
+                  <button
+                    type="button"
+                    onClick={() => setInstallModalOpen(true)}
+                    className="rh-press inline-flex items-center gap-2 h-[36px] rounded-full bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
                   >
-                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
-                  </svg>
-                  <span>Install App</span>
-                </button>
+                    <svg
+                      className="h-4 w-4 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
+                    </svg>
+                    <span>Install App</span>
+                  </button>
+                )}
 
                 <div className="relative hidden lg:block" ref={userDropdownRef}>
                   <button
