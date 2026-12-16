@@ -21,8 +21,9 @@ export function getWorkspaceHomeForRole(role?: User['role'] | string): string {
     case 'franchisor':
       return '/franchisor/dashboard';
     case 'consultant':
-    case 'admin':
       return '/consultant/dashboard';
+    case 'admin':
+      return '/admin';
     case 'buyer':
     default:
       return '/#listings-grid';
@@ -36,8 +37,9 @@ export function getWorkspaceLabelForRole(role?: User['role'] | string): string {
     case 'franchisor':
       return 'Transfer Pipeline';
     case 'consultant':
-    case 'admin':
       return 'Advisor Portal';
+    case 'admin':
+      return 'Admin Panel';
     case 'buyer':
     default:
       return 'Active Resales';

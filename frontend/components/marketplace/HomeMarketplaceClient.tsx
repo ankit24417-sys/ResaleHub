@@ -178,12 +178,21 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 )}
-                {(user.role === 'consultant' || user.role === 'admin') && (
+                {user.role === 'consultant' && (
                   <Link
                     href="/consultant/dashboard"
                     className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                   >
                     <span>Open Advisor Portal</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                {user.role === 'admin' && (
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                  >
+                    <span>Open Admin Panel</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 )}

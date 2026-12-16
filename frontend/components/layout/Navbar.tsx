@@ -53,6 +53,8 @@ export const Navbar = () => {
       pathname.startsWith('/franchisor/') ||
       pathname.startsWith('/consultant/') ||
       pathname.startsWith('/listings/') ||
+      pathname === '/admin' ||
+      pathname.startsWith('/admin/') ||
       pathname.startsWith('/dashboard/')
     ) {
       router.push('/');
@@ -130,13 +132,23 @@ export const Navbar = () => {
           <div className="flex items-center gap-3">
             {isAuthenticated && user ? (
               <>
-                {user.role !== 'buyer' && (
+                {user.role === 'admin' ? (
                   <Link
-                    href={getWorkspaceHomeForRole(user.role)}
-                    className="hidden lg:inline-flex items-center h-[36px] rounded-full border border-white/20 px-4 text-sm font-medium text-slate-200 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap"
+                    href="/admin"
+                    className="hidden lg:inline-flex items-center gap-1.5 h-[36px] rounded-full border border-amber-400/50 bg-amber-400/15 px-4 text-sm font-semibold text-amber-300 hover:bg-amber-400/25 hover:text-amber-200 transition-colors whitespace-nowrap"
                   >
-                    {getWorkspaceLabelForRole(user.role)}
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>Admin Panel</span>
                   </Link>
+                ) : (
+                  user.role !== 'buyer' && (
+                    <Link
+                      href={getWorkspaceHomeForRole(user.role)}
+                      className="hidden lg:inline-flex items-center h-[36px] rounded-full border border-white/20 px-4 text-sm font-medium text-slate-200 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap"
+                    >
+                      {getWorkspaceLabelForRole(user.role)}
+                    </Link>
+                  )
                 )}
 
                 <button
@@ -227,7 +239,43 @@ export const Navbar = () => {
                             Franchisor Transfer Queue
                           </Link>
                         )}
-                        {(user.role === 'consultant' || user.role === 'admin') && (
+                        {user.role === 'admin' && (
+                          <>
+                            <Link
+                              href="/admin"
+                              onClick={() => setUserDropdownOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-amber-300 hover:bg-white/5 hover:text-amber-200 transition-colors"
+                            >
+                              <ShieldCheck className="w-4 h-4 text-amber-300" />
+                              Admin Panel
+                            </Link>
+                            <Link
+                              href="/franchisor/dashboard"
+                              onClick={() => setUserDropdownOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
+                            >
+                              <ShieldCheck className="w-4 h-4 text-slate-400" />
+                              Franchisor Transfer Queue
+                            </Link>
+                            <Link
+                              href="/consultant/dashboard"
+                              onClick={() => setUserDropdownOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
+                            >
+                              <Briefcase className="w-4 h-4 text-slate-400" />
+                              Advisor Co-Op Portal
+                            </Link>
+                            <Link
+                              href="/seller/create"
+                              onClick={() => setUserDropdownOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
+                            >
+                              <PlusCircle className="w-4 h-4 text-slate-400" />
+                              Create Blind Listing
+                            </Link>
+                          </>
+                        )}
+                        {user.role === 'consultant' && (
                           <>
                             <Link
                               href="/consultant/dashboard"
@@ -380,14 +428,25 @@ export const Navbar = () => {
                     </span>
                   </div>
 
-                  {user.role !== 'buyer' && (
+                  {user.role === 'admin' ? (
                     <Link
-                      href={getWorkspaceHomeForRole(user.role)}
+                      href="/admin"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center w-full rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-white"
+                      className="flex items-center justify-center gap-2 w-full rounded-full border border-amber-400/50 bg-amber-400/15 px-4 py-2.5 text-sm font-semibold text-amber-300"
                     >
-                      {getWorkspaceLabelForRole(user.role)}
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Admin Panel</span>
                     </Link>
+                  ) : (
+                    user.role !== 'buyer' && (
+                      <Link
+                        href={getWorkspaceHomeForRole(user.role)}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-center w-full rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-white"
+                      >
+                        {getWorkspaceLabelForRole(user.role)}
+                      </Link>
+                    )
                   )}
 
                   {user.role === 'buyer' && (

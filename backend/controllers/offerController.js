@@ -185,6 +185,13 @@ export const updateOfferStatus = async (req, res) => {
     offer.status = status;
     await offer.save();
 
+    if (status === 'accepted') {
+      await Listing.updateOne(
+        { _id: offer.listing, status: 'active' },
+        { $set: { status: 'under_contract' } }
+      );
+    }
+
     return res.json({ success: true, message: `Offer marked as ${status}.`, offer });
   } catch (err) {
     console.error('Error updating offer:', err);

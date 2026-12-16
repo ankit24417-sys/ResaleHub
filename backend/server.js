@@ -13,6 +13,7 @@ import offerRoutes from './routes/offerRoutes.js';
 import transferRoutes from './routes/transferRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,6 +75,7 @@ app.get('/', (req, res) => {
       '/api/transfers',
       '/api/inquiries',
       '/api/resources',
+      '/api/admin',
     ],
   });
 });
@@ -123,6 +125,7 @@ app.use('/api/offers', ensureDbMiddleware, offerRoutes);
 app.use('/api/transfers', ensureDbMiddleware, transferRoutes);
 app.use('/api/inquiries', ensureDbMiddleware, inquiryRoutes);
 app.use('/api/resources', resourceRoutes);
+app.use('/api/admin', ensureDbMiddleware, adminRoutes);
 
 // Global 404 handler for unknown routes
 app.use((req, res) => {
