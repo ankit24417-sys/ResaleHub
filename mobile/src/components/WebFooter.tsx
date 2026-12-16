@@ -1,107 +1,90 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet, Linking } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Linking, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { ShieldCheck, Lock, Award, FileText, Mail, Phone, MapPin } from 'lucide-react-native';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { resolveMobileImageSource } from '@/lib/assetsMap';
 
-export function WebFooter() {
-  const ribbonItems = [
-    {
-      icon: <Lock size={16} color={COLORS.gold} />,
-      title: '100% Blind Listings',
-      desc: 'Zero brand or location leaks prior to signed NDA',
-    },
-    {
-      icon: <ShieldCheck size={16} color={COLORS.emeraldBright} />,
-      title: 'Vetted Buyers Only',
-      desc: 'Audited net worth & liquid capital pre-qualifications',
-    },
-    {
-      icon: <Award size={16} color={COLORS.gold} />,
-      title: 'Franchisor Aligned',
-      desc: 'Direct integration with corporate brand transfer desks',
-    },
-    {
-      icon: <FileText size={16} color={COLORS.emeraldBright} />,
-      title: 'Bank-Grade VDR',
-      desc: 'Full 3-year P&L, lease, and asset schedules',
-    },
-  ];
+const TRUST_CARDS = [
+  { title: '100% Blind Listings', desc: 'Zero brand or location leaks prior to signed NDA' },
+  { title: 'Vetted Buyers Only', desc: 'Verified net worth and liquid capital' },
+  { title: 'Franchisor Aligned', desc: 'Direct integration with corporate transfer teams' },
+  { title: 'Bank Grade VDR', desc: 'Full P&L files, lease and seller financials' },
+];
 
+export function WebFooter() {
   return (
     <View style={styles.footer}>
-      {/* Top Value Assurance Ribbon */}
-      <View style={styles.ribbon}>
-        {ribbonItems.map((item) => (
-          <View key={item.title} style={styles.ribbonItem}>
-            <View style={styles.ribbonIcon}>{item.icon}</View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.ribbonTitle}>{item.title}</Text>
-              <Text style={styles.ribbonDesc}>{item.desc}</Text>
-            </View>
+      <View style={styles.trustGrid}>
+        {TRUST_CARDS.map((card, idx) => (
+          <View
+            key={card.title}
+            style={[styles.trustCard, idx < TRUST_CARDS.length - 1 && styles.trustCardBorder]}
+          >
+            <Text style={styles.trustTitle}>{card.title}</Text>
+            <Text style={styles.trustDesc}>{card.desc}</Text>
           </View>
         ))}
       </View>
 
-      {/* Brand Info & Direct Contact */}
-      <View style={styles.body}>
-        <TouchableOpacity onPress={() => router.push('/')} style={styles.brandRow}>
+      <View style={styles.brandBlock}>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => router.push('/')}
+          style={styles.brandRow}
+        >
           <Image
             source={resolveMobileImageSource('/assets/images/logo.png')}
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.brandText}>
-            Resale<Text style={styles.brandGold}>Hub</Text>
+          <Text style={styles.brandName}>
+            Resale<Text style={styles.brandHub}>Hub</Text>
           </Text>
         </TouchableOpacity>
-        <Text style={styles.mission}>
-          The premier institutional brokerage platform built for confidential franchise resales. Connecting verified buyers, motivated franchise owners, and corporate franchisors through structured Virtual Data Rooms and strict NDA enforcement.
+
+        <Text style={styles.brandBio}>
+          The premier institutional franchise brokerage platform built for confidential franchise
+          resales. Connecting verified buyers, motivated franchise owners, and corporate franchisors
+          through structured Virtual Data Rooms and strict NDA enforcement.
         </Text>
 
         <View style={styles.contactBox}>
-          <View style={styles.contactRow}>
-            <MapPin size={15} color={COLORS.gold} />
-            <Text style={styles.contactText}>100 Wall Street, 24th Floor, New York, NY 10005</Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => Linking.openURL('tel:+18008407372')}
-            style={styles.contactRow}
-          >
-            <Phone size={15} color={COLORS.gold} />
-            <Text style={styles.contactText}>+1 (800) 840-RESALE (7372)</Text>
+          <Text style={styles.contactLine}>100 Wall Street, 20th Floor, New York, NY 10005</Text>
+          <TouchableOpacity onPress={() => Linking.openURL('tel:+18888407372')}>
+            <Text style={styles.contactLink}>+1 (888) 840-RESALE</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => Linking.openURL('mailto:advisory@resalehub.com')}
-            style={styles.contactRow}
-          >
-            <Mail size={15} color={COLORS.gold} />
-            <Text style={styles.contactText}>advisory@resalehub.com</Text>
+          <TouchableOpacity onPress={() => Linking.openURL('mailto:advisor@resalehub.com')}>
+            <Text style={styles.contactLink}>advisor@resalehub.com</Text>
           </TouchableOpacity>
         </View>
+      </View>
 
-        <View style={styles.disclaimerSection}>
-          <Text style={styles.disclaimerText}>
-            <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
-              Brokerage &amp; Compliance Disclaimer:{' '}
-            </Text>
-            ResaleHub is a specialized commercial M&amp;A marketing and transaction platform. All franchise listing summaries and teaser financials are provided by sellers and certified by third-party accountants. Prospective buyers must execute a binding Non-Disclosure Agreement (NDA) and conduct independent accounting, operational, and legal due diligence before making any purchase commitment.
-          </Text>
-          <Text style={styles.copyright}>
-            © {new Date().getFullYear()} ResaleHub Technologies LLC / FranTransfer. All rights reserved.
-          </Text>
-          <View style={styles.legalLinks}>
-            <TouchableOpacity onPress={() => router.push('/resources')}>
-              <Text style={styles.legalLink}>Privacy Policy</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/resources')}>
-              <Text style={styles.legalLink}>Terms of Service</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/resources#nda-terms' as never)}>
-              <Text style={styles.legalLink}>Digital NDA Agreement</Text>
-            </TouchableOpacity>
-          </View>
+      <Text style={styles.disclaimer}>
+        Brokerage and Compliance Disclaimer: ResaleHub is a specialized commercial M&amp;A marketing
+        and transaction platform. All franchise listing summaries and teaser financials are provided
+        by sellers and qualified by third-party accountants. Prospective buyers must execute a
+        binding Non-Disclosure Agreement and conduct independent legal, accounting and operational due
+        diligence before making any purchase commitment. All brand trademarks remain the property of
+        their respective owners.
+      </Text>
+
+      <View style={styles.bottomBar}>
+        <Text style={styles.copyright}>
+          © {new Date().getFullYear()} ResaleHub Technologies LLC. All rights reserved.
+        </Text>
+        <View style={styles.bottomLinks}>
+          <TouchableOpacity onPress={() => router.push('/')}>
+            <Text style={styles.bottomLink}>Privacy Policy</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/')}>
+            <Text style={styles.bottomLink}>Terms of Service</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/resources' as never)}>
+            <Text style={styles.bottomLink}>Digital NDA Agreement</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/resources' as never)}>
+            <Text style={styles.bottomLink}>Security and NDA Standards</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </View>
@@ -111,38 +94,99 @@ export function WebFooter() {
 const styles = StyleSheet.create({
   footer: {
     backgroundColor: COLORS.vault,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.goldDim,
+    paddingHorizontal: 18,
+    paddingTop: 32,
+    paddingBottom: 34,
   },
-  ribbon: {
-    backgroundColor: 'rgba(17, 36, 77, 0.72)',
+  trustGrid: {
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: COLORS.vault,
+    overflow: 'hidden',
+  },
+  trustCard: {
+    padding: 18,
+  },
+  trustCardBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.vaultRule,
-    padding: 16,
-    gap: 12,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
   },
-  ribbonItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  ribbonIcon: { marginTop: 2 },
-  ribbonTitle: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
-  ribbonDesc: { color: COLORS.vaultMuted, fontSize: 11.5, marginTop: 2 },
-  body: { padding: 18, paddingBottom: 32 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
-  logo: { width: 25, height: 25 },
-  brandText: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
-  brandGold: { color: COLORS.gold },
-  mission: { color: COLORS.vaultMuted, fontSize: 13, lineHeight: 20 },
-  contactBox: { marginTop: 18, gap: 10 },
-  contactRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  contactText: { color: COLORS.vaultMuted, fontSize: 13 },
-  disclaimerSection: {
-    marginTop: 22,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.vaultRule,
+  trustTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  trustDesc: {
+    marginTop: 4,
+    fontSize: 12.5,
+    color: '#94A3B8',
+  },
+  brandBlock: {
+    marginTop: 26,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
-  disclaimerText: { color: COLORS.vaultMuted, fontSize: 11.5, lineHeight: 17 },
-  copyright: { color: COLORS.vaultMuted, fontSize: 11.5 },
-  legalLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  legalLink: { color: COLORS.vaultMuted, fontSize: 11.5, fontWeight: '600' },
+  logo: {
+    width: 42,
+    height: 42,
+  },
+  brandName: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+  },
+  brandHub: {
+    color: COLORS.goldBright,
+  },
+  brandBio: {
+    marginTop: 14,
+    fontSize: 13.5,
+    lineHeight: 21,
+    color: '#94A3B8',
+  },
+  contactBox: {
+    marginTop: 16,
+    gap: 6,
+  },
+  contactLine: {
+    fontSize: 13.5,
+    color: '#94A3B8',
+  },
+  contactLink: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  disclaimer: {
+    marginTop: 24,
+    paddingTop: 18,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: '#64748B',
+  },
+  bottomBar: {
+    marginTop: 18,
+    gap: 10,
+  },
+  copyright: {
+    fontSize: 11.5,
+    color: '#94A3B8',
+  },
+  bottomLinks: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 14,
+  },
+  bottomLink: {
+    fontSize: 11.5,
+    color: '#CBD5E1',
+    fontWeight: '500',
+  },
 });

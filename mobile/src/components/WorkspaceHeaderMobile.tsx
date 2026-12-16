@@ -10,7 +10,7 @@ import {
 import { router } from 'expo-router';
 import { ChevronRight, Lock, ShieldAlert, ArrowRight } from 'lucide-react-native';
 import { User, UserRole } from '@/types';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { getWorkspaceHomeForRole, getWorkspaceLabelForRole } from './WebNavbar';
 
 export interface WorkspaceBreadcrumb {
@@ -48,7 +48,7 @@ export function WorkspaceHeaderMobile({
         <View style={styles.crumbRow}>
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={`${crumb.label}-${idx}`}>
-              {idx > 0 ? <ChevronRight size={13} color="rgba(203,213,225,0.6)" /> : null}
+              {idx > 0 ? <ChevronRight size={13} color="rgba(203,213,225,0.55)" /> : null}
               {crumb.href ? (
                 <TouchableOpacity onPress={() => router.push(crumb.href as never)}>
                   <Text style={styles.crumbLink}>{crumb.label}</Text>
@@ -123,7 +123,7 @@ export function WorkspaceAuthGuardMobile({
   if (isLoading) {
     return (
       <View style={styles.guardCenter}>
-        <ActivityIndicator size="large" color={COLORS.emerald} />
+        <ActivityIndicator size="large" color={COLORS.gold} />
         <Text style={styles.guardMuted}>VERIFYING WORKSPACE SESSION...</Text>
       </View>
     );
@@ -134,24 +134,25 @@ export function WorkspaceAuthGuardMobile({
       <View style={styles.guardPad}>
         <View style={styles.guardCard}>
           <View style={styles.guardIconDark}>
-            <Lock size={20} color={COLORS.emeraldBright} />
+            <Lock size={20} color={COLORS.goldBright} />
           </View>
           <Text style={styles.guardHeading}>Sign In Required</Text>
           <Text style={styles.guardBody}>
-            Access to the <Text style={{ fontWeight: '800' }}>{portalName}</Text> requires an authenticated ResaleHub account.
+            Access to the <Text style={{ fontWeight: '700' }}>{portalName}</Text> requires an
+            authenticated ResaleHub account.
           </Text>
           <TouchableOpacity
             onPress={() => router.push(`/login?redirect=${encodeURIComponent(loginRedirect)}` as never)}
             style={styles.guardPrimaryBtn}
           >
-            <Text style={styles.guardPrimaryText}>LOGIN TO CONTINUE</Text>
-            <ArrowRight size={14} color="#FFFFFF" />
+            <Text style={styles.guardPrimaryText}>Login to Continue</Text>
+            <ArrowRight size={15} color={COLORS.vault} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/signup')}
             style={styles.guardSecondaryBtn}
           >
-            <Text style={styles.guardSecondaryText}>CREATE ACCOUNT</Text>
+            <Text style={styles.guardSecondaryText}>Create Account</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -169,20 +170,21 @@ export function WorkspaceAuthGuardMobile({
           </View>
           <Text style={styles.guardHeading}>Role Permission Notice</Text>
           <Text style={styles.guardBody}>
-            You are signed in as {user.name} ({user.role.toUpperCase()}). The {portalName} is scoped to {allowedRoles.join(' / ')} accounts.
+            You are signed in as {user.name} ({user.role.toUpperCase()}). The {portalName} is
+            scoped to {allowedRoles.join(' / ')} accounts.
           </Text>
           <TouchableOpacity
             onPress={() => router.push(roleHome as never)}
             style={styles.guardPrimaryBtn}
           >
-            <Text style={styles.guardPrimaryText}>GO TO {roleLabel.toUpperCase()}</Text>
-            <ArrowRight size={14} color="#FFFFFF" />
+            <Text style={styles.guardPrimaryText}>Go to {roleLabel}</Text>
+            <ArrowRight size={15} color={COLORS.vault} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/#listings-grid' as never)}
             style={styles.guardSecondaryBtn}
           >
-            <Text style={styles.guardSecondaryText}>BROWSE BLIND RESALES</Text>
+            <Text style={styles.guardSecondaryText}>Browse Blind Resales</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -196,87 +198,177 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: COLORS.vault,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.goldDim,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
   },
-  topBody: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 18 },
-  crumbRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
-  crumbLink: { fontSize: 11, fontWeight: '700', color: COLORS.vaultMuted, textTransform: 'uppercase', letterSpacing: 0.7 },
-  crumbActive: { fontSize: 11, fontWeight: '700', color: COLORS.gold, textTransform: 'uppercase', letterSpacing: 0.7 },
-  title: { fontSize: 24, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: -0.3 },
-  highlight: { color: COLORS.gold },
-  subtitle: { fontSize: 13, color: COLORS.vaultMuted, lineHeight: 19, marginTop: 6 },
-  actions: { marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  topBody: {
+    paddingHorizontal: 18,
+    paddingTop: 22,
+    paddingBottom: 20,
+  },
+  crumbRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 10,
+  },
+  crumbLink: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#94A3B8',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  crumbActive: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.goldInk,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  title: {
+    fontSize: 27,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+    lineHeight: 33,
+  },
+  highlight: {
+    color: COLORS.goldBright,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: COLORS.vaultMuted,
+    lineHeight: 20,
+    marginTop: 8,
+  },
+  actions: {
+    marginTop: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
   tabsBar: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     borderTopWidth: 1,
-    borderTopColor: COLORS.vaultRule,
+    borderTopColor: 'rgba(255,255,255,0.1)',
     gap: 18,
   },
   tabItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 12,
+    paddingVertical: 13,
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
-  tabItemActive: { borderBottomColor: COLORS.gold },
-  tabText: { fontSize: 11.5, fontWeight: '800', color: COLORS.vaultMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
-  tabTextActive: { color: COLORS.gold },
-  badge: { backgroundColor: COLORS.vaultSurface, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 3 },
-  badgeActive: { backgroundColor: 'rgba(251, 191, 36, 0.2)' },
-  badgeText: { color: COLORS.vaultMuted, fontSize: 10.5, fontWeight: '700' },
-  badgeTextActive: { color: COLORS.gold },
-  guardCenter: { paddingVertical: 80, alignItems: 'center', gap: 10 },
-  guardMuted: { fontSize: 11, fontWeight: '800', color: COLORS.inkMuted, letterSpacing: 0.8 },
-  guardPad: { padding: 16, paddingVertical: 36 },
-  guardCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    padding: 22,
+  tabItemActive: {
+    borderBottomColor: COLORS.goldBright,
+  },
+  tabText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#94A3B8',
+  },
+  tabTextActive: {
+    color: COLORS.goldInk,
+  },
+  badge: {
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: RADII.pill,
+  },
+  badgeActive: {
+    backgroundColor: 'rgba(251, 191, 36, 0.2)',
+  },
+  badgeText: {
+    color: '#CBD5E1',
+    fontSize: 10.5,
+    fontWeight: '700',
+  },
+  badgeTextActive: {
+    color: COLORS.goldInk,
+  },
+  guardCenter: {
+    paddingVertical: 80,
     alignItems: 'center',
     gap: 10,
   },
+  guardMuted: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.inkMuted,
+    letterSpacing: 1,
+  },
+  guardPad: {
+    padding: 18,
+    paddingVertical: 36,
+  },
+  guardCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    padding: 24,
+    alignItems: 'center',
+    gap: 12,
+  },
   guardIconDark: {
-    width: 44,
-    height: 44,
-    borderRadius: 6,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     backgroundColor: COLORS.vault,
     alignItems: 'center',
     justifyContent: 'center',
   },
   guardIconSeal: {
-    width: 44,
-    height: 44,
-    borderRadius: 6,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     backgroundColor: COLORS.sealSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  guardHeading: { fontSize: 18, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase' },
-  guardBody: { fontSize: 13, color: COLORS.inkSoft, textAlign: 'center', lineHeight: 19 },
+  guardHeading: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  guardBody: {
+    fontSize: 14,
+    color: COLORS.inkSoft,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
   guardPrimaryBtn: {
     width: '100%',
     marginTop: 6,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 6,
-    paddingVertical: 13,
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
+    paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  guardPrimaryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.7 },
+  guardPrimaryText: {
+    color: COLORS.vault,
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
   guardSecondaryBtn: {
     width: '100%',
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.rule,
-    borderRadius: 6,
-    paddingVertical: 12,
+    borderRadius: RADII.pill,
+    paddingVertical: 13,
     alignItems: 'center',
   },
-  guardSecondaryText: { color: COLORS.ink, fontSize: 12, fontWeight: '800', letterSpacing: 0.7 },
+  guardSecondaryText: {
+    color: COLORS.ink,
+    fontSize: 13,
+    fontWeight: '600',
+  },
 });

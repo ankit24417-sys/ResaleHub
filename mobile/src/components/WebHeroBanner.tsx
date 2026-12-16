@@ -1,132 +1,134 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowRight, Lock, Calculator, Briefcase } from 'lucide-react-native';
-import { useAuth } from '@/context/AuthContext';
-import { COLORS } from '@/theme/theme';
+import { ArrowRight } from 'lucide-react-native';
+import { COLORS, RADII } from '@/theme/theme';
 import { resolveMobileImageSource } from '@/lib/assetsMap';
-import { getWorkspaceHomeForRole, getWorkspaceLabelForRole } from './WebNavbar';
-
-const HERO_AUTHORITY_KPIS = [
-  { value: '$140M+', label: 'TRANSACTION VOLUME', sub: 'Multi-unit & single-unit transferred' },
-  { value: '100%', label: 'CONFIDENTIALITY', sub: 'Strict blind teaser gating protocol' },
-  { value: '1,250+', label: 'QUALIFIED BUYERS', sub: 'Audited liquidity & net worth' },
-  { value: '64 Days', label: 'SPEED TO ESCROW', sub: 'Average NDA to definitive LOI' },
-];
 
 interface WebHeroBannerProps {
-  onBrowseListings: () => void;
+  onBrowseListings?: () => void;
 }
 
+const KPI_STRIP = [
+  { metric: '$140M+', label: 'Transaction volume', sub: 'Multi-unit and single-unit transferred' },
+  { metric: '100%', label: 'Confidentiality', sub: 'Blind teaser before gating protocol' },
+  { metric: '1,250+', label: 'Qualified buyers', sub: 'Liquidity verified to net worth' },
+  { metric: '64 Days', label: 'Speed to escrow', sub: 'Average NDA to definitive LOI' },
+];
+
 export function WebHeroBanner({ onBrowseListings }: WebHeroBannerProps) {
-  const { isAuthenticated, user } = useAuth();
-
-  const secondaryAction =
-    isAuthenticated && user
-      ? user.role === 'buyer'
-        ? {
-            href: '/buyers#acquisition-calculator',
-            label: 'MODEL ACQUISITION ROI',
-            icon: <Calculator size={16} color={COLORS.gold} />,
-          }
-        : user.role === 'seller'
-        ? {
-            href: '/seller/create',
-            label: 'CREATE BLIND LISTING',
-            icon: <Lock size={16} color={COLORS.gold} />,
-          }
-        : {
-            href: getWorkspaceHomeForRole(user.role),
-            label: `OPEN ${getWorkspaceLabelForRole(user.role).toUpperCase()}`,
-            icon: <Briefcase size={16} color={COLORS.gold} />,
-          }
-      : {
-          href: '/sellers',
-          label: 'SELL MY FRANCHISE',
-          icon: <Lock size={16} color={COLORS.gold} />,
-        };
-
   return (
-    <View>
-      <View style={styles.heroSection}>
-        <Image
-          source={resolveMobileImageSource('/assets/images/hero-landing.jpg')}
-          style={styles.heroImg}
-          resizeMode="cover"
-        />
-        <View style={styles.heroScrim} />
+    <View style={styles.section}>
+      <Image
+        source={resolveMobileImageSource('/assets/images/hero-landing.jpg')}
+        style={styles.heroImage}
+        resizeMode="cover"
+      />
+      <View style={styles.heroScrim} />
 
-        <View style={styles.heroContent}>
-          <Text style={styles.tagline}>
-            ONE PLATFORM. <Text style={styles.gold}>EVERY RESALE.</Text>
-          </Text>
-          <Text style={styles.h1}>
-            THE INSTITUTIONAL PLATFORM FOR{' '}
-            <Text style={styles.gold}>FRANCHISE RESALES</Text>
-          </Text>
-          <View style={styles.goldRule} />
-          <Text style={styles.lead}>
-            Buy and sell profitable, operating franchise units with absolute confidentiality. Protect your staff, customers, and franchisor relationships behind verified blind teasers and digital NDAs.
-          </Text>
+      <View style={styles.heroInner}>
+        <View style={styles.pillBadge}>
+          <Text style={styles.pillAmber}>One platform.</Text>
+          <Text style={styles.pillWhite}>Every resale.</Text>
+        </View>
 
-          <View style={styles.ctaCol}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={onBrowseListings}
-              style={styles.primaryCta}
-            >
-              <Text style={styles.ctaText}>BROWSE ACTIVE RESALES</Text>
-              <ArrowRight size={16} color={COLORS.gold} />
-            </TouchableOpacity>
+        <Text style={styles.h1}>
+          The institutional platform for{' '}
+          <Text style={styles.h1Accent}>franchise resales</Text>
+        </Text>
 
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => router.push(secondaryAction.href as never)}
-              style={styles.secondaryCta}
-            >
-              {secondaryAction.icon}
-              <Text style={styles.ctaText}>{secondaryAction.label}</Text>
-            </TouchableOpacity>
+        <Text style={styles.lead}>
+          Buy and sell profitable, operating franchise units with absolute confidentiality. Protect
+          your staff, customers, and franchisor relationships behind verified blind teasers and
+          digital NDAs.
+        </Text>
+
+        <View style={styles.ctaRow}>
+          <TouchableOpacity
+            onPress={() => (onBrowseListings ? onBrowseListings() : router.push('/'))}
+            style={styles.primaryCta}
+          >
+            <Text style={styles.primaryCtaText}>Browse Active Resales</Text>
+            <ArrowRight size={16} color={COLORS.vault} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/sellers' as never)}
+            style={styles.secondaryCta}
+          >
+            <Text style={styles.secondaryCtaText}>Sell My Franchise</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.quickLinks}>
+          <TouchableOpacity onPress={() => router.push('/franchisors' as never)}>
+            <Text style={styles.quickLinkText}>
+              Franchisor?{' '}
+              <Text style={styles.quickLinkUnderline}>See our corporate transfer plans</Text>
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/consultants' as never)}>
+            <Text style={styles.quickLinkText}>
+              Franchise consultant?{' '}
+              <Text style={styles.quickLinkUnderline}>Join our Co-Op Advisor Network</Text>
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Virtual Data Room Preview Card */}
+        <View style={styles.vdrCard}>
+          <View style={styles.vdrTopRow}>
+            <Text style={styles.vdrEyebrow}>Virtual Data Room</Text>
+            <View style={styles.ndaExecutedBadge}>
+              <View style={styles.ndaDot} />
+              <Text style={styles.ndaExecutedText}>NDA executed</Text>
+            </View>
           </View>
 
-          <View style={styles.funnelGroup}>
-            <TouchableOpacity
-              onPress={() => router.push('/franchisors')}
-              style={styles.funnelRow}
-            >
-              <Text style={styles.funnelText}>
-                <Text style={styles.goldBold}>Franchisor? </Text>
-                See our corporate transfer plans →
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => router.push('/consultants')}
-              style={styles.funnelRow}
-            >
-              <Text style={styles.funnelText}>
-                <Text style={styles.goldBold}>Franchise consultant? </Text>
-                Join our Co-Op Advisor Network →
-              </Text>
-            </TouchableOpacity>
+          <Text style={styles.vdrTitle}>Listing #1301 · Health &amp; Medical</Text>
+          <Text style={styles.vdrSub}>Charlotte Metro, NC · Est. 2019</Text>
+
+          <View style={styles.vdrStatGrid}>
+            <View style={styles.vdrStatBox}>
+              <Text style={styles.vdrStatLabel}>Adj. EBITDA</Text>
+              <Text style={styles.vdrStatGold}>Verified</Text>
+            </View>
+            <View style={styles.vdrStatBox}>
+              <Text style={styles.vdrStatLabel}>SBA eligibility</Text>
+              <Text style={styles.vdrStatWhite}>Pre-qualified</Text>
+            </View>
+          </View>
+
+          <View style={styles.vdrList}>
+            <View style={[styles.vdrListRow, styles.vdrListBorder]}>
+              <Text style={styles.vdrListLabel}>Audited P&amp;L statements</Text>
+              <Text style={styles.vdrUnlocked}>UNLOCKED</Text>
+            </View>
+            <View style={[styles.vdrListRow, styles.vdrListBorder]}>
+              <Text style={styles.vdrListLabel}>Commercial lease assignment</Text>
+              <Text style={styles.vdrUnlocked}>UNLOCKED</Text>
+            </View>
+            <View style={styles.vdrListRow}>
+              <Text style={styles.vdrListLabel}>Franchisor transfer approval</Text>
+              <Text style={styles.vdrStage}>STAGE 4 / 6</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Anchored 4-Column Authority KPI Bar (2x2 on Phone) */}
-      <View style={styles.kpiSection}>
+        {/* Integrated 4-KPI Grid */}
         <View style={styles.kpiGrid}>
-          {HERO_AUTHORITY_KPIS.map((stat, idx) => (
+          {KPI_STRIP.map((item, idx) => (
             <View
-              key={stat.label}
+              key={item.label}
               style={[
                 styles.kpiCell,
-                idx % 2 === 1 && styles.kpiBorderLeft,
-                idx >= 2 && styles.kpiBorderTop,
+                idx % 2 === 0 && styles.kpiBorderRight,
+                idx < 2 && styles.kpiBorderBottom,
               ]}
             >
-              <Text style={styles.kpiVal}>{stat.value}</Text>
-              <Text style={styles.kpiLabel}>{stat.label}</Text>
-              <Text style={styles.kpiSub}>{stat.sub}</Text>
+              <Text style={styles.kpiMetric}>{item.metric}</Text>
+              <Text style={styles.kpiLabel}>{item.label}</Text>
+              <Text style={styles.kpiSub}>{item.sub}</Text>
             </View>
           ))}
         </View>
@@ -136,96 +138,270 @@ export function WebHeroBanner({ onBrowseListings }: WebHeroBannerProps) {
 }
 
 const styles = StyleSheet.create({
-  heroSection: {
+  section: {
     position: 'relative',
     backgroundColor: COLORS.vault,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.goldDim,
     overflow: 'hidden',
   },
-  heroImg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%' },
-  heroScrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(7, 17, 42, 0.79)' },
-  heroContent: {
+  heroImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+  },
+  heroScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(2, 6, 23, 0.84)',
+  },
+  heroInner: {
     position: 'relative',
     zIndex: 2,
-    paddingHorizontal: 16,
-    paddingVertical: 44,
+    paddingHorizontal: 18,
+    paddingTop: 34,
+    paddingBottom: 34,
+  },
+  pillBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
     alignItems: 'center',
-  },
-  tagline: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 1.8,
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  gold: { color: COLORS.gold },
-  goldBold: { color: COLORS.gold, fontWeight: '800' },
-  h1: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    textAlign: 'center',
-    letterSpacing: -0.5,
-    lineHeight: 33,
-  },
-  goldRule: { width: 56, height: 2, backgroundColor: COLORS.gold, marginTop: 18 },
-  lead: {
-    marginTop: 16,
-    color: '#EDF4FA',
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: 'center',
-  },
-  ctaCol: { width: '100%', gap: 10, marginTop: 24 },
-  primaryCta: {
-    minHeight: 48,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 4,
+    gap: 8,
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: 'rgba(52, 211, 153, 0.35)',
+    borderColor: 'rgba(251, 191, 36, 0.35)',
+    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+  },
+  pillAmber: {
+    color: COLORS.goldInk,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.3,
+    textTransform: 'uppercase',
+  },
+  pillWhite: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.3,
+    textTransform: 'uppercase',
+  },
+  h1: {
+    marginTop: 20,
+    fontSize: 34,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 38,
+    letterSpacing: -0.9,
+  },
+  h1Accent: {
+    color: COLORS.goldBright,
+  },
+  lead: {
+    marginTop: 14,
+    fontSize: 15,
+    color: '#CBD5E1',
+    lineHeight: 23,
+  },
+  ctaRow: {
+    marginTop: 24,
+    gap: 10,
+  },
+  primaryCta: {
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 20,
+  },
+  primaryCtaText: {
+    color: COLORS.vault,
+    fontSize: 14.5,
+    fontWeight: '700',
   },
   secondaryCta: {
-    minHeight: 48,
-    backgroundColor: 'rgba(17, 36, 77, 0.88)',
-    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
-    borderColor: COLORS.vaultRule,
+    borderColor: 'rgba(255,255,255,0.25)',
+    borderRadius: RADII.pill,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  secondaryCtaText: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '600',
+  },
+  quickLinks: {
+    marginTop: 20,
+    gap: 8,
+  },
+  quickLinkText: {
+    color: '#94A3B8',
+    fontSize: 13,
+  },
+  quickLinkUnderline: {
+    color: '#FFFFFF',
+    textDecorationLine: 'underline',
+  },
+  vdrCard: {
+    marginTop: 26,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    padding: 20,
+  },
+  vdrTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 20,
+    justifyContent: 'space-between',
+    gap: 10,
   },
-  ctaText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  funnelGroup: { marginTop: 20, gap: 8, alignItems: 'center' },
-  funnelRow: { paddingVertical: 2 },
-  funnelText: { color: '#FFFFFF', fontSize: 12.5, textAlign: 'center', fontWeight: '600' },
-  kpiSection: {
-    backgroundColor: COLORS.stone,
+  vdrEyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: '#94A3B8',
+  },
+  ndaExecutedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: 'rgba(52, 211, 153, 0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  ndaDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 99,
+    backgroundColor: COLORS.emeraldBright,
+  },
+  ndaExecutedText: {
+    color: '#6EE7B7',
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  vdrTitle: {
+    marginTop: 16,
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  vdrSub: {
+    marginTop: 3,
+    fontSize: 13,
+    color: '#94A3B8',
+  },
+  vdrStatGrid: {
+    marginTop: 16,
+    flexDirection: 'row',
+    gap: 10,
+  },
+  vdrStatBox: {
+    flex: 1,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    padding: 13,
+  },
+  vdrStatLabel: {
+    fontSize: 11.5,
+    color: '#94A3B8',
+  },
+  vdrStatGold: {
+    marginTop: 4,
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.goldInk,
+  },
+  vdrStatWhite: {
+    marginTop: 4,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  vdrList: {
+    marginTop: 16,
+  },
+  vdrListRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 11,
+  },
+  vdrListBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.rule,
-    paddingHorizontal: 14,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  vdrListLabel: {
+    fontSize: 13,
+    color: '#CBD5E1',
+  },
+  vdrUnlocked: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#6EE7B7',
+  },
+  vdrStage: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.goldInk,
   },
   kpiGrid: {
+    marginTop: 22,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    backgroundColor: COLORS.card,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: COLORS.rule,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(2, 6, 23, 0.88)',
+    overflow: 'hidden',
   },
-  kpiCell: { width: '50%', paddingHorizontal: 12, paddingVertical: 16, alignItems: 'center' },
-  kpiBorderLeft: { borderLeftWidth: 1, borderLeftColor: COLORS.rule },
-  kpiBorderTop: { borderTopWidth: 1, borderTopColor: COLORS.rule },
-  kpiVal: { fontSize: 22, fontWeight: '800', color: COLORS.seal, fontVariant: ['tabular-nums'] },
-  kpiLabel: { fontSize: 10.5, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.7, marginTop: 3, textAlign: 'center' },
-  kpiSub: { fontSize: 11, color: COLORS.inkMuted, textAlign: 'center', marginTop: 2 },
+  kpiCell: {
+    width: '50%',
+    padding: 16,
+  },
+  kpiBorderRight: {
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(255,255,255,0.14)',
+  },
+  kpiBorderBottom: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.14)',
+  },
+  kpiMetric: {
+    fontSize: 25,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  kpiLabel: {
+    marginTop: 6,
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: COLORS.goldInk,
+  },
+  kpiSub: {
+    marginTop: 4,
+    fontSize: 12,
+    color: '#94A3B8',
+    lineHeight: 16,
+  },
 });

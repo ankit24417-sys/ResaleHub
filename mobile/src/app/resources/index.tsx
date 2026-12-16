@@ -1,19 +1,13 @@
 import React, { useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { Download, Lock, CheckCircle2, HelpCircle } from 'lucide-react-native';
+import { Download, Lock, CheckCircle2 } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { downloadAndOpenPdf } from '@/lib/api';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { SitePage, registerAnchorOffset, ScrollViewRef } from '@/components/SitePage';
 import { PageHeaderMobile } from '@/components/PageHeaderMobile';
-import { StatusPill } from '@/components/StatusPill';
+import { FaqAccordion, FaqItem } from '@/components/FaqAccordion';
 
 const GUIDES = [
   {
@@ -50,6 +44,21 @@ const GUIDES = [
   },
 ];
 
+const LEGAL_FAQS: FaqItem[] = [
+  {
+    q: 'What is the difference between an Asset Sale and a Stock Sale in franchise resales?',
+    a: "Over 95% of franchise resales are structured as Asset Sales. The buyer creates a new operating LLC to acquire the store assets, inventory, and goodwill, while avoiding historical liabilities, tax liens, or labor claims of the seller's entity.",
+  },
+  {
+    q: 'How is the commercial lease transferred during closing?',
+    a: "The buyer executes a formal Lease Assignment and Assumption Agreement approved in writing by the landlord. Most landlords require personal credit scores of 680+ and 2 years of business tax returns before releasing the prior tenant's personal guarantee.",
+  },
+  {
+    q: 'What role does Item 19 of the Franchisor FDD play?',
+    a: "Item 19 (Financial Performance Representations) of the brand's Franchise Disclosure Document outlines corporate system average unit volumes (AUV). Comparing the specific resale store's historical P&Ls against Item 19 benchmarks reveals whether the unit is outperforming or underperforming the brand average.",
+  },
+];
+
 export default function ResourcesPage() {
   const { isAuthenticated } = useAuth();
   const scrollRef = useRef<ScrollViewRef>(null);
@@ -78,52 +87,52 @@ export default function ResourcesPage() {
   return (
     <SitePage scrollRef={scrollRef} anchorOffsets={anchorOffsets}>
       <PageHeaderMobile
-        title="FRANCHISE RESALE"
-        highlightWord="KNOWLEDGE CENTER"
+        eyebrow="Research & Legal Standards"
+        title="Franchise resale"
+        highlightWord="knowledge center"
         subtitle="Institutional research, proprietary valuation multiples, and legal documentation frameworks curated by senior franchise brokers and M&A attorneys."
         bgImageUrl="/assets/images/hero-resources-research.jpg"
       >
-        <TouchableOpacity
-          onPress={() => scrollToKey('resources-guides')}
-          style={styles.heroPrimaryBtn}
-        >
-          <Text style={styles.heroBtnText}>BROWSE GUIDES &amp; REPORTS</Text>
+        <TouchableOpacity onPress={() => scrollToKey('resources-guides')} style={styles.amberBtn}>
+          <Text style={styles.amberBtnText}>Browse Guides &amp; Reports</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => scrollToKey('nda-terms')}
-          style={styles.heroSecondaryBtn}
-        >
-          <Text style={styles.heroBtnText}>VIEW NDA SPECIFICATION</Text>
+        <TouchableOpacity onPress={() => scrollToKey('nda-terms')} style={styles.glassBtn}>
+          <Text style={styles.glassBtnText}>View NDA Specification</Text>
         </TouchableOpacity>
       </PageHeaderMobile>
 
+      {/* Guides */}
       <View
         onLayout={registerAnchorOffset(anchorOffsets, 'resources-guides')}
-        style={styles.bandMist}
+        style={styles.bandStone}
       >
+        <Text style={styles.eyebrow}>Downloads</Text>
         <Text style={styles.h2}>
-          DOWNLOADABLE GUIDES &amp; <Text style={styles.h2Emerald}>M&amp;A REPORTS</Text>
+          Downloadable guides &amp; <Text style={styles.h2Amber}>M&amp;A reports</Text>
         </Text>
 
-        <View style={[styles.stack12, { marginTop: 16 }]}>
-          {GUIDES.map((g, idx) => (
+        <View style={styles.stack14}>
+          {GUIDES.map((g) => (
             <View key={g.id} style={styles.guideCard}>
-              <View style={styles.rowBetween}>
-                <StatusPill label={g.category} tone={idx % 2 === 0 ? 'emerald' : 'seal'} />
-                <Text style={styles.sizeLabel}>{g.size}</Text>
+              <View style={styles.guideTop}>
+                <View style={styles.catPill}>
+                  <Text style={styles.catText}>{g.category}</Text>
+                </View>
+                <Text style={styles.sizeText}>{g.size}</Text>
               </View>
               <Text style={styles.guideTitle}>{g.title}</Text>
-              <Text style={styles.bodyText}>{g.desc}</Text>
-              <View style={styles.guideFooter}>
+              <Text style={styles.lead}>{g.desc}</Text>
+
+              <View style={styles.guideFoot}>
                 <Text style={styles.readsText}>{g.reads}</Text>
                 <TouchableOpacity
                   disabled={downloadingId === g.id}
                   onPress={() => handleDownload(g.id)}
-                  style={styles.downloadBtn}
+                  style={styles.darkPillBtn}
                 >
-                  <Download size={14} color={COLORS.gold} />
-                  <Text style={styles.downloadText}>
-                    {downloadingId === g.id ? 'DOWNLOADING...' : 'DOWNLOAD GUIDE'}
+                  <Download size={14} color={COLORS.goldInk} />
+                  <Text style={styles.darkPillText}>
+                    {downloadingId === g.id ? 'Downloading...' : 'Download Guide'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -132,87 +141,95 @@ export default function ResourcesPage() {
         </View>
       </View>
 
+      {/* Digital NDA Specification */}
       <View
         onLayout={registerAnchorOffset(anchorOffsets, 'nda-terms')}
         style={styles.bandVault}
       >
-        <Text style={styles.h2White}>
-          DIGITAL NON-DISCLOSURE <Text style={styles.gold}>AGREEMENT (NDA)</Text>
+        <Text style={styles.wsEyebrowGold}>Standard v2.4 Spec</Text>
+        <Text style={styles.darkH2}>
+          Digital Non-Disclosure <Text style={{ color: COLORS.goldBright }}>Agreement (NDA)</Text>
         </Text>
-        <Text style={styles.subVault}>
-          Every deal room on ResaleHub is protected by our standard v2.4 Franchise Resale Confidentiality Agreement. Binding liquidated damages, restrictive covenant non-solicits, and IP-verified digital execution prevent unauthorized leaks.
+        <Text style={styles.darkLead}>
+          Every deal room on ResaleHub is protected by our standard v2.4 Franchise Resale
+          Confidentiality Agreement. Binding liquidated damages, restrictive covenant non-solicits,
+          and IP-verified digital execution prevent unauthorized leaks.
         </Text>
 
-        <View style={styles.vaultList}>
-          <View style={styles.vaultListItem}>
-            <Lock size={16} color={COLORS.gold} />
+        <View style={styles.specBox}>
+          <View style={styles.specRow}>
+            <Lock size={17} color={COLORS.goldInk} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.vaultListTitle}>24-MONTH NON-CIRCUMVENTION</Text>
-              <Text style={styles.vaultListDesc}>
-                Prospective buyers agree not to approach franchise employees, landlords, or franchisors directly without broker representation.
+              <Text style={styles.specTitle}>24-Month Non-Circumvention</Text>
+              <Text style={styles.specDesc}>
+                Prospective buyers agree not to approach franchise employees, landlords, or
+                franchisors directly without broker representation.
               </Text>
             </View>
           </View>
-          <View style={[styles.vaultListItem, styles.vaultBorderTop]}>
-            <CheckCircle2 size={16} color={COLORS.emeraldBright} />
+          <View style={[styles.specRow, styles.specBorder]}>
+            <CheckCircle2 size={17} color={COLORS.emeraldBright} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.vaultListTitle}>CRYPTOGRAPHIC AUDIT TRAIL</Text>
-              <Text style={styles.vaultListDesc}>
-                Execution timestamps, IPv4/IPv6 addresses, and verified corporate identity fingerprints attached permanently to the contract.
+              <Text style={styles.specTitle}>Cryptographic Audit Trail</Text>
+              <Text style={styles.specDesc}>
+                Execution timestamps, IPv4/IPv6 addresses, and verified corporate identity
+                fingerprints attached permanently to the contract.
               </Text>
             </View>
           </View>
         </View>
 
         <View style={styles.ndaDraftCard}>
-          <View style={styles.ndaDraftHeader}>
-            <Text style={styles.ndaDraftCode}>FORM NDA-2026-FRANCHISE</Text>
-            <Text style={styles.ndaDraftBadge}>SECURE DRAFT</Text>
+          <View style={styles.ndaDraftHead}>
+            <Text style={styles.wsEyebrowGold}>FORM NDA-2026-FRANCHISE</Text>
+            <Text style={styles.draftBadge}>SECURE DRAFT</Text>
           </View>
-          <Text style={styles.ndaClause}>
-            <Text style={{ fontWeight: '800', color: '#FFFFFF' }}>1. Confidential Information: </Text>
-            The term &quot;Confidential Material&quot; encompasses all financial statements, P&amp;L schedules, customer volumes, franchisor Item 19 addenda, and lease terms disclosed via the ResaleHub Virtual Data Room.
+          <Text style={styles.draftPara}>
+            <Text style={styles.draftBold}>1. Confidential Information: </Text>
+            The term &quot;Confidential Material&quot; encompasses all financial statements, P&amp;L
+            schedules, customer volumes, franchisor Item 19 addenda, and lease terms disclosed via
+            the ResaleHub Virtual Data Room.
           </Text>
-          <Text style={styles.ndaClause}>
-            <Text style={{ fontWeight: '800', color: '#FFFFFF' }}>2. Non-Disclosure &amp; Staff Protection: </Text>
-            The Recipient shall not contact any employee, store manager, shift supervisor, landlord, or franchisor representative without prior written consent of ResaleHub.
+          <Text style={styles.draftPara}>
+            <Text style={styles.draftBold}>2. Non-Disclosure &amp; Staff Protection: </Text>
+            The Recipient shall not contact any employee, store manager, shift supervisor, landlord,
+            or franchisor representative without prior written consent of ResaleHub.
           </Text>
-          <Text style={styles.ndaClause}>
-            <Text style={{ fontWeight: '800', color: '#FFFFFF' }}>3. Liquidated Damages: </Text>
-            Unauthorized disclosure resulting in employee disruption or franchisor lease termination shall subject the violating party to liquidated damages of up to $100,000 per violation plus legal fees.
+          <Text style={styles.draftPara}>
+            <Text style={styles.draftBold}>3. Liquidated Damages: </Text>
+            Unauthorized disclosure resulting in employee disruption or franchisor lease termination
+            shall subject the violating party to liquidated damages of up to $100,000 per violation
+            plus legal fees.
           </Text>
-          <TouchableOpacity
-            onPress={() => router.push((isAuthenticated ? '/#listings-grid' : '/login') as never)}
-            style={styles.heroPrimaryBtn}
-          >
-            <Text style={styles.heroBtnText}>
-              {isAuthenticated ? 'OPEN ACTIVE DEAL ROOMS' : 'EXECUTE WITH ACCOUNT'}
-            </Text>
-          </TouchableOpacity>
+
+          <View style={styles.ndaDraftFoot}>
+            <Text style={styles.wsEyebrowGold}>Standard 1-Year Term</Text>
+            <TouchableOpacity
+              onPress={() =>
+                router.push((isAuthenticated ? '/#listings-grid' : '/login') as never)
+              }
+              style={styles.amberBtn}
+            >
+              <Text style={styles.amberBtnText}>
+                {isAuthenticated ? 'Open Active Deal Rooms' : 'Execute with Account'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
-      <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'faq')}
-        style={styles.bandMist}
-      >
+      {/* Legal FAQ */}
+      <View style={styles.bandWhite}>
+        <Text style={styles.eyebrow}>Legal &amp; Tax Reference</Text>
         <Text style={styles.h2}>
-          LEGAL TRANSFER <Text style={styles.h2Emerald}>DOCUMENTATION FAQ</Text>
+          Legal transfer <Text style={styles.h2Amber}>documentation FAQ</Text>
         </Text>
-        <View style={styles.faqCard}>
-          {[
-            { q: 'What is the difference between an Asset Sale and a Stock Sale in franchise resales?', a: 'Over 95% of franchise resales are structured as Asset Sales. The buyer creates a new operating LLC to acquire the store assets, inventory, and goodwill, while avoiding historical liabilities, tax liens, or labor claims of the seller’s entity.' },
-            { q: 'How is the commercial lease transferred during closing?', a: 'The buyer executes a formal Lease Assignment and Assumption Agreement approved in writing by the landlord. Most landlords require personal credit scores of 680+ and 2 years of business tax returns before releasing the prior tenant’s personal guarantee.' },
-            { q: 'What role does Item 19 of the Franchisor FDD play?', a: 'Item 19 (Financial Performance Representations) of the brand’s Franchise Disclosure Document outlines corporate system average unit volumes (AUV). Comparing the specific resale store’s historical P&Ls against Item 19 benchmarks reveals whether the unit is outperforming or underperforming the brand average.' },
-          ].map((faq, idx) => (
-            <View key={faq.q} style={[styles.faqItem, idx > 0 && styles.faqBorder]}>
-              <View style={styles.faqQRow}>
-                <HelpCircle size={15} color={COLORS.emerald} />
-                <Text style={styles.faqQ}>{faq.q}</Text>
-              </View>
-              <Text style={styles.bodyText}>{faq.a}</Text>
-            </View>
-          ))}
+        <Text style={styles.lead}>
+          Key asset purchase, commercial lease assignment, and FDD Item 19 diligence checkpoints
+          reviewed prior to closing.
+        </Text>
+        <View style={{ marginTop: 20 }}>
+          <FaqAccordion items={LEGAL_FAQS} />
         </View>
       </View>
     </SitePage>
@@ -220,106 +237,110 @@ export default function ResourcesPage() {
 }
 
 const styles = StyleSheet.create({
-  heroPrimaryBtn: {
-    minHeight: 46,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 4,
-    paddingHorizontal: 18,
+  amberBtn: {
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  heroSecondaryBtn: {
-    minHeight: 46,
-    backgroundColor: 'rgba(8, 20, 44, 0.85)',
+  amberBtnText: { color: COLORS.vault, fontSize: 14, fontWeight: '700' },
+  glassBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    borderRadius: 4,
-    paddingHorizontal: 18,
+    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  heroBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.9 },
-  bandMist: { backgroundColor: COLORS.mist, paddingHorizontal: 16, paddingVertical: 26 },
-  bandVault: {
-    backgroundColor: COLORS.vault,
-    paddingHorizontal: 16,
-    paddingVertical: 28,
+  glassBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  bandStone: { backgroundColor: COLORS.mist, paddingHorizontal: 18, paddingVertical: 32 },
+  bandWhite: {
+    backgroundColor: COLORS.card,
     borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: COLORS.goldDim,
+    borderColor: COLORS.rule,
+    paddingHorizontal: 18,
+    paddingVertical: 32,
   },
-  h2: { fontSize: 22, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2White: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2Emerald: { color: COLORS.emerald },
-  gold: { color: COLORS.gold },
-  subVault: { fontSize: 13.5, color: COLORS.vaultMuted, lineHeight: 20, marginTop: 8, marginBottom: 16 },
-  stack12: { gap: 12 },
-  guideCard: { backgroundColor: COLORS.card, borderRadius: 6, borderWidth: 1, borderColor: COLORS.rule, padding: 16, gap: 10 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sizeLabel: { fontSize: 11.5, color: COLORS.inkMuted, fontWeight: '700' },
-  guideTitle: { fontSize: 16, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase' },
-  bodyText: { fontSize: 13, color: COLORS.inkSoft, lineHeight: 19 },
-  guideFooter: {
-    marginTop: 4,
-    paddingTop: 12,
+  bandVault: { backgroundColor: COLORS.vault, paddingHorizontal: 18, paddingVertical: 34 },
+  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: COLORS.seal },
+  wsEyebrowGold: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: COLORS.goldInk },
+  h2: { marginTop: 10, fontSize: 28, fontWeight: '700', color: COLORS.ink, lineHeight: 33, letterSpacing: -0.6 },
+  h2Amber: { color: '#D97706' },
+  darkH2: { marginTop: 10, fontSize: 28, fontWeight: '700', color: '#FFFFFF', lineHeight: 33 },
+  lead: { marginTop: 8, fontSize: 14, color: COLORS.inkSoft, lineHeight: 21 },
+  darkLead: { marginTop: 12, fontSize: 14, color: '#CBD5E1', lineHeight: 21 },
+  stack14: { marginTop: 20, gap: 14 },
+  guideCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    padding: 20,
+  },
+  guideTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  catPill: { borderRadius: RADII.pill, backgroundColor: COLORS.sealSoft, paddingHorizontal: 10, paddingVertical: 4 },
+  catText: { fontSize: 10.5, fontWeight: '700', textTransform: 'uppercase', color: '#92400E' },
+  sizeText: { fontSize: 12, color: '#94A3B8', fontWeight: '600' },
+  guideTitle: { fontSize: 18, fontWeight: '700', color: COLORS.ink, lineHeight: 24 },
+  guideFoot: {
+    marginTop: 16,
+    paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: COLORS.ruleMuted,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 10,
   },
-  readsText: { fontSize: 12, color: COLORS.inkMuted, fontWeight: '600' },
-  downloadBtn: {
-    backgroundColor: COLORS.vault,
-    borderRadius: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+  readsText: { fontSize: 12.5, color: COLORS.inkMuted, fontWeight: '500' },
+  darkPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.vault,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
-  downloadText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
-  vaultList: {
-    backgroundColor: COLORS.vaultSurface,
-    borderRadius: 6,
+  darkPillText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  specBox: {
+    marginTop: 20,
+    borderRadius: RADII.card,
     borderWidth: 1,
-    borderColor: COLORS.vaultRule,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     overflow: 'hidden',
-    marginBottom: 14,
   },
-  vaultListItem: { flexDirection: 'row', gap: 10, padding: 14 },
-  vaultBorderTop: { borderTopWidth: 1, borderTopColor: COLORS.vaultRule },
-  vaultListTitle: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '800', letterSpacing: 0.7 },
-  vaultListDesc: { color: COLORS.vaultMuted, fontSize: 12.5, lineHeight: 18, marginTop: 4 },
+  specRow: { flexDirection: 'row', gap: 12, padding: 18, alignItems: 'flex-start' },
+  specBorder: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  specTitle: { fontSize: 14.5, fontWeight: '700', color: '#FFFFFF' },
+  specDesc: { marginTop: 4, fontSize: 13.5, color: '#94A3B8', lineHeight: 19 },
   ndaDraftCard: {
-    backgroundColor: COLORS.vaultSurface,
-    borderRadius: 6,
+    marginTop: 18,
+    borderRadius: RADII.card,
     borderWidth: 1,
-    borderColor: COLORS.goldDim,
-    padding: 16,
+    borderColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    padding: 20,
     gap: 12,
   },
-  ndaDraftHeader: {
+  ndaDraftHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: 10,
+    alignItems: 'center',
+    paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.vaultRule,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
   },
-  ndaDraftCode: { color: COLORS.gold, fontSize: 12, fontWeight: '800', letterSpacing: 0.7 },
-  ndaDraftBadge: { color: COLORS.vaultMuted, fontSize: 11, fontWeight: '700' },
-  ndaClause: { color: COLORS.vaultMuted, fontSize: 13, lineHeight: 19 },
-  faqCard: {
-    marginTop: 14,
-    backgroundColor: COLORS.card,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    overflow: 'hidden',
+  draftBadge: { fontSize: 11, color: '#94A3B8', fontWeight: '600' },
+  draftPara: { fontSize: 13.5, color: '#CBD5E1', lineHeight: 21 },
+  draftBold: { fontWeight: '700', color: '#FFFFFF' },
+  ndaDraftFoot: {
+    marginTop: 6,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    gap: 10,
   },
-  faqItem: { padding: 16, gap: 6 },
-  faqBorder: { borderTopWidth: 1, borderTopColor: COLORS.rule },
-  faqQRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  faqQ: { flex: 1, fontSize: 14, fontWeight: '700', color: COLORS.ink },
 });

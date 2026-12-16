@@ -4,196 +4,73 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
   Modal,
+  ScrollView,
+  StyleSheet,
   Pressable,
 } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import {
   Menu,
   X,
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
+  LogIn,
   LogOut,
+  ChevronDown,
+  ChevronRight,
+  UserCircle2,
   Building2,
   Briefcase,
-  Calculator,
-  BookOpen,
   PlusCircle,
+  ShieldCheck,
+  BookOpen,
 } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
+import { COLORS, RADII } from '@/theme/theme';
 import { UserRole } from '@/types';
-import { COLORS } from '@/theme/theme';
 import { resolveMobileImageSource } from '@/lib/assetsMap';
 
-export interface NavSubItem {
-  label: string;
-  desc: string;
-  href: string;
-}
-
-export interface NavMenuEntry {
+interface NavMenuEntry {
   id: string;
   label: string;
   href: string;
-  subItems?: NavSubItem[];
 }
 
-export const NAV_MENU: NavMenuEntry[] = [
-  {
-    id: 'buyers',
-    label: 'BUYERS',
-    href: '/buyers',
-    subItems: [
-      {
-        label: 'Active Blind Resales',
-        desc: 'Browse anonymized, cash-flowing operational units',
-        href: '/#listings-grid',
-      },
-      {
-        label: 'Buyer Resale Services',
-        desc: 'How turnkey acquisitions work from NDA to closing',
-        href: '/buyers',
-      },
-      {
-        label: 'Acquisition ROI Calculator',
-        desc: 'Model 10-year SBA 7(a) debt service & DSCR ratios',
-        href: '/buyers#acquisition-calculator',
-      },
-      {
-        label: 'Franchisor Pre-Qualification',
-        desc: 'Liquid capital, net worth, & FICO readiness floors',
-        href: '/buyers#qualification',
-      },
-    ],
-  },
-  {
-    id: 'sellers',
-    label: 'SELLERS',
-    href: '/sellers',
-    subItems: [
-      {
-        label: 'Selling a Franchise',
-        desc: 'Confidential exit roadmap & 4 privacy shields',
-        href: '/sellers',
-      },
-      {
-        label: 'SDE Valuation Calculator',
-        desc: 'Estimate asking multiples from gross revenue & SDE',
-        href: '/sellers#calculator',
-      },
-      {
-        label: 'Seller Listing Studio',
-        desc: 'Create a 5-step blind teaser & GeoJSON territory',
-        href: '/seller/create',
-      },
-      {
-        label: 'Purchase Offers (LOIs)',
-        desc: 'Compare NDA-cleared buyer LOIs & cash down terms',
-        href: '/seller/offers',
-      },
-    ],
-  },
-  {
-    id: 'franchisors',
-    label: 'FRANCHISORS',
-    href: '/franchisors',
-  },
-  {
-    id: 'consultants',
-    label: 'CONSULTANTS',
-    href: '/consultants',
-    subItems: [
-      {
-        label: 'M&A Broker Co-Op Network',
-        desc: '12-month non-circumvention & escrow commission split',
-        href: '/consultants',
-      },
-      {
-        label: 'Commission Split Structure',
-        desc: 'Guaranteed 50/50 split schedule across deal sizes',
-        href: '/consultants#splits',
-      },
-      {
-        label: 'Advisor Co-Op Portal',
-        desc: 'Manage inbound advisory leads & co-broker mandates',
-        href: '/consultant/dashboard',
-      },
-    ],
-  },
-  {
-    id: 'resources',
-    label: 'RESOURCES',
-    href: '/resources',
-    subItems: [
-      {
-        label: 'Downloadable Guides & Reports',
-        desc: 'Valuation multiples, due diligence & SBA playbooks',
-        href: '/resources#resources-guides',
-      },
-      {
-        label: 'Digital NDA v2.4 Spec',
-        desc: 'Review FORM NDA-2026-FRANCHISE binding covenants',
-        href: '/resources#nda-terms',
-      },
-      {
-        label: 'Legal Transfer Documentation FAQ',
-        desc: 'Asset vs. stock sale, commercial lease & FDD Item 19',
-        href: '/resources#faq',
-      },
-    ],
-  },
-  {
-    id: 'contact',
-    label: 'CONTACT',
-    href: '/#footer-contact',
-  },
+const NAV_MENU: NavMenuEntry[] = [
+  { id: 'buyers', label: 'Buyers', href: '/buyers' },
+  { id: 'sellers', label: 'Sellers', href: '/sellers' },
+  { id: 'franchisors', label: 'Franchisors', href: '/franchisors' },
+  { id: 'consultants', label: 'Consultants', href: '/consultants' },
+  { id: 'resources', label: 'Resources', href: '/resources' },
 ];
 
 export function getWorkspaceHomeForRole(role?: UserRole | string): string {
   switch (role) {
+    case 'admin':
+      return '/admin';
     case 'seller':
       return '/seller/offers';
     case 'franchisor':
       return '/franchisor/dashboard';
     case 'consultant':
-    case 'admin':
       return '/consultant/dashboard';
-    case 'buyer':
     default:
-      return '/#listings-grid';
+      return '/';
   }
 }
 
 export function getWorkspaceLabelForRole(role?: UserRole | string): string {
   switch (role) {
-    case 'seller':
-      return 'Seller Console';
-    case 'franchisor':
-      return 'Transfer Pipeline';
-    case 'consultant':
     case 'admin':
+      return 'Admin Panel';
+    case 'seller':
+      return 'Seller Offers';
+    case 'franchisor':
+      return 'Franchisor Queue';
+    case 'consultant':
       return 'Advisor Portal';
-    case 'buyer':
     default:
-      return 'Active Resales';
+      return 'Buyer Marketplace';
   }
-}
-
-export function navigateWebHref(href: string, onAnchor?: (anchor: string) => void) {
-  const [routePart, hashPart] = href.split('#');
-  const cleanRoute = routePart || '/';
-  if (hashPart && onAnchor) {
-    // Allow scrolling to on-page anchor if already on target route
-    if (cleanRoute === '/') {
-      router.push('/');
-      setTimeout(() => onAnchor(hashPart), 250);
-      return;
-    }
-  }
-  router.push(href as never);
 }
 
 interface WebNavbarProps {
@@ -203,189 +80,172 @@ interface WebNavbarProps {
 export function WebNavbar({ onScrollToAnchor }: WebNavbarProps) {
   const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [drillId, setDrillId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
-  const activeGroup = NAV_MENU.find((i) => i.id === drillId);
-
-  const isActive = (href: string) => {
-    if (href === '/' || href.startsWith('/#')) return false;
-    return pathname.startsWith(href);
-  };
-
   const handleNavTarget = (href: string) => {
-    setMenuOpen(false);
-    setDrillId(null);
+    setDrawerOpen(false);
     setAccountOpen(false);
 
-    const [routePart, hashPart] = href.split('#');
-    const targetRoute = routePart || '/';
-    if (pathname === targetRoute && hashPart && onScrollToAnchor) {
-      onScrollToAnchor(hashPart);
+    if (href === '/#listings-grid' && pathname === '/' && onScrollToAnchor) {
+      onScrollToAnchor('listings-grid');
       return;
     }
-    router.push((targetRoute + (hashPart ? `#${hashPart}` : '')) as never);
+    if (href === '/#contact' && onScrollToAnchor) {
+      onScrollToAnchor('footer-contact');
+      return;
+    }
+
+    router.push(href as never);
   };
 
   const handleSignOut = async () => {
-    setMenuOpen(false);
     setAccountOpen(false);
+    setDrawerOpen(false);
     await logout();
-    router.replace('/');
+    if (
+      pathname.startsWith('/seller') ||
+      pathname.startsWith('/franchisor/') ||
+      pathname.startsWith('/consultant') ||
+      pathname.startsWith('/listings/') ||
+      pathname === '/admin' ||
+      pathname.startsWith('/admin/')
+    ) {
+      router.replace('/');
+    }
   };
 
+  const firstName = user?.name?.split(' ')[0] || 'Account';
+
   return (
-    <>
-      <View style={styles.headerBar}>
+    <View style={styles.bar}>
+      <View style={styles.barInner}>
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => handleNavTarget('/')}
-          style={styles.brandRow}
+          style={styles.brandBtn}
         >
           <Image
             source={resolveMobileImageSource('/assets/images/logo.png')}
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.brandText}>
-            Resale<Text style={styles.brandGold}>Hub</Text>
+          <Text style={styles.brandWordmark}>
+            Resale<Text style={styles.brandHub}>Hub</Text>
           </Text>
         </TouchableOpacity>
 
-        <View style={styles.rightGroup}>
-          {!isAuthenticated ? (
-            <View style={styles.authMiniRow}>
+        <View style={styles.rightControls}>
+          {isAuthenticated && user ? (
+            <>
+              {user.role === 'admin' ? (
+                <TouchableOpacity
+                  onPress={() => handleNavTarget('/admin')}
+                  style={styles.adminPillBtn}
+                >
+                  <ShieldCheck size={13} color={COLORS.goldInk} />
+                  <Text style={styles.adminPillText}>Admin Panel</Text>
+                </TouchableOpacity>
+              ) : null}
+
               <TouchableOpacity
-                onPress={() => handleNavTarget('/login')}
-                style={styles.loginBtn}
+                onPress={() => setAccountOpen(true)}
+                style={styles.accountPill}
               >
-                <Text style={styles.loginBtnText}>LOGIN</Text>
+                <UserCircle2 size={15} color={COLORS.goldBright} />
+                <Text style={styles.accountName} numberOfLines={1}>
+                  {firstName}
+                </Text>
+                <ChevronDown size={13} color={COLORS.vaultMuted} />
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => handleNavTarget('/signup')}
-                style={styles.signupBtn}
-              >
-                <Text style={styles.signupBtnText}>SIGN UP</Text>
-              </TouchableOpacity>
-            </View>
+            </>
           ) : (
             <TouchableOpacity
-              onPress={() => setAccountOpen(true)}
-              style={styles.avatarChip}
+              onPress={() => handleNavTarget('/login')}
+              style={[
+                styles.loginPillBtn,
+                pathname === '/login' && styles.loginPillBtnActive,
+              ]}
             >
-              <View style={styles.avatarBadge}>
-                <Text style={styles.avatarInitial}>
-                  {(user?.name || 'U').charAt(0).toUpperCase()}
-                </Text>
-              </View>
-              <ChevronDown size={14} color={COLORS.vaultMuted} />
+              <LogIn size={13} color={COLORS.goldInk} />
+              <Text
+                style={[
+                  styles.loginPillText,
+                  pathname === '/login' && styles.loginPillTextActive,
+                ]}
+              >
+                Login
+              </Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity
-            onPress={() => {
-              setDrillId(null);
-              setMenuOpen((prev) => !prev);
-            }}
+            onPress={() => setDrawerOpen(true)}
             style={styles.menuBtn}
-            accessibilityLabel="Toggle Navigation Menu"
+            accessibilityLabel="Open navigation menu"
           >
-            {menuOpen ? (
-              <X size={22} color="#FFFFFF" />
-            ) : (
-              <Menu size={22} color="#FFFFFF" />
-            )}
+            <Menu size={19} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Mobile Navigation Drawer Matching Website Navbar Drill-Down */}
+      {/* Direct Navigation Drawer — no nested dropdowns */}
       <Modal
-        visible={menuOpen}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setMenuOpen(false)}
+        visible={drawerOpen}
+        animationType="slide"
+        transparent={false}
+        onRequestClose={() => setDrawerOpen(false)}
       >
-        <View style={styles.drawerOverlay}>
+        <View style={styles.drawerSafe}>
           <View style={styles.drawerHeaderBar}>
             <TouchableOpacity
               onPress={() => handleNavTarget('/')}
-              style={styles.brandRow}
+              style={styles.brandBtn}
             >
               <Image
                 source={resolveMobileImageSource('/assets/images/logo.png')}
                 style={styles.logo}
                 resizeMode="contain"
               />
-              <Text style={styles.brandText}>
-                Resale<Text style={styles.brandGold}>Hub</Text>
+              <Text style={styles.brandWordmark}>
+                Resale<Text style={styles.brandHub}>Hub</Text>
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setMenuOpen(false)}
-              style={styles.menuBtn}
-            >
-              <X size={22} color="#FFFFFF" />
+            <TouchableOpacity onPress={() => setDrawerOpen(false)} style={styles.menuBtn}>
+              <X size={20} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
 
           <ScrollView contentContainerStyle={styles.drawerScroll}>
-            {!activeGroup ? (
-              <View style={styles.menuList}>
-                {NAV_MENU.map((item) => {
-                  const active = isActive(item.href);
-                  if (item.subItems) {
-                    return (
-                      <TouchableOpacity
-                        key={item.id}
-                        onPress={() => setDrillId(item.id)}
-                        style={[styles.menuRow, active && styles.menuRowActive]}
-                      >
-                        <Text style={[styles.menuLabel, active && styles.menuLabelActive]}>
-                          {item.label}
-                        </Text>
-                        <ChevronRight size={17} color={COLORS.gold} />
-                      </TouchableOpacity>
-                    );
-                  }
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      onPress={() => handleNavTarget(item.href)}
-                      style={[styles.menuRow, active && styles.menuRowActive]}
-                    >
-                      <Text style={[styles.menuLabel, active && styles.menuLabelActive]}>
-                        {item.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            ) : (
-              <View style={styles.subGroup}>
-                <TouchableOpacity
-                  onPress={() => setDrillId(null)}
-                  style={styles.backBtn}
-                >
-                  <ChevronLeft size={16} color={COLORS.gold} />
-                  <Text style={styles.backBtnText}>BACK TO MAIN MENU</Text>
-                </TouchableOpacity>
-                <Text style={styles.subGroupTitle}>{activeGroup.label}</Text>
-                <View style={styles.subList}>
-                  {activeGroup.subItems?.map((sub) => (
-                    <TouchableOpacity
-                      key={sub.href + sub.label}
-                      onPress={() => handleNavTarget(sub.href)}
-                      style={styles.subRow}
-                    >
-                      <Text style={styles.subRowLabel}>{sub.label}</Text>
-                      <Text style={styles.subRowDesc}>{sub.desc}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            )}
+            <Text style={styles.drawerSectionLabel}>Platform Navigation</Text>
+            <View style={styles.menuList}>
+              {NAV_MENU.map((item) => {
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    onPress={() => handleNavTarget(item.href)}
+                    style={[styles.menuRow, active && styles.menuRowActive]}
+                  >
+                    <Text style={[styles.menuLabel, active && styles.menuLabelActive]}>
+                      {item.label}
+                    </Text>
+                    <ChevronRight
+                      size={16}
+                      color={active ? COLORS.goldBright : 'rgba(255,255,255,0.4)'}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+
+              <TouchableOpacity
+                onPress={() => handleNavTarget('/#contact')}
+                style={styles.menuRow}
+              >
+                <Text style={styles.menuLabel}>Contact Advisor</Text>
+                <ChevronRight size={16} color="rgba(255,255,255,0.4)" />
+              </TouchableOpacity>
+            </View>
 
             <View style={styles.drawerAuthFooter}>
               {isAuthenticated && user ? (
@@ -393,47 +253,88 @@ export function WebNavbar({ onScrollToAnchor }: WebNavbarProps) {
                   <View style={styles.drawerUserBox}>
                     <Text style={styles.drawerUserName}>{user.name}</Text>
                     <Text style={styles.drawerUserMeta}>
-                      {user.email} • {user.role.toUpperCase()}
+                      {user.role.toUpperCase()} ACCOUNT · {user.email}
                     </Text>
                   </View>
 
-                  <TouchableOpacity
-                    onPress={() => handleNavTarget(getWorkspaceHomeForRole(user.role))}
-                    style={styles.drawerCtaBtn}
-                  >
-                    <Text style={styles.drawerCtaText}>
-                      OPEN {getWorkspaceLabelForRole(user.role).toUpperCase()}
-                    </Text>
-                  </TouchableOpacity>
+                  {user.role === 'admin' ? (
+                    <TouchableOpacity
+                      onPress={() => handleNavTarget('/admin')}
+                      style={styles.drawerAdminBtn}
+                    >
+                      <ShieldCheck size={16} color={COLORS.goldInk} />
+                      <Text style={styles.drawerAdminText}>Open Admin Panel</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    user.role !== 'buyer' && (
+                      <TouchableOpacity
+                        onPress={() => handleNavTarget(getWorkspaceHomeForRole(user.role))}
+                        style={styles.drawerPrimaryBtn}
+                      >
+                        <Text style={styles.drawerPrimaryText}>
+                          {getWorkspaceLabelForRole(user.role)}
+                        </Text>
+                      </TouchableOpacity>
+                    )
+                  )}
 
-                  {user.role === 'seller' || user.role === 'consultant' || user.role === 'admin' ? (
+                  {(user.role === 'seller' || user.role === 'consultant' || user.role === 'admin') && (
                     <TouchableOpacity
                       onPress={() => handleNavTarget('/seller/create')}
                       style={styles.drawerOutlineBtn}
                     >
-                      <PlusCircle size={15} color={COLORS.emeraldBright} />
-                      <Text style={styles.drawerOutlineText}>CREATE BLIND LISTING</Text>
+                      <PlusCircle size={15} color={COLORS.goldBright} />
+                      <Text style={styles.drawerOutlineText}>Create Blind Listing</Text>
                     </TouchableOpacity>
-                  ) : null}
+                  )}
+
+                  {user.role === 'admin' && (
+                    <>
+                      <TouchableOpacity
+                        onPress={() => handleNavTarget('/franchisor/dashboard')}
+                        style={styles.drawerOutlineBtn}
+                      >
+                        <ShieldCheck size={15} color={COLORS.vaultMuted} />
+                        <Text style={styles.drawerOutlineText}>Franchisor Transfer Queue</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => handleNavTarget('/consultant/dashboard')}
+                        style={styles.drawerOutlineBtn}
+                      >
+                        <Briefcase size={15} color={COLORS.vaultMuted} />
+                        <Text style={styles.drawerOutlineText}>Advisor Co-Op Portal</Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/#listings-grid')}
+                    style={styles.drawerOutlineBtn}
+                  >
+                    <Building2 size={15} color={COLORS.vaultMuted} />
+                    <Text style={styles.drawerOutlineText}>Browse Active Resales</Text>
+                  </TouchableOpacity>
 
                   <TouchableOpacity onPress={handleSignOut} style={styles.signOutBtn}>
                     <LogOut size={15} color="#FDA4AF" />
-                    <Text style={styles.signOutText}>SIGN OUT</Text>
+                    <Text style={styles.signOutText}>Sign Out</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
-                <View style={styles.drawerAuthRow}>
+                <View style={styles.stackGap}>
                   <TouchableOpacity
                     onPress={() => handleNavTarget('/login')}
-                    style={styles.drawerLoginBtn}
+                    style={styles.drawerPrimaryBtn}
                   >
-                    <Text style={styles.drawerOutlineText}>LOGIN</Text>
+                    <LogIn size={15} color={COLORS.vault} />
+                    <Text style={styles.drawerPrimaryText}>Login to Deal Room</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleNavTarget('/signup')}
-                    style={styles.drawerSignupBtn}
+                    onPress={() => handleNavTarget('/#listings-grid')}
+                    style={styles.drawerOutlineBtn}
                   >
-                    <Text style={styles.drawerCtaText}>SIGN UP</Text>
+                    <Building2 size={15} color={COLORS.vaultMuted} />
+                    <Text style={styles.drawerOutlineText}>Browse Active Resales</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -442,323 +343,447 @@ export function WebNavbar({ onScrollToAnchor }: WebNavbarProps) {
         </View>
       </Modal>
 
-      {/* Signed-In User Account Dropdown Modal */}
+      {/* Account Switcher Modal */}
       <Modal
         visible={accountOpen}
-        animationType="fade"
         transparent
+        animationType="fade"
         onRequestClose={() => setAccountOpen(false)}
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setAccountOpen(false)}>
-          <View style={styles.accountCard}>
-            {user ? (
-              <>
-                <View style={styles.accountHeader}>
-                  <Text style={styles.accountName}>{user.name}</Text>
-                  <Text style={styles.accountEmail}>{user.email}</Text>
-                  <View style={styles.roleTag}>
-                    <Text style={styles.roleTagText}>{user.role.toUpperCase()} ACCOUNT</Text>
-                  </View>
-                </View>
+          <Pressable style={styles.accountCard} onPress={() => {}}>
+            <View style={styles.accountHeader}>
+              <Text style={styles.accountNameHeader}>{user?.name}</Text>
+              <Text style={styles.accountEmail}>{user?.email}</Text>
+              <View style={styles.roleTag}>
+                <Text style={styles.roleTagText}>{user?.role?.toUpperCase()} ACCOUNT</Text>
+              </View>
+            </View>
 
-                <View style={styles.accountLinks}>
-                  {user.role === 'buyer' && (
-                    <TouchableOpacity
-                      onPress={() => handleNavTarget('/buyers#acquisition-calculator')}
-                      style={styles.accountItem}
-                    >
-                      <Calculator size={16} color={COLORS.emeraldBright} />
-                      <Text style={styles.accountItemText}>Acquisition ROI Calculator</Text>
-                    </TouchableOpacity>
-                  )}
-                  {user.role === 'seller' && (
-                    <>
-                      <TouchableOpacity
-                        onPress={() => handleNavTarget('/seller/offers')}
-                        style={styles.accountItem}
-                      >
-                        <Briefcase size={16} color={COLORS.emeraldBright} />
-                        <Text style={styles.accountItemText}>Purchase Offers Console</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => handleNavTarget('/seller/create')}
-                        style={styles.accountItem}
-                      >
-                        <PlusCircle size={16} color={COLORS.gold} />
-                        <Text style={styles.accountItemText}>Seller Listing Studio</Text>
-                      </TouchableOpacity>
-                    </>
-                  )}
-                  {user.role === 'franchisor' && (
-                    <TouchableOpacity
-                      onPress={() => handleNavTarget('/franchisor/dashboard')}
-                      style={styles.accountItem}
-                    >
-                      <Briefcase size={16} color={COLORS.emeraldBright} />
-                      <Text style={styles.accountItemText}>Corporate Transfer Pipeline</Text>
-                    </TouchableOpacity>
-                  )}
-                  {(user.role === 'consultant' || user.role === 'admin') && (
-                    <TouchableOpacity
-                      onPress={() => handleNavTarget('/consultant/dashboard')}
-                      style={styles.accountItem}
-                    >
-                      <Briefcase size={16} color={COLORS.emeraldBright} />
-                      <Text style={styles.accountItemText}>Advisor Co-Op Portal</Text>
-                    </TouchableOpacity>
-                  )}
-
+            <View style={styles.accountLinks}>
+              {user?.role === 'admin' && (
+                <>
                   <TouchableOpacity
-                    onPress={() => handleNavTarget('/#listings-grid')}
+                    onPress={() => handleNavTarget('/admin')}
                     style={styles.accountItem}
                   >
-                    <Building2 size={16} color={COLORS.vaultMuted} />
-                    <Text style={styles.accountItemText}>Browse Franchise Resales</Text>
+                    <ShieldCheck size={16} color={COLORS.goldBright} />
+                    <Text style={[styles.accountItemText, { color: COLORS.goldInk }]}>
+                      Admin Panel
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleNavTarget('/resources')}
+                    onPress={() => handleNavTarget('/franchisor/dashboard')}
                     style={styles.accountItem}
                   >
-                    <BookOpen size={16} color={COLORS.vaultMuted} />
-                    <Text style={styles.accountItemText}>M&amp;A Guides &amp; NDA Terms</Text>
+                    <ShieldCheck size={16} color={COLORS.vaultMuted} />
+                    <Text style={styles.accountItemText}>Franchisor Transfer Queue</Text>
                   </TouchableOpacity>
-                </View>
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/consultant/dashboard')}
+                    style={styles.accountItem}
+                  >
+                    <Briefcase size={16} color={COLORS.vaultMuted} />
+                    <Text style={styles.accountItemText}>Advisor Co-Op Portal</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/seller/create')}
+                    style={styles.accountItem}
+                  >
+                    <PlusCircle size={16} color={COLORS.vaultMuted} />
+                    <Text style={styles.accountItemText}>Create Blind Listing</Text>
+                  </TouchableOpacity>
+                </>
+              )}
 
-                <TouchableOpacity onPress={handleSignOut} style={styles.accountSignOut}>
-                  <LogOut size={16} color="#FDA4AF" />
-                  <Text style={styles.accountSignOutText}>Sign Out</Text>
+              {user?.role === 'seller' && (
+                <>
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/seller/offers')}
+                    style={styles.accountItem}
+                  >
+                    <Building2 size={16} color={COLORS.goldBright} />
+                    <Text style={styles.accountItemText}>Incoming LOIs &amp; Offers</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/seller/create')}
+                    style={styles.accountItem}
+                  >
+                    <PlusCircle size={16} color={COLORS.goldBright} />
+                    <Text style={styles.accountItemText}>Seller Listing Studio</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {user?.role === 'franchisor' && (
+                <TouchableOpacity
+                  onPress={() => handleNavTarget('/franchisor/dashboard')}
+                  style={styles.accountItem}
+                >
+                  <ShieldCheck size={16} color={COLORS.goldBright} />
+                  <Text style={styles.accountItemText}>Franchisor Transfer Queue</Text>
                 </TouchableOpacity>
-              </>
-            ) : null}
-          </View>
+              )}
+
+              {user?.role === 'consultant' && (
+                <>
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/consultant/dashboard')}
+                    style={styles.accountItem}
+                  >
+                    <Briefcase size={16} color={COLORS.goldBright} />
+                    <Text style={styles.accountItemText}>Advisor Co-Op Portal</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleNavTarget('/seller/create')}
+                    style={styles.accountItem}
+                  >
+                    <PlusCircle size={16} color={COLORS.goldBright} />
+                    <Text style={styles.accountItemText}>Refer Blind Listing</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              <TouchableOpacity
+                onPress={() => handleNavTarget('/#listings-grid')}
+                style={styles.accountItem}
+              >
+                <Building2 size={16} color={COLORS.vaultMuted} />
+                <Text style={styles.accountItemText}>Browse Blind Resales</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => handleNavTarget('/resources')}
+                style={styles.accountItem}
+              >
+                <BookOpen size={16} color={COLORS.vaultMuted} />
+                <Text style={styles.accountItemText}>M&amp;A Guides &amp; NDA Terms</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity onPress={handleSignOut} style={styles.accountSignOut}>
+              <LogOut size={15} color="#FDA4AF" />
+              <Text style={styles.accountSignOutText}>Sign Out</Text>
+            </TouchableOpacity>
+          </Pressable>
         </Pressable>
       </Modal>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerBar: {
-    height: 58,
+  bar: {
     backgroundColor: COLORS.vault,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.goldDim,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  barInner: {
+    height: 60,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
   },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  logo: { width: 25, height: 25 },
-  brandText: {
-    fontSize: 19,
-    fontWeight: '800',
+  brandBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
+  },
+  logo: {
+    width: 34,
+    height: 34,
+  },
+  brandWordmark: {
+    fontSize: 17,
+    fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: -0.3,
   },
-  brandGold: { color: COLORS.gold },
-  rightGroup: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  authMiniRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  loginBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
+  brandHub: {
+    color: COLORS.goldBright,
   },
-  loginBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
-  signupBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.emerald,
+  rightControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  signupBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
-  avatarChip: {
+  loginPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    padding: 4,
-    paddingRight: 8,
-    borderRadius: 4,
+    height: 36,
+    paddingHorizontal: 13,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  loginPillBtnActive: {
+    borderColor: COLORS.goldBright,
+    backgroundColor: 'rgba(251, 191, 36, 0.16)',
+  },
+  loginPillText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  loginPillTextActive: {
+    color: COLORS.goldInk,
+  },
+  adminPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 34,
+    paddingHorizontal: 11,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.5)',
+    backgroundColor: 'rgba(245, 158, 11, 0.16)',
+  },
+  adminPillText: {
+    color: COLORS.goldInk,
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  accountPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 36,
+    paddingHorizontal: 10,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.vaultSurface,
     borderWidth: 1,
     borderColor: COLORS.vaultRule,
-    backgroundColor: COLORS.vaultSurface,
+    maxWidth: 120,
   },
-  avatarBadge: {
-    width: 26,
-    height: 26,
-    borderRadius: 3,
-    backgroundColor: COLORS.vault,
+  accountName: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  menuBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.goldDim,
+    borderColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitial: { color: COLORS.gold, fontSize: 12, fontWeight: '800' },
-  menuBtn: { padding: 6, borderRadius: 4 },
-  drawerOverlay: { flex: 1, backgroundColor: COLORS.vault, paddingTop: 28 },
+  drawerSafe: {
+    flex: 1,
+    backgroundColor: COLORS.vault,
+    paddingTop: 42,
+  },
   drawerHeaderBar: {
-    height: 58,
-    paddingHorizontal: 14,
+    height: 60,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.vaultRule,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  drawerScroll: { padding: 16, paddingBottom: 40 },
-  menuList: { gap: 4 },
+  drawerScroll: {
+    padding: 18,
+    paddingBottom: 42,
+  },
+  drawerSectionLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.goldInk,
+    textTransform: 'uppercase',
+    letterSpacing: 1.5,
+    marginBottom: 10,
+  },
+  menuList: {
+    gap: 4,
+  },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 15,
     paddingHorizontal: 14,
-    paddingVertical: 14,
-    borderRadius: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 14,
   },
   menuRowActive: {
-    backgroundColor: COLORS.vaultSurface,
-    borderWidth: 1,
-    borderColor: COLORS.goldDim,
+    backgroundColor: 'rgba(251, 191, 36, 0.1)',
+    borderBottomColor: 'rgba(251, 191, 36, 0.25)',
   },
   menuLabel: {
-    color: COLORS.vaultMuted,
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-  menuLabelActive: { color: COLORS.gold },
-  subGroup: { gap: 10 },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.vaultRule,
-  },
-  backBtnText: { color: COLORS.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  subGroupTitle: {
-    color: '#FFFFFF',
+    color: '#E2E8F0',
     fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: 1,
-    marginTop: 4,
+    fontWeight: '600',
   },
-  subList: { gap: 8 },
-  subRow: {
-    backgroundColor: COLORS.vaultSurface,
-    borderWidth: 1,
-    borderColor: COLORS.vaultRule,
-    borderRadius: 6,
-    padding: 13,
+  menuLabelActive: {
+    color: COLORS.goldInk,
   },
-  subRowLabel: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800', letterSpacing: 0.4 },
-  subRowDesc: { color: COLORS.vaultMuted, fontSize: 11.5, marginTop: 3 },
   drawerAuthFooter: {
-    marginTop: 22,
-    paddingTop: 18,
+    marginTop: 26,
+    paddingTop: 20,
     borderTopWidth: 1,
-    borderTopColor: COLORS.vaultRule,
+    borderTopColor: 'rgba(255,255,255,0.1)',
   },
-  stackGap: { gap: 10 },
+  stackGap: {
+    gap: 10,
+  },
   drawerUserBox: {
     backgroundColor: COLORS.vaultSurface,
-    padding: 12,
-    borderRadius: 6,
+    padding: 14,
+    borderRadius: RADII.panel,
     borderWidth: 1,
     borderColor: COLORS.vaultRule,
   },
-  drawerUserName: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  drawerUserMeta: { color: COLORS.emeraldBright, fontSize: 11, fontWeight: '700', marginTop: 2 },
-  drawerAuthRow: { flexDirection: 'row', gap: 10 },
-  drawerLoginBtn: {
-    flex: 1,
-    paddingVertical: 13,
-    borderRadius: 4,
+  drawerUserName: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '700',
+  },
+  drawerUserMeta: {
+    color: COLORS.goldInk,
+    fontSize: 11.5,
+    fontWeight: '600',
+    marginTop: 3,
+  },
+  drawerAdminBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
-    alignItems: 'center',
+    borderColor: 'rgba(251, 191, 36, 0.5)',
+    backgroundColor: 'rgba(245, 158, 11, 0.16)',
   },
-  drawerSignupBtn: {
-    flex: 1,
-    paddingVertical: 13,
-    borderRadius: 4,
-    backgroundColor: COLORS.emerald,
-    alignItems: 'center',
+  drawerAdminText: {
+    color: COLORS.goldInk,
+    fontSize: 13.5,
+    fontWeight: '700',
   },
-  drawerCtaBtn: {
-    backgroundColor: COLORS.emerald,
-    paddingVertical: 13,
-    borderRadius: 4,
+  drawerPrimaryBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: COLORS.gold,
+    paddingVertical: 14,
+    borderRadius: RADII.pill,
   },
-  drawerCtaText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  drawerPrimaryText: {
+    color: COLORS.vault,
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
   drawerOutlineBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.vaultSurface,
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderWidth: 1,
-    borderColor: COLORS.vaultRule,
-    paddingVertical: 12,
-    borderRadius: 4,
+    borderColor: 'rgba(255,255,255,0.16)',
+    paddingVertical: 13,
+    borderRadius: RADII.pill,
   },
-  drawerOutlineText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  signOutBtn: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingVertical: 10 },
-  signOutText: { color: '#FDA4AF', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  drawerOutlineText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  signOutBtn: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 12,
+  },
+  signOutText: {
+    color: '#FDA4AF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(8, 20, 44, 0.65)',
+    backgroundColor: 'rgba(2, 6, 23, 0.65)',
     justifyContent: 'flex-start',
     alignItems: 'flex-end',
     paddingTop: 84,
     paddingRight: 14,
   },
   accountCard: {
-    width: 270,
+    width: 276,
     backgroundColor: COLORS.vault,
-    borderRadius: 8,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: COLORS.vaultRule,
+    borderColor: 'rgba(255,255,255,0.14)',
     overflow: 'hidden',
   },
   accountHeader: {
-    padding: 14,
+    padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.vaultRule,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
   },
-  accountName: { color: '#FFFFFF', fontSize: 13, fontWeight: '800', textTransform: 'uppercase' },
-  accountEmail: { color: COLORS.vaultMuted, fontSize: 11.5, marginTop: 2 },
+  accountNameHeader: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '700',
+  },
+  accountEmail: {
+    color: '#94A3B8',
+    fontSize: 12,
+    marginTop: 2,
+  },
   roleTag: {
-    marginTop: 8,
+    marginTop: 9,
     alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 3,
-    backgroundColor: 'rgba(4, 120, 87, 0.28)',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADII.pill,
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
     borderWidth: 1,
-    borderColor: COLORS.emeraldBright,
+    borderColor: 'rgba(251, 191, 36, 0.35)',
   },
-  roleTagText: { color: COLORS.emeraldBright, fontSize: 10, fontWeight: '800' },
-  accountLinks: { paddingVertical: 6 },
+  roleTagText: {
+    color: COLORS.goldInk,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+  },
+  accountLinks: {
+    paddingVertical: 6,
+  },
   accountItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 11,
   },
-  accountItemText: { color: COLORS.vaultMuted, fontSize: 12.5, fontWeight: '700' },
+  accountItemText: {
+    color: '#CBD5E1',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   accountSignOut: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    padding: 14,
+    padding: 15,
     borderTopWidth: 1,
-    borderTopColor: COLORS.vaultRule,
+    borderTopColor: 'rgba(255,255,255,0.1)',
   },
-  accountSignOutText: { color: '#FDA4AF', fontSize: 12.5, fontWeight: '800' },
+  accountSignOutText: {
+    color: '#FDA4AF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
 });

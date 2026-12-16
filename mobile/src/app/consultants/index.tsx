@@ -7,9 +7,10 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import { Handshake, ShieldCheck, Award, CheckCircle2, Send } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Handshake, ShieldCheck, Award, CheckCircle2, Send, ArrowRight } from 'lucide-react-native';
 import { apiFetch } from '@/lib/api';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { SitePage, registerAnchorOffset, ScrollViewRef } from '@/components/SitePage';
 import { PageHeaderMobile } from '@/components/PageHeaderMobile';
 
@@ -44,6 +45,10 @@ export default function ConsultantsPage() {
   };
 
   const handleSubmit = async () => {
+    if (!formData.name.trim() || !formData.firm.trim() || !formData.email.trim()) {
+      setSubmitError('Advisor full name, brokerage firm, and business email are required.');
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -62,162 +67,233 @@ export default function ConsultantsPage() {
   return (
     <SitePage scrollRef={scrollRef} anchorOffsets={anchorOffsets}>
       <PageHeaderMobile
-        title="BROKER & CONSULTANT"
-        highlightWord="PARTNERSHIPS"
-        subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and deal room infrastructure."
+        eyebrow="Co-Op Advisor Network"
+        title="Broker & consultant"
+        highlightWord="partnerships"
+        subtitle="Monetize your buyer and seller relationships. Join North America's premier franchise co-broker network with protected 50/50 commission splits and institutional VDR infrastructure."
         bgImageUrl="/assets/images/hero-consultants-advisory.jpg"
       >
-        <TouchableOpacity onPress={() => scrollToKey('register')} style={styles.heroPrimaryBtn}>
-          <Text style={styles.heroBtnText}>REGISTER AS ADVISOR</Text>
+        <TouchableOpacity onPress={() => scrollToKey('register')} style={styles.amberBtn}>
+          <Text style={styles.amberBtnText}>Register as advisor</Text>
+          <ArrowRight size={15} color={COLORS.vault} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => scrollToKey('splits')} style={styles.heroSecondaryBtn}>
-          <Text style={styles.heroBtnText}>COMMISSION SPLIT SCHEDULE</Text>
+        <TouchableOpacity onPress={() => scrollToKey('splits')} style={styles.glassBtn}>
+          <Text style={styles.glassBtnText}>Commission split schedule</Text>
         </TouchableOpacity>
       </PageHeaderMobile>
 
-      <View style={styles.bandMist}>
+      {/* Escrow Co-Op Summary Card */}
+      <View style={styles.heroWorkspaceBand}>
+        <View style={styles.escrowCard}>
+          <Text style={styles.wsEyebrowGold}>Escrow Co-Op Terms</Text>
+          <Text style={styles.escrowTitle}>Built for advisor protection</Text>
+
+          <View style={styles.escrowRow}>
+            <Text style={styles.escrowLabel}>Escrow split</Text>
+            <Text style={styles.escrowGold}>50 / 50</Text>
+          </View>
+          <View style={styles.escrowRow}>
+            <Text style={styles.escrowLabel}>Buyer registration</Text>
+            <Text style={styles.escrowWhite}>12 months</Text>
+          </View>
+          <View style={styles.escrowRow}>
+            <Text style={styles.escrowLabel}>Co-Op workspace</Text>
+            <Text style={styles.escrowEmerald}>LIVE PORTAL</Text>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => router.push('/consultant/dashboard' as never)}
+            style={styles.textArrowRow}
+          >
+            <Text style={styles.amberLinkText}>Open Advisor Co-Op Portal</Text>
+            <ArrowRight size={14} color={COLORS.goldInk} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 2. Value Propositions */}
+      <View style={styles.bandStone}>
+        <Text style={styles.eyebrow}>Co-Op Brokerage Model</Text>
         <Text style={styles.h2}>
-          WHY M&amp;A BROKERS CO-BROKE WITH <Text style={styles.h2Emerald}>RESALEHUB</Text>
+          Why M&amp;A brokers co-broke with{' '}
+          <Text style={styles.h2Amber}>ResaleHub</Text>
         </Text>
-        <Text style={styles.sub}>
-          We supply the buyer flow, certified P&amp;L packaging, and franchisor brand relationships so you close more deals with higher predictability.
+        <Text style={styles.lead}>
+          We supply the buyer flow, certified P&amp;L packaging, and franchisor brand relationships
+          so you close more deals with higher predictability.
         </Text>
-        <View style={styles.cardStack}>
+
+        <View style={styles.stack14}>
           {[
-            { icon: <Handshake size={20} color={COLORS.seal} />, title: 'Guaranteed 50/50 Splits', body: 'When you bring a pre-qualified buyer to an active ResaleHub listing, or refer a franchise seller into our studio, your 50% commission is legally protected in escrow.' },
-            { icon: <ShieldCheck size={20} color={COLORS.emerald} />, title: 'Protected Buyer Non-Circumvent', body: 'Register your prospective buyers with 12-month client exclusivity across all inventory in our network.' },
-            { icon: <Award size={20} color={COLORS.sapphire} />, title: 'Turnkey Virtual Data Rooms', body: 'Stop chasing tax returns and lease amendments. Our analyst team creates institutional VDR dossiers ready for immediate SBA lender underwriting.' },
+            {
+              icon: <Handshake size={20} color="#92400E" />,
+              title: 'Guaranteed 50/50 Splits',
+              body: 'When you bring a pre-qualified buyer to an active ResaleHub listing, or refer a franchise seller into our studio, your 50% commission is legally protected in escrow.',
+            },
+            {
+              icon: <ShieldCheck size={20} color="#92400E" />,
+              title: 'Protected Buyer Non-Circumvent',
+              body: 'Register your prospective buyers with 12-month client exclusivity across all inventory in our network.',
+            },
+            {
+              icon: <Award size={20} color="#92400E" />,
+              title: 'Turnkey Virtual Data Rooms',
+              body: 'Stop chasing tax returns and lease amendments. Our analyst team creates institutional VDR dossiers ready for immediate SBA lender underwriting.',
+            },
           ].map((c) => (
-            <View key={c.title} style={styles.card}>
-              {c.icon}
-              <Text style={styles.cardTitle}>{c.title}</Text>
-              <Text style={styles.bodyText}>{c.body}</Text>
+            <View key={c.title} style={styles.valueCard}>
+              <View style={styles.amberSoftBadge}>{c.icon}</View>
+              <Text style={styles.cardHeading}>{c.title}</Text>
+              <Text style={styles.lead}>{c.body}</Text>
             </View>
           ))}
         </View>
       </View>
 
+      {/* 3. Commission Split Table */}
       <View
         onLayout={registerAnchorOffset(anchorOffsets, 'splits')}
         style={styles.bandWhite}
       >
+        <Text style={styles.eyebrow}>Schedule</Text>
         <Text style={styles.h2}>
-          COMMISSION SPLIT <Text style={styles.h2Emerald}>STRUCTURE</Text>
+          Commission split <Text style={styles.h2Amber}>structure</Text>
         </Text>
-        <View style={[styles.cardStack, { marginTop: 14 }]}>
+
+        <View style={styles.splitStack}>
           {COMMISSION_ROWS.map((row) => (
             <View key={row.val} style={styles.splitCard}>
-              <Text style={styles.splitCap}>TRANSACTION ENTERPRISE VALUE</Text>
-              <Text style={styles.splitVal}>{row.val}</Text>
-              <View style={styles.splitRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.splitCap}>TOTAL SUCCESS FEE</Text>
-                  <Text style={styles.splitSub}>{row.fee}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.splitCap}>YOUR CO-OP (50%)</Text>
-                  <Text style={[styles.splitSub, { color: COLORS.emerald, fontWeight: '800' }]}>
-                    {row.coop}
-                  </Text>
-                </View>
+              <View style={styles.splitHead}>
+                <Text style={styles.splitVal}>{row.val}</Text>
+                <Text style={styles.splitCoop}>{row.coop}</Text>
               </View>
-              <View style={styles.escrowBar}>
-                <Text style={styles.splitCap}>ESCROW SETTLEMENT</Text>
-                <Text style={styles.splitSub}>{row.escrow}</Text>
-              </View>
+              <Text style={styles.splitMeta}>
+                Total Success Fee: <Text style={styles.boldInk}>{row.fee}</Text> · {row.escrow}
+              </Text>
             </View>
           ))}
         </View>
       </View>
 
+      {/* 4. Advisor Registration Form */}
       <View
         onLayout={registerAnchorOffset(anchorOffsets, 'register')}
-        style={styles.bandMist}
+        style={styles.bandStone}
       >
-        <View style={styles.card}>
+        <View style={styles.formCard}>
+          <Text style={styles.eyebrow}>Partner Onboarding</Text>
           <Text style={styles.h2}>
-            JOIN AS CERTIFIED <Text style={styles.h2Emerald}>ADVISOR</Text>
+            Join as certified <Text style={styles.h2Amber}>advisor</Text>
           </Text>
-          <Text style={styles.sub}>
+          <Text style={styles.lead}>
             Gain access to co-brokerage inventory and submit buyer registrations.
           </Text>
 
+          <TouchableOpacity
+            onPress={() => router.push('/consultant/dashboard' as never)}
+            style={styles.outlinePillBtn}
+          >
+            <Text style={styles.outlinePillText}>Open Advisor Co-Op Portal</Text>
+            <ArrowRight size={14} color="#D97706" />
+          </TouchableOpacity>
+
           {registered ? (
             <View style={styles.successBox}>
-              <CheckCircle2 size={36} color={COLORS.emerald} />
-              <Text style={styles.cardTitle}>Advisor Application Approved</Text>
-              <Text style={styles.bodyText}>
-                Welcome to the network! Check your email for your Co-Op Broker Agreement and immediate access to confidential off-market inventory.
+              <CheckCircle2 size={32} color={COLORS.emerald} />
+              <Text style={styles.successTitle}>Advisor Application Approved</Text>
+              <Text style={styles.lead}>
+                Welcome to the network! Check your email for your Co-Op Broker Agreement and
+                immediate access to confidential off-market inventory.
               </Text>
             </View>
           ) : (
-            <View style={{ gap: 10 }}>
+            <View style={{ marginTop: 16 }}>
               {submitError ? (
-                <View style={styles.errBox}>
-                  <Text style={styles.errText}>{submitError}</Text>
+                <View style={styles.errorBanner}>
+                  <Text style={styles.errorBannerText}>{submitError}</Text>
                 </View>
               ) : null}
 
-              <Text style={styles.label}>ADVISOR FULL NAME</Text>
+              <Text style={styles.inputLabel}>Advisor Full Name</Text>
               <TextInput
                 value={formData.name}
                 onChangeText={(t) => setFormData({ ...formData, name: t })}
                 placeholder="e.g. Robert Vance, CBI"
+                placeholderTextColor={COLORS.inkMuted}
                 style={styles.input}
               />
 
-              <Text style={styles.label}>BROKERAGE FIRM / AGENCY</Text>
+              <Text style={styles.inputLabel}>Brokerage Firm / Agency</Text>
               <TextInput
                 value={formData.firm}
                 onChangeText={(t) => setFormData({ ...formData, firm: t })}
                 placeholder="e.g. Alliance Business Brokers"
+                placeholderTextColor={COLORS.inkMuted}
                 style={styles.input}
               />
 
-              <Text style={styles.label}>BUSINESS EMAIL</Text>
+              <Text style={styles.inputLabel}>Business Email</Text>
               <TextInput
                 value={formData.email}
                 onChangeText={(t) => setFormData({ ...formData, email: t })}
                 placeholder="robert@alliancebrokers.com"
+                placeholderTextColor={COLORS.inkMuted}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 style={styles.input}
               />
 
-              <Text style={styles.label}>DIRECT PHONE NUMBER</Text>
+              <Text style={styles.inputLabel}>Direct Phone Number</Text>
               <TextInput
                 value={formData.phone}
                 onChangeText={(t) => setFormData({ ...formData, phone: t })}
                 placeholder="+1 (555) 234-5678"
+                placeholderTextColor={COLORS.inkMuted}
                 keyboardType="phone-pad"
                 style={styles.input}
               />
 
-              <Text style={styles.label}>YEARS IN M&amp;A / BROKERAGE</Text>
-              <View style={styles.chipsWrap}>
-                {EXPERIENCE_OPTIONS.map((yr) => (
+              <Text style={styles.inputLabel}>Years in M&amp;A / Brokerage</Text>
+              <View style={styles.chipRow}>
+                {EXPERIENCE_OPTIONS.map((opt) => (
                   <TouchableOpacity
-                    key={yr}
-                    onPress={() => setFormData({ ...formData, experienceYears: yr })}
-                    style={[styles.chip, formData.experienceYears === yr && styles.chipActive]}
+                    key={opt}
+                    onPress={() => setFormData({ ...formData, experienceYears: opt })}
+                    style={[
+                      styles.choiceChip,
+                      formData.experienceYears === opt && styles.choiceChipActive,
+                    ]}
                   >
-                    <Text style={[styles.chipText, formData.experienceYears === yr && styles.chipTextActive]}>
-                      {yr}
+                    <Text
+                      style={[
+                        styles.choiceChipText,
+                        formData.experienceYears === opt && styles.choiceChipTextActive,
+                      ]}
+                    >
+                      {opt}
                     </Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
-              <Text style={styles.label}>PRIMARY FRANCHISE SECTOR</Text>
-              <View style={styles.chipsWrap}>
-                {SPECIALTY_OPTIONS.map((sp) => (
+              <Text style={styles.inputLabel}>Primary Franchise Sector</Text>
+              <View style={styles.chipRow}>
+                {SPECIALTY_OPTIONS.map((opt) => (
                   <TouchableOpacity
-                    key={sp}
-                    onPress={() => setFormData({ ...formData, specialty: sp })}
-                    style={[styles.chip, formData.specialty === sp && styles.chipActive]}
+                    key={opt}
+                    onPress={() => setFormData({ ...formData, specialty: opt })}
+                    style={[
+                      styles.choiceChip,
+                      formData.specialty === opt && styles.choiceChipActive,
+                    ]}
                   >
-                    <Text style={[styles.chipText, formData.specialty === sp && styles.chipTextActive]}>
-                      {sp}
+                    <Text
+                      style={[
+                        styles.choiceChipText,
+                        formData.specialty === opt && styles.choiceChipTextActive,
+                      ]}
+                    >
+                      {opt}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -226,14 +302,14 @@ export default function ConsultantsPage() {
               <TouchableOpacity
                 disabled={submitting}
                 onPress={handleSubmit}
-                style={[styles.heroPrimaryBtn, { marginTop: 8 }, submitting && { opacity: 0.6 }]}
+                style={[styles.amberBtn, { marginTop: 20 }, submitting && { opacity: 0.6 }]}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={COLORS.vault} />
                 ) : (
                   <>
-                    <Text style={styles.heroBtnText}>REGISTER AS ADVISOR PARTNER</Text>
-                    <Send size={15} color="#FFFFFF" />
+                    <Text style={styles.amberBtnText}>Register as Advisor Partner</Text>
+                    <Send size={15} color={COLORS.vault} />
                   </>
                 )}
               </TouchableOpacity>
@@ -246,79 +322,146 @@ export default function ConsultantsPage() {
 }
 
 const styles = StyleSheet.create({
-  heroPrimaryBtn: {
-    minHeight: 46,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 4,
-    paddingHorizontal: 18,
+  amberBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
   },
-  heroSecondaryBtn: {
-    minHeight: 46,
-    backgroundColor: 'rgba(8, 20, 44, 0.85)',
+  amberBtnText: { color: COLORS.vault, fontSize: 14, fontWeight: '700' },
+  glassBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    borderRadius: 4,
-    paddingHorizontal: 18,
+    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  heroBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.9 },
-  bandMist: { backgroundColor: COLORS.mist, paddingHorizontal: 16, paddingVertical: 26 },
+  glassBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  heroWorkspaceBand: { backgroundColor: COLORS.vault, paddingHorizontal: 18, paddingBottom: 28 },
+  escrowCard: {
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: 'rgba(252, 211, 77, 0.3)',
+    backgroundColor: 'rgba(15, 23, 42, 0.8)',
+    padding: 20,
+  },
+  wsEyebrowGold: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: COLORS.goldInk },
+  escrowTitle: { marginTop: 6, fontSize: 20, fontWeight: '700', color: '#FFFFFF', marginBottom: 10 },
+  escrowRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+  },
+  escrowLabel: { fontSize: 13.5, color: '#CBD5E1' },
+  escrowGold: { fontSize: 17, fontWeight: '700', color: COLORS.goldInk },
+  escrowWhite: { fontSize: 17, fontWeight: '700', color: '#FFFFFF' },
+  escrowEmerald: { fontSize: 11.5, fontWeight: '700', color: '#6EE7B7', letterSpacing: 0.8 },
+  textArrowRow: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  amberLinkText: { fontSize: 13.5, fontWeight: '700', color: COLORS.goldInk },
+  bandStone: { backgroundColor: COLORS.mist, paddingHorizontal: 18, paddingVertical: 32 },
   bandWhite: {
     backgroundColor: COLORS.card,
-    paddingHorizontal: 16,
-    paddingVertical: 26,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: COLORS.rule,
+    paddingHorizontal: 18,
+    paddingVertical: 32,
   },
-  h2: { fontSize: 22, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2Emerald: { color: COLORS.emerald },
-  sub: { fontSize: 13.5, color: COLORS.inkSoft, lineHeight: 20, marginTop: 8, marginBottom: 16 },
-  cardStack: { gap: 10 },
-  card: { backgroundColor: COLORS.card, borderRadius: 6, borderWidth: 1, borderColor: COLORS.rule, padding: 16, gap: 7 },
-  cardTitle: { fontSize: 16, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase' },
-  bodyText: { fontSize: 13, color: COLORS.inkSoft, lineHeight: 19 },
-  splitCard: {
-    backgroundColor: COLORS.mist,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    padding: 14,
-    gap: 8,
-  },
-  splitCap: { fontSize: 10, fontWeight: '800', color: COLORS.inkMuted, letterSpacing: 0.6 },
-  splitVal: { fontSize: 16, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
-  splitRow: { flexDirection: 'row', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: COLORS.ruleMuted },
-  splitSub: { fontSize: 12.5, fontWeight: '600', color: COLORS.ink, marginTop: 2, fontVariant: ['tabular-nums'] },
-  escrowBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.ruleMuted,
-  },
-  errBox: { backgroundColor: COLORS.dangerSoft, borderRadius: 4, padding: 10 },
-  errText: { color: COLORS.danger, fontSize: 12, fontWeight: '600' },
-  label: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkMuted, letterSpacing: 0.6, marginTop: 4 },
-  input: {
+  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: COLORS.seal },
+  h2: { marginTop: 10, fontSize: 28, fontWeight: '700', color: COLORS.ink, lineHeight: 33, letterSpacing: -0.6 },
+  h2Amber: { color: '#D97706' },
+  lead: { marginTop: 10, fontSize: 14, color: COLORS.inkSoft, lineHeight: 21 },
+  stack14: { marginTop: 20, gap: 14 },
+  valueCard: {
     backgroundColor: COLORS.card,
+    borderRadius: RADII.card,
     borderWidth: 1,
     borderColor: COLORS.rule,
-    borderRadius: 4,
-    paddingHorizontal: 12,
+    padding: 20,
+  },
+  amberSoftBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: COLORS.sealSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardHeading: { marginTop: 14, fontSize: 19, fontWeight: '700', color: COLORS.ink },
+  splitStack: { marginTop: 20, gap: 12 },
+  splitCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
+    padding: 18,
+  },
+  splitHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  splitVal: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  splitCoop: { fontSize: 14, fontWeight: '700', color: COLORS.seal },
+  splitMeta: { marginTop: 6, fontSize: 13, color: COLORS.inkSoft },
+  boldInk: { fontWeight: '700', color: COLORS.ink },
+  formCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    padding: 22,
+  },
+  outlinePillBtn: {
+    marginTop: 14,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    fontSize: 14,
+  },
+  outlinePillText: { fontSize: 13, fontWeight: '600', color: COLORS.ink },
+  successBox: { paddingVertical: 28, alignItems: 'center', gap: 10 },
+  successTitle: { fontSize: 19, fontWeight: '700', color: COLORS.ink },
+  errorBanner: {
+    marginBottom: 10,
+    borderRadius: 12,
+    backgroundColor: COLORS.dangerSoft,
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    padding: 12,
+  },
+  errorBannerText: { fontSize: 12.5, fontWeight: '600', color: COLORS.danger },
+  inputLabel: { marginTop: 12, marginBottom: 6, fontSize: 12.5, fontWeight: '600', color: '#334155' },
+  input: {
+    borderRadius: RADII.input,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: COLORS.mist,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 14.5,
     color: COLORS.ink,
   },
-  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderWidth: 1, borderColor: COLORS.rule, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 7 },
-  chipActive: { backgroundColor: COLORS.vault, borderColor: COLORS.vault },
-  chipText: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkSoft },
-  chipTextActive: { color: COLORS.gold },
-  successBox: { paddingVertical: 22, alignItems: 'center', gap: 10 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  choiceChip: {
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  choiceChipActive: { backgroundColor: COLORS.vault, borderColor: COLORS.vault },
+  choiceChipText: { fontSize: 12, fontWeight: '600', color: COLORS.inkSoft },
+  choiceChipTextActive: { color: COLORS.goldInk },
 });

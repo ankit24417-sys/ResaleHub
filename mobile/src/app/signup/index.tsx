@@ -14,7 +14,7 @@ import { UserRole } from '@/types';
 import { SitePage } from '@/components/SitePage';
 import { AuthCardShellMobile } from '@/components/AuthCardShellMobile';
 import { getWorkspaceHomeForRole, getWorkspaceLabelForRole } from '@/components/WebNavbar';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 
 const ROLE_OPTIONS: { id: 'buyer' | 'seller' | 'franchisor' | 'consultant'; label: string }[] = [
   { id: 'buyer', label: 'Prospective Buyer' },
@@ -64,12 +64,12 @@ export default function SignUpPage() {
     <SitePage>
       <AuthCardShellMobile
         title="Get started"
-        subtitle="Set up your profile to start exploring."
+        subtitle="Create a verified buyer, seller, franchisor, or advisor credential profile."
         error={error}
       >
         {isAuthenticated && user ? (
           <View style={styles.sessionBox}>
-            <Text style={styles.sessionHeading}>ALREADY SIGNED IN</Text>
+            <Text style={styles.sessionHeading}>Already Signed In</Text>
             <Text style={styles.sessionCopy}>
               Signed in as {user.name} ({user.role}).
             </Text>
@@ -81,19 +81,19 @@ export default function SignUpPage() {
                 style={styles.sessionPrimaryBtn}
               >
                 <Text style={styles.sessionPrimaryText}>
-                  OPEN {getWorkspaceLabelForRole(user.role).toUpperCase()}
+                  Open {getWorkspaceLabelForRole(user.role)}
                 </Text>
-                <ArrowRight size={14} color="#FFFFFF" />
+                <ArrowRight size={14} color={COLORS.vault} />
               </TouchableOpacity>
               <TouchableOpacity onPress={logout} style={styles.sessionSwitchBtn}>
-                <Text style={styles.sessionSwitchText}>SWITCH ACCOUNT</Text>
+                <Text style={styles.sessionSwitchText}>Switch Account</Text>
               </TouchableOpacity>
             </View>
           </View>
         ) : null}
 
         <View style={styles.formStack}>
-          <Text style={styles.label}>FULL NAME / PRINCIPAL</Text>
+          <Text style={styles.label}>Full Name / Principal</Text>
           <View style={styles.inputWrap}>
             <User size={16} color={COLORS.inkMuted} />
             <TextInput
@@ -105,13 +105,13 @@ export default function SignUpPage() {
             />
           </View>
 
-          <Text style={styles.label}>EMAIL ADDRESS</Text>
+          <Text style={styles.label}>Email Address</Text>
           <View style={styles.inputWrap}>
             <Mail size={16} color={COLORS.inkMuted} />
             <TextInput
               value={email}
               onChangeText={setEmail}
-              placeholder="Type your email address"
+              placeholder="name@company.com"
               placeholderTextColor={COLORS.inkMuted}
               autoCapitalize="none"
               keyboardType="email-address"
@@ -119,7 +119,7 @@ export default function SignUpPage() {
             />
           </View>
 
-          <Text style={styles.label}>PASSWORD</Text>
+          <Text style={styles.label}>Password</Text>
           <View style={styles.inputWrap}>
             <Lock size={16} color={COLORS.inkMuted} />
             <TextInput
@@ -132,7 +132,7 @@ export default function SignUpPage() {
             />
           </View>
 
-          <Text style={styles.label}>PRIMARY ROLE</Text>
+          <Text style={styles.label}>Primary Role</Text>
           <View style={styles.roleGrid}>
             {ROLE_OPTIONS.map((opt) => {
               const active = role === opt.id;
@@ -150,7 +150,7 @@ export default function SignUpPage() {
             })}
           </View>
 
-          <Text style={styles.label}>COMPANY / ENTITY</Text>
+          <Text style={styles.label}>Company / Entity</Text>
           <View style={styles.inputWrap}>
             <Building2 size={16} color={COLORS.inkMuted} />
             <TextInput
@@ -164,7 +164,7 @@ export default function SignUpPage() {
 
           <View style={styles.twoCol}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.label}>LIQUID CAPITAL ($)</Text>
+              <Text style={styles.label}>Liquid Capital ($)</Text>
               <View style={styles.inputWrap}>
                 <DollarSign size={15} color={COLORS.inkMuted} />
                 <TextInput
@@ -176,7 +176,7 @@ export default function SignUpPage() {
               </View>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.label}>NET WORTH ($)</Text>
+              <Text style={styles.label}>Net Worth ($)</Text>
               <View style={styles.inputWrap}>
                 <TrendingUp size={15} color={COLORS.inkMuted} />
                 <TextInput
@@ -195,9 +195,9 @@ export default function SignUpPage() {
             style={[styles.submitBtn, loading && { opacity: 0.6 }]}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={COLORS.vault} />
             ) : (
-              <Text style={styles.submitText}>SIGN UP</Text>
+              <Text style={styles.submitText}>Create Verified Account</Text>
             )}
           </TouchableOpacity>
 
@@ -213,7 +213,7 @@ export default function SignUpPage() {
               }
               style={styles.loginLinkBtn}
             >
-              <Text style={styles.loginLinkText}>LOGIN</Text>
+              <Text style={styles.loginLinkText}>Login</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -225,88 +225,100 @@ export default function SignUpPage() {
 const styles = StyleSheet.create({
   sessionBox: {
     marginBottom: 14,
-    padding: 12,
-    borderRadius: 4,
+    padding: 14,
+    borderRadius: 16,
     backgroundColor: COLORS.emeraldSoft,
     borderWidth: 1,
-    borderColor: 'rgba(4, 120, 87, 0.25)',
+    borderColor: '#A7F3D0',
     gap: 6,
   },
-  sessionHeading: { fontSize: 11, fontWeight: '800', color: COLORS.emerald },
-  sessionCopy: { fontSize: 12.5, color: COLORS.inkSoft },
+  sessionHeading: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.emerald,
+    textTransform: 'uppercase',
+  },
+  sessionCopy: { fontSize: 13, color: COLORS.inkSoft },
   sessionBtns: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   sessionPrimaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.emerald,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 4,
+    backgroundColor: COLORS.gold,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: RADII.pill,
   },
-  sessionPrimaryText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  sessionPrimaryText: { color: COLORS.vault, fontSize: 12, fontWeight: '700' },
   sessionSwitchBtn: {
     borderWidth: 1,
     borderColor: COLORS.rule,
     backgroundColor: COLORS.card,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: RADII.pill,
   },
-  sessionSwitchText: { color: COLORS.inkSoft, fontSize: 11, fontWeight: '800' },
+  sessionSwitchText: { color: COLORS.inkSoft, fontSize: 12, fontWeight: '600' },
   formStack: { gap: 10 },
-  label: { fontSize: 11, fontWeight: '800', color: COLORS.inkMuted, letterSpacing: 0.6, marginTop: 4 },
+  label: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.inkSoft,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    marginTop: 4,
+  },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
     borderColor: COLORS.rule,
-    borderRadius: 4,
-    paddingHorizontal: 10,
+    borderRadius: RADII.input,
+    paddingHorizontal: 12,
   },
-  input: { flex: 1, paddingVertical: 10, fontSize: 14, color: COLORS.ink },
+  input: { flex: 1, paddingVertical: 11, fontSize: 14, color: COLORS.ink },
   roleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   roleChip: {
     width: '48.5%',
     borderWidth: 1,
     borderColor: COLORS.rule,
-    borderRadius: 4,
-    paddingVertical: 9,
+    borderRadius: 14,
+    paddingVertical: 10,
     paddingHorizontal: 10,
     backgroundColor: COLORS.mist,
     alignItems: 'center',
   },
   roleChipActive: { backgroundColor: COLORS.vault, borderColor: COLORS.vault },
-  roleChipText: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkSoft },
-  roleChipTextActive: { color: COLORS.gold },
+  roleChipText: { fontSize: 12, fontWeight: '600', color: COLORS.inkSoft },
+  roleChipTextActive: { color: COLORS.goldInk },
   twoCol: { flexDirection: 'row', gap: 10 },
   submitBtn: {
-    marginTop: 8,
-    minHeight: 46,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 4,
+    marginTop: 10,
+    minHeight: 48,
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  submitText: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800', letterSpacing: 1 },
+  submitText: { color: COLORS.vault, fontSize: 14, fontWeight: '700' },
   footerSwitch: {
-    marginTop: 10,
-    paddingTop: 14,
+    marginTop: 12,
+    paddingTop: 16,
     borderTopWidth: 1,
     borderTopColor: COLORS.ruleMuted,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  footerLabel: { fontSize: 12, fontWeight: '600', color: COLORS.inkMuted },
+  footerLabel: { fontSize: 13, fontWeight: '500', color: COLORS.inkMuted },
   loginLinkBtn: {
     borderWidth: 1,
     borderColor: COLORS.ink,
-    borderRadius: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
   },
-  loginLinkText: { fontSize: 11, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.6 },
+  loginLinkText: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
 });

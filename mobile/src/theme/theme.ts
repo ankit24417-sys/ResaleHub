@@ -1,39 +1,48 @@
 export const COLORS = {
-  // Sovereign Navy (Dark surfaces, header, hero, NDA locks)
-  vault: '#08142C',
-  vaultSurface: '#11244D',
-  vaultRule: '#1E3A70',
+  // Shuffle Institutional Slate Canvas (Dark surfaces, header, hero, NDA locks)
+  vault: '#020617',
+  vaultSurface: '#0F172A',
+  vaultRule: 'rgba(255, 255, 255, 0.14)',
   vaultMuted: '#CBD5E1',
 
-  // Light Grounds & Typography
-  mist: '#F4F6FA',
+  // Warm Stone Grounds & Surfaces
+  mist: '#FAFAF9',
   card: '#FFFFFF',
-  stone: '#E8EEF6',
-  rule: '#CBD5E1',
-  ruleMuted: '#E2E8F0',
-  ink: '#0A162E',
-  inkSoft: '#334155',
-  inkMuted: '#475569',
+  stone: '#F5F5F4',
+  rule: '#E2E8F0',
+  ruleMuted: '#F1F5F9',
 
-  // Sovereign Gold & Ochre Seal
-  gold: '#FBBF24',
-  goldDim: 'rgba(251, 191, 36, 0.25)',
+  // Typography Hierarchy
+  ink: '#0F172A',
+  inkSoft: '#475569',
+  inkMuted: '#64748B',
+
+  // Amber Action / Brand Gold Accents
+  gold: '#F59E0B',
+  goldBright: '#FBBF24',
+  goldInk: '#FCD34D',
+  goldDim: 'rgba(245, 158, 11, 0.45)',
   seal: '#B45309',
   sealSoft: '#FEF3C7',
 
-  // Clearance Emerald
+  // Emerald Clearance / Verified Status
   emerald: '#047857',
   emeraldDark: '#065F46',
   emeraldBright: '#34D399',
-  emeraldSoft: '#E6FBF3',
+  emeraldSoft: '#ECFDF5',
 
-  // Institutional Cobalt
+  // Supporting Semantics
   sapphire: '#1D4ED8',
   sapphireSoft: '#EFF6FF',
+  danger: '#DC2626',
+  dangerSoft: '#FEF2F2',
+} as const;
 
-  // Status Tones
-  danger: '#B91C1C',
-  dangerSoft: '#FEE2E2',
+export const RADII = {
+  card: 24,
+  panel: 18,
+  input: 14,
+  pill: 999,
 } as const;
 
 export const CATEGORIES = [
@@ -49,14 +58,15 @@ export const CATEGORIES = [
 
 export const STATES = [
   'All States',
-  'CO',
-  'TX',
   'AZ',
-  'FL',
-  'NC',
-  'WA',
   'CA',
-  'NY',
+  'CO',
+  'FL',
   'GA',
   'IL',
+  'NC',
+  'NY',
+  'OH',
+  'TN',
+  'TX',
 ] as const;

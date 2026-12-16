@@ -1,9 +1,10 @@
 import React, { ReactNode } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { resolveMobileImageSource } from '@/lib/assetsMap';
 
 interface PageHeaderMobileProps {
+  eyebrow?: string;
   title: string;
   highlightWord?: string;
   subtitle: string;
@@ -12,6 +13,7 @@ interface PageHeaderMobileProps {
 }
 
 export function PageHeaderMobile({
+  eyebrow,
   title,
   highlightWord,
   subtitle,
@@ -27,11 +29,16 @@ export function PageHeaderMobile({
       />
       <View style={styles.scrim} />
       <View style={styles.inner}>
+        {eyebrow ? (
+          <View style={styles.eyebrowPill}>
+            <Text style={styles.eyebrowText}>{eyebrow}</Text>
+          </View>
+        ) : null}
+
         <Text style={styles.title}>
           {title}{' '}
           {highlightWord ? <Text style={styles.highlight}>{highlightWord}</Text> : null}
         </Text>
-        <View style={styles.goldBar} />
         <Text style={styles.subtitle}>{subtitle}</Text>
         {children ? <View style={styles.actionsWrap}>{children}</View> : null}
       </View>
@@ -43,9 +50,7 @@ const styles = StyleSheet.create({
   container: {
     position: 'relative',
     backgroundColor: COLORS.vault,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.goldDim,
-    minHeight: 370,
+    minHeight: 340,
     justifyContent: 'center',
     overflow: 'hidden',
   },
@@ -64,42 +69,49 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(7, 17, 42, 0.79)',
+    backgroundColor: 'rgba(2, 6, 23, 0.78)',
   },
   inner: {
     position: 'relative',
     zIndex: 2,
     paddingHorizontal: 18,
-    paddingVertical: 44,
-    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  eyebrowPill: {
+    alignSelf: 'flex-start',
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.35)',
+    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    marginBottom: 14,
+  },
+  eyebrowText: {
+    color: COLORS.goldInk,
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
   },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: 31,
+    fontWeight: '700',
     color: '#FFFFFF',
-    textTransform: 'uppercase',
-    textAlign: 'center',
-    letterSpacing: -0.5,
-    lineHeight: 33,
+    letterSpacing: -0.7,
+    lineHeight: 36,
   },
   highlight: {
-    color: COLORS.gold,
-  },
-  goldBar: {
-    width: 56,
-    height: 2,
-    backgroundColor: COLORS.gold,
-    marginTop: 18,
+    color: COLORS.goldBright,
   },
   subtitle: {
-    marginTop: 16,
-    fontSize: 14,
-    color: '#EDF4FA',
-    textAlign: 'center',
-    lineHeight: 21,
+    marginTop: 14,
+    fontSize: 14.5,
+    color: '#CBD5E1',
+    lineHeight: 22,
   },
   actionsWrap: {
-    marginTop: 24,
+    marginTop: 22,
     width: '100%',
     gap: 10,
   },

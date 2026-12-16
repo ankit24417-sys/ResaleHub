@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SlidersHorizontal, Search, RotateCcw } from 'lucide-react-native';
-import { CATEGORIES, COLORS, STATES } from '@/theme/theme';
+import { CATEGORIES, COLORS, RADII, STATES } from '@/theme/theme';
 
 export interface SearchFilterValues {
   search: string;
@@ -48,12 +48,12 @@ export function SearchFiltersMobile({
       <View style={styles.headerRow}>
         <View style={styles.headerLeft}>
           <View style={styles.iconBox}>
-            <SlidersHorizontal size={15} color={COLORS.gold} />
+            <SlidersHorizontal size={15} color={COLORS.goldBright} />
           </View>
-          <View>
-            <Text style={styles.title}>FILTER CONFIDENTIAL RESALES</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Filter confidential resales</Text>
             <Text style={styles.subtitle}>
-              Showing {totalCount} verified unit opportunities
+              {totalCount} verified blind listings
             </Text>
           </View>
         </View>
@@ -70,7 +70,7 @@ export function SearchFiltersMobile({
           <TextInput
             value={filters.search}
             onChangeText={(text) => onChange({ ...filters, search: text })}
-            placeholder="e.g. QSR, Gym, Denver Metro, NC..."
+            placeholder="e.g. QSR, Gym, Denver..."
             placeholderTextColor={COLORS.inkMuted}
             style={styles.searchInput}
           />
@@ -80,7 +80,7 @@ export function SearchFiltersMobile({
           style={[styles.toggleBtn, expanded && styles.toggleBtnActive]}
         >
           <Text style={[styles.toggleText, expanded && styles.toggleTextActive]}>
-            {expanded ? 'Hide Filters' : 'More Filters'}
+            {expanded ? 'Less' : 'Sector'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -106,7 +106,7 @@ export function SearchFiltersMobile({
 
       {expanded ? (
         <View style={styles.extraFilters}>
-          <Text style={styles.groupLabel}>LOCATION / STATE</Text>
+          <Text style={styles.groupLabel}>Location / State</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
             {STATES.map((st) => (
               <TouchableOpacity
@@ -119,7 +119,7 @@ export function SearchFiltersMobile({
             ))}
           </ScrollView>
 
-          <Text style={styles.groupLabel}>BRAND CONCEPT</Text>
+          <Text style={styles.groupLabel}>Brand Concept</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
             {BRANDS.map((br) => (
               <TouchableOpacity
@@ -134,7 +134,7 @@ export function SearchFiltersMobile({
 
           {isAuthenticated ? (
             <>
-              <Text style={styles.groupLabel}>ASKING PRICE RANGE</Text>
+              <Text style={styles.groupLabel}>Asking Price Range</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
                 {PRICE_RANGES.map((pr) => (
                   <TouchableOpacity
@@ -159,34 +159,64 @@ export function SearchFiltersMobile({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.card,
-    borderRadius: 6,
+    borderRadius: RADII.card,
     borderWidth: 1,
     borderColor: COLORS.rule,
-    padding: 14,
+    padding: 16,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
-    paddingBottom: 10,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.ruleMuted,
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
   iconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 4,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     backgroundColor: COLORS.vault,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontSize: 11.5, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.6 },
-  subtitle: { fontSize: 11, color: COLORS.inkMuted, marginTop: 1 },
-  resetBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 6 },
-  resetText: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkSoft },
-  searchRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  title: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  subtitle: {
+    fontSize: 12,
+    color: COLORS.inkMuted,
+    marginTop: 1,
+  },
+  resetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+  },
+  resetText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.inkSoft,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
   searchBox: {
     flex: 1,
     flexDirection: 'row',
@@ -195,40 +225,79 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.mist,
     borderWidth: 1,
     borderColor: COLORS.rule,
-    borderRadius: 4,
-    paddingHorizontal: 10,
+    borderRadius: 14,
+    paddingHorizontal: 12,
   },
-  searchInput: { flex: 1, paddingVertical: 9, fontSize: 13, color: COLORS.ink },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 10,
+    fontSize: 13.5,
+    color: COLORS.ink,
+  },
   toggleBtn: {
     borderWidth: 1,
     borderColor: COLORS.rule,
-    borderRadius: 4,
-    paddingHorizontal: 12,
+    borderRadius: 14,
+    paddingHorizontal: 14,
     justifyContent: 'center',
   },
-  toggleBtnActive: { backgroundColor: COLORS.vault, borderColor: COLORS.vault },
-  toggleText: { fontSize: 11, fontWeight: '800', color: COLORS.inkSoft },
-  toggleTextActive: { color: COLORS.gold },
-  chipsScroll: { gap: 7, paddingVertical: 2 },
+  toggleBtnActive: {
+    backgroundColor: COLORS.vault,
+    borderColor: COLORS.vault,
+  },
+  toggleText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.inkSoft,
+  },
+  toggleTextActive: {
+    color: COLORS.goldInk,
+  },
+  chipsScroll: {
+    gap: 7,
+    paddingVertical: 2,
+  },
   chip: {
-    borderRadius: 999,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  chipSmall: {
+    borderRadius: RADII.pill,
     borderWidth: 1,
     borderColor: COLORS.rule,
     backgroundColor: COLORS.mist,
     paddingHorizontal: 11,
     paddingVertical: 6,
   },
-  chipSmall: {
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    backgroundColor: COLORS.mist,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+  chipActive: {
+    backgroundColor: COLORS.vault,
+    borderColor: COLORS.vault,
   },
-  chipActive: { backgroundColor: COLORS.vault, borderColor: COLORS.vault },
-  chipText: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkSoft },
-  chipTextActive: { color: COLORS.gold },
-  extraFilters: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.ruleMuted, gap: 6 },
-  groupLabel: { fontSize: 10, fontWeight: '800', color: COLORS.inkMuted, letterSpacing: 0.6, marginTop: 4 },
+  chipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.inkSoft,
+  },
+  chipTextActive: {
+    color: COLORS.goldInk,
+  },
+  extraFilters: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.ruleMuted,
+    gap: 8,
+  },
+  groupLabel: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: COLORS.inkMuted,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginTop: 4,
+  },
 });

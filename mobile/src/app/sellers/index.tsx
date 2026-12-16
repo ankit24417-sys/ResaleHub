@@ -1,33 +1,66 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Linking, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Lock, ShieldAlert, FileSpreadsheet, Building, Clock, ArrowRight, CheckCircle2 } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 import { formatCurrency } from '@/lib/api';
 import { resolveMobileImageSource } from '@/lib/assetsMap';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { SitePage, registerAnchorOffset, ScrollViewRef } from '@/components/SitePage';
 import { PageHeaderMobile } from '@/components/PageHeaderMobile';
+import { FaqAccordion, FaqItem } from '@/components/FaqAccordion';
 
-const TIMELINE_STEPS = [
+const SELLER_FAQS: FaqItem[] = [
   {
-    phase: 'Weeks 1 – 2',
-    title: 'Valuation & Blind Studio Setup',
-    desc: 'Our M&A advisors normalize your P&Ls, add back discretionary owner expenses, and build your confidential blind teaser inside the Seller Listing Studio.',
+    q: 'How is my franchise resale value estimated?',
+    a: 'The SDE estimator provides an initial planning range using seller discretionary earnings and relevant business context such as lease terms, franchise obligations, owner dependence and operating history. It is not a formal appraisal or a promise of sale price.',
   },
   {
-    phase: 'Weeks 3 – 5',
-    title: 'Buyer Matching & NDA Clearance',
-    desc: 'We market your blind teaser to our 1,200+ verified corporate and private equity buyers. Interested parties execute binding digital NDAs and verify liquidity.',
+    q: 'How do you keep my sale confidential?',
+    a: 'Public blind teasers omit identifying brand, location, people and detailed financial information. Further details are shared in stages with qualified buyers following the required verification and NDA process.',
   },
   {
-    phase: 'Weeks 6 – 8',
-    title: 'Franchisor Transfer Submission',
-    desc: 'Once an acceptable Letter of Intent (LOI) is executed, buyer applications are submitted to the franchisor corporate transfer desk for approval.',
+    q: 'Do I need every document ready before speaking with an advisor?',
+    a: 'No. An initial conversation can help identify the records to gather, including financial statements, tax returns, lease details and franchise documents. Your advisor can help outline a preparation sequence.',
   },
   {
-    phase: 'Weeks 9 – 10',
-    title: 'Closing & Escrow Disbursement',
-    desc: 'Franchise agreement assignment, commercial lease transfer, and escrow disbursement of acquisition funds with zero store downtime.',
+    q: 'Does the 90-day roadmap guarantee a sale?',
+    a: 'No. It is a structured planning framework, not a guarantee. Timing depends on buyer interest, diligence, financing, lease discussions and any required franchisor review or approval.',
+  },
+];
+
+const VALUATION_FACTORS = [
+  { title: 'Normalized SDE and add-backs', tag: 'EARNINGS' },
+  { title: 'Lease term and occupancy cost', tag: 'LOCATION' },
+  { title: 'Franchise term and transfer requirements', tag: 'SYSTEM' },
+  { title: 'Staff stability and owner dependence', tag: 'OPERATIONS' },
+];
+
+const STUDIO_STEPS = [
+  { num: '01', title: 'Business profile', desc: 'Outline units, sector, tenure and operating model.' },
+  { num: '02', title: 'Financial picture', desc: 'Organize earnings, add-backs and supporting records.' },
+  { num: '03', title: 'Value and positioning', desc: 'Review valuation context and buyer-facing strengths.' },
+  { num: '04', title: 'Privacy review', desc: 'Remove details that could identify your location or brand.' },
+  { num: '05', title: 'Final approval', desc: 'Confirm the blind teaser before qualified buyers can see it.' },
+];
+
+const ROADMAP_PHASES = [
+  {
+    phase: 'Days 01–30',
+    stage: 'Prepare',
+    headline: 'Build a solid foundation',
+    desc: 'Review SDE and supporting records, identify diligence gaps, assemble your operating story and approve a carefully redacted blind teaser.',
+  },
+  {
+    phase: 'Days 31–60',
+    stage: 'Qualify',
+    headline: 'Protect your time and information',
+    desc: 'Review buyer fit, verify readiness, coordinate NDA execution and decide which information is appropriate to release into the data room.',
+  },
+  {
+    phase: 'Days 61–90',
+    stage: 'Negotiate',
+    headline: 'Compare terms and plan next steps',
+    desc: 'Assess offers, negotiate key terms, coordinate LOI diligence and map out financing, lease and franchisor transfer requirements.',
   },
 ];
 
@@ -35,7 +68,6 @@ export default function SellersPage() {
   const scrollRef = useRef<ScrollViewRef>(null);
   const anchorOffsets = useRef<Record<string, number>>({});
 
-  const [revenue, setRevenue] = useState(1200000);
   const [cashFlow, setCashFlow] = useState(320000);
   const [multiplier, setMultiplier] = useState(3.2);
 
@@ -43,348 +75,577 @@ export default function SellersPage() {
   const estHigh = Math.round(cashFlow * (multiplier + 0.4));
   const averageVal = Math.round(cashFlow * multiplier);
 
-  const scrollToCalc = () => {
-    const y = anchorOffsets.current['calculator'];
+  const scrollToKey = (key: string) => {
+    const y = anchorOffsets.current[key];
     if (typeof y === 'number') scrollRef.current?.scrollTo({ y, animated: true });
   };
 
   return (
     <SitePage scrollRef={scrollRef} anchorOffsets={anchorOffsets}>
+      {/* 1. Dark Photographic Hero */}
       <PageHeaderMobile
-        title="SELL YOUR FRANCHISE"
-        highlightWord="CONFIDENTIALLY"
-        subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
-        bgImageUrl="/assets/images/hero-sellers-analytics.jpg"
+        eyebrow="Seller services · Confidential by design"
+        title="Plan your franchise exit with"
+        highlightWord="control and discretion"
+        subtitle="A clear valuation, protected listing and structured buyer process can help you move toward a sale without putting your team, customers or franchisor relationship in the spotlight."
+        bgImageUrl="/assets/images/hero-sellers-room.jpg"
       >
         <TouchableOpacity
-          onPress={() => router.push('/seller/create' as never)}
-          style={styles.heroPrimaryBtn}
+          onPress={() =>
+            Linking.openURL('mailto:advisor@resalehub.com?subject=Confidential%20franchise%20valuation')
+          }
+          style={styles.amberBtn}
         >
-          <Text style={styles.heroBtnText}>LAUNCH SELLER STUDIO</Text>
+          <Text style={styles.amberBtnText}>Request a confidential valuation</Text>
+          <ArrowRight size={15} color={COLORS.vault} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={scrollToCalc} style={styles.heroSecondaryBtn}>
-          <Text style={styles.heroBtnText}>FREE VALUATION CALCULATOR</Text>
+        <TouchableOpacity
+          onPress={() => scrollToKey('exit-roadmap')}
+          style={styles.glassBtn}
+        >
+          <Text style={styles.glassBtnText}>See the 90-day roadmap</Text>
         </TouchableOpacity>
+        <Text style={styles.heroFootnote}>
+          Private conversation · No public listing · No obligation
+        </Text>
       </PageHeaderMobile>
 
-      {/* Interactive Valuation Calculator */}
-      <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'calculator')}
-        style={styles.bandMist}
-      >
+      {/* Seller Desk Card */}
+      <View style={styles.darkDeskBand}>
+        <View style={styles.deskCard}>
+          <Text style={styles.wsEyebrow}>Seller desk</Text>
+          <Text style={styles.deskHeading}>A measured path to market</Text>
+          <View style={styles.deskList}>
+            {[
+              { num: '01', title: 'Understand value', desc: 'Benchmark SDE with the context behind your numbers.' },
+              { num: '02', title: 'Prepare discreetly', desc: 'Build a blind teaser that protects sensitive details.' },
+              { num: '03', title: 'Engage qualified buyers', desc: 'Screen interest before sharing confidential materials.' },
+              { num: '04', title: 'Move through offers', desc: 'Compare terms and keep LOI review organized.' },
+            ].map((item) => (
+              <View key={item.num} style={styles.deskRow}>
+                <Text style={styles.deskNum}>{item.num}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.deskRowTitle}>{item.title}</Text>
+                  <Text style={styles.deskRowDesc}>{item.desc}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+          <View style={styles.amberNotice}>
+            <Text style={styles.amberNoticeText}>
+              Your identity and exact location stay out of public-facing listing materials.
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* 2. Valuation Lens & Seller Studio */}
+      <View style={styles.bandStone}>
+        <Text style={styles.eyebrow}>Prepare the right story</Text>
         <Text style={styles.h2}>
-          ESTIMATE YOUR <Text style={styles.h2Emerald}>RESALE VALUE</Text>
+          Start with a credible view of <Text style={styles.h2Amber}>value</Text>
         </Text>
-        <Text style={styles.sub}>
-          Franchise resales trade on a multiple of Seller&apos;s Discretionary Earnings (SDE) or adjusted EBITDA. Calculate your expected exit valuation instantly using current market transaction benchmarks.
+        <Text style={styles.lead}>
+          The SDE resale valuation estimator gives you a grounded starting point for a conversation
+          about price. It considers seller discretionary earnings alongside the operating details
+          that can change how buyers view a business.
         </Text>
 
-        <View style={styles.addBackCard}>
-          <View style={styles.rowIcon}>
-            <CheckCircle2 size={16} color={COLORS.seal} />
-            <Text style={styles.addBackTitle}>DISCRETIONARY OWNER ADD-BACKS</Text>
+        {/* Interactive SDE Quick Estimator */}
+        <View style={styles.card}>
+          <Text style={styles.eyebrow}>Interactive estimator</Text>
+          <Text style={styles.cardTitle}>Quick SDE valuation model</Text>
+          <View style={styles.stepperRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.stepperLabel}>Annual Cash Flow (SDE)</Text>
+              <Text style={styles.stepperVal}>{formatCurrency(cashFlow)}</Text>
+            </View>
+            <View style={styles.stepBtns}>
+              <TouchableOpacity
+                onPress={() => setCashFlow((v) => Math.max(80000, v - 25000))}
+                style={styles.stepBtn}
+              >
+                <Text style={styles.stepBtnText}>-</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setCashFlow((v) => Math.min(2000000, v + 25000))}
+                style={styles.stepBtn}
+              >
+                <Text style={styles.stepBtnText}>+</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-          <Text style={styles.bodyText}>
-            Remember to add back owner salary, personal vehicle allowances, health benefits, and one-time non-recurring expenses to your net income to determine true SDE cash flow.
+          <View style={styles.stepperRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.stepperLabel}>Industry Multiple</Text>
+              <Text style={styles.stepperVal}>{multiplier.toFixed(1)}x SDE</Text>
+            </View>
+            <View style={styles.stepBtns}>
+              <TouchableOpacity
+                onPress={() => setMultiplier((v) => Math.max(2.0, Number((v - 0.2).toFixed(1))))}
+                style={styles.stepBtn}
+              >
+                <Text style={styles.stepBtnText}>-</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setMultiplier((v) => Math.min(5.0, Number((v + 0.2).toFixed(1))))}
+                style={styles.stepBtn}
+              >
+                <Text style={styles.stepBtnText}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View style={styles.valDarkBox}>
+            <Text style={styles.wsEyebrowGold}>Planning valuation range</Text>
+            <Text style={styles.valHeadline}>{formatCurrency(averageVal)}</Text>
+            <Text style={styles.valRange}>
+              Range: {formatCurrency(estLow)} – {formatCurrency(estHigh)}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.eyebrow}>Valuation lens</Text>
+          <View style={styles.factorList}>
+            {VALUATION_FACTORS.map((f, idx) => (
+              <View key={f.title} style={[styles.factorRow, idx > 0 && styles.factorBorder]}>
+                <Text style={styles.factorTitle}>{f.title}</Text>
+                <Text style={styles.factorTag}>{f.tag}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={styles.footnote}>
+            An estimator is a planning tool, not an appraisal or guarantee of sale price. Final
+            value depends on buyer diligence, deal structure and market conditions.
           </Text>
         </View>
 
-        <View style={styles.calcCard}>
-          <View style={styles.calcBody}>
-            <AdjustRow
-              label="ANNUAL GROSS REVENUE"
-              value={formatCurrency(revenue)}
-              onDec={() => setRevenue((v) => Math.max(300000, v - 100000))}
-              onInc={() => setRevenue((v) => Math.min(5000000, v + 100000))}
+        {/* Studio Card */}
+        <View style={styles.studioCard}>
+          <View style={styles.studioImgWrap}>
+            <Image
+              source={resolveMobileImageSource('/assets/images/hero-sellers-studio.jpg')}
+              style={styles.studioImg}
+              resizeMode="cover"
             />
-            <AdjustRow
-              label="SELLER DISCRETIONARY EARNINGS (SDE)"
-              value={formatCurrency(cashFlow)}
-              color={COLORS.emerald}
-              onDec={() => setCashFlow((v) => Math.max(50000, v - 20000))}
-              onInc={() => setCashFlow((v) => Math.min(1500000, v + 20000))}
-            />
-
-            <Text style={styles.controlLabel}>INDUSTRY MULTIPLE BENCHMARK</Text>
-            <View style={styles.multCol}>
-              {[
-                { label: 'QSR / Food (3.5x)', val: 3.5 },
-                { label: 'Fitness & Auto (3.2x)', val: 3.2 },
-                { label: 'Services / Health (3.8x)', val: 3.8 },
-              ].map((m) => (
-                <TouchableOpacity
-                  key={m.label}
-                  onPress={() => setMultiplier(m.val)}
-                  style={[styles.multBtn, multiplier === m.val && styles.multBtnActive]}
-                >
-                  <Text style={[styles.multText, multiplier === m.val && styles.multTextActive]}>
-                    {m.label}
-                  </Text>
-                </TouchableOpacity>
+            <View style={styles.studioScrim} />
+            <Text style={styles.studioImgLabel}>Seller Listing Studio · 01 — 05</Text>
+          </View>
+          <View style={styles.studioBody}>
+            <Text style={styles.cardTitle}>A five-step listing, built with care</Text>
+            <Text style={styles.lead}>
+              Move from initial business details to a market-ready blind teaser, with control over
+              what gets shared and when.
+            </Text>
+            <View style={styles.studioSteps}>
+              {STUDIO_STEPS.map((s) => (
+                <View key={s.num} style={styles.studioStepRow}>
+                  <Text style={styles.stepNumAmber}>{s.num}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.studioStepTitle}>{s.title}</Text>
+                    <Text style={styles.studioStepDesc}>{s.desc}</Text>
+                  </View>
+                </View>
               ))}
             </View>
-          </View>
-
-          <View style={styles.darkReadout}>
-            <Text style={styles.readoutCap}>ESTIMATED RESALE MARKET VALUATION</Text>
-            <Text style={styles.readoutBig}>{formatCurrency(averageVal)}</Text>
-            <Text style={styles.readoutRange}>
-              Expected Asking Range: {formatCurrency(estLow)} – {formatCurrency(estHigh)}
-            </Text>
             <TouchableOpacity
               onPress={() => router.push('/seller/create' as never)}
-              style={[styles.heroPrimaryBtn, { marginTop: 14 }]}
+              style={styles.darkPillBtn}
             >
-              <Text style={styles.heroBtnText}>BUILD BLIND LISTING IN STUDIO</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
-      {/* Dark Band: 4 Privacy Shields */}
-      <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'privacy')}
-        style={styles.bandVault}
-      >
-        <Text style={styles.h2White}>
-          4 NON-NEGOTIABLE <Text style={styles.gold}>PRIVACY SHIELDS</Text>
-        </Text>
-        <Text style={styles.subVault}>
-          We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
-        </Text>
-
-        <View style={styles.shieldStack}>
-          {[
-            { icon: <Lock size={18} color={COLORS.gold} />, title: 'Blind Geographical Teasers', body: 'Listings are cataloged only by broader metro regions (e.g., "North Denver Metro, CO") with zero address or unit numbers visible publicly.' },
-            { icon: <ShieldAlert size={18} color={COLORS.emeraldBright} />, title: 'Mandatory Legal NDAs', body: 'Every prospective buyer must sign a binding NDA with severe liquidated damages before viewing store brand identity or financials.' },
-            { icon: <FileSpreadsheet size={18} color={COLORS.gold} />, title: 'Redacted Due Diligence', body: 'Employee names and sensitive vendor account numbers are redacted in all P&Ls and tax schedules until an executed LOI is delivered.' },
-            { icon: <Building size={18} color={COLORS.emeraldBright} />, title: 'Zero Landlord Notification', body: 'Commercial landlords are only engaged at the lease assignment stage after full buyer approval and franchisor certification.' },
-          ].map((s) => (
-            <View key={s.title} style={styles.shieldCard}>
-              {s.icon}
-              <Text style={styles.shieldTitle}>{s.title}</Text>
-              <Text style={styles.shieldBody}>{s.body}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* Seller Process Roadmap + Bottom CTA */}
-      <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'timeline')}
-        style={styles.bandMist}
-      >
-        <Text style={styles.h2}>
-          THE 60-DAY SELLER <Text style={styles.h2Emerald}>ROADMAP</Text>
-        </Text>
-        <View style={styles.timelineStack}>
-          {TIMELINE_STEPS.map((st) => (
-            <View key={st.phase} style={styles.timelineCard}>
-              <View style={styles.phasePill}>
-                <Text style={styles.phasePillText}>{st.phase}</Text>
-              </View>
-              <Text style={styles.timelineTitle}>{st.title}</Text>
-              <Text style={styles.bodyText}>{st.desc}</Text>
-              <View style={styles.scheduleFooter}>
-                <Clock size={13} color={COLORS.emerald} />
-                <Text style={styles.scheduleText}>On-schedule execution</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.closingPlate}>
-          <Image
-            source={resolveMobileImageSource('/assets/images/hero-boardroom-default.jpg')}
-            style={styles.plateBg}
-            resizeMode="cover"
-          />
-          <View style={styles.plateScrim} />
-          <View style={styles.plateBody}>
-            <Text style={styles.plateTitle}>
-              READY TO BUILD YOUR <Text style={styles.gold}>BLIND LISTING?</Text>
-            </Text>
-            <Text style={styles.plateCopy}>
-              Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.
-            </Text>
-            <TouchableOpacity
-              onPress={() => router.push('/seller/create' as never)}
-              style={styles.heroPrimaryBtn}
-            >
-              <Text style={styles.heroBtnText}>LAUNCH SELLER LISTING STUDIO</Text>
+              <Text style={styles.darkPillBtnText}>Launch Studio</Text>
               <ArrowRight size={15} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
+        </View>
+
+        <View style={styles.privacyDarkCard}>
+          <Text style={styles.wsEyebrowGold}>Privacy shields</Text>
+          <Text style={styles.deskHeading}>Four details stay protected</Text>
+          {[
+            { num: '01', text: 'No franchise brand marks or identifying logos.' },
+            { num: '02', text: 'No street address, unit number or exact coordinates.' },
+            { num: '03', text: 'No seller, staff or customer identities.' },
+            { num: '04', text: 'No detailed financials before verification and NDA.' },
+          ].map((p) => (
+            <View key={p.num} style={styles.privacyRow}>
+              <Text style={styles.stepNumAmber}>{p.num}</Text>
+              <Text style={styles.privacyText}>{p.text}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.amberAccessCard}>
+          <Text style={styles.eyebrow}>Access by design</Text>
+          <Text style={styles.cardTitle}>Disclosure happens in stages</Text>
+          <Text style={styles.lead}>
+            Public-facing materials stay intentionally broad. More sensitive records are reserved for
+            verified buyers who have completed the required NDA steps.
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.push('/resources' as never)}
+            style={styles.textArrowRow}
+          >
+            <Text style={styles.sealLinkText}>Review confidentiality standards</Text>
+            <ArrowRight size={14} color={COLORS.seal} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 3. 90-Day Exit Roadmap + LOI Console */}
+      <View
+        onLayout={registerAnchorOffset(anchorOffsets, 'exit-roadmap')}
+        style={styles.bandWhite}
+      >
+        <Text style={styles.eyebrow}>From preparation to offer</Text>
+        <Text style={styles.h2}>
+          A structured 90-day <Text style={styles.h2Amber}>exit roadmap</Text>
+        </Text>
+        <Text style={styles.lead}>
+          A practical sequence to prepare your business, engage qualified interest and keep a
+          potential transaction moving. Timing varies with diligence, financing and franchisor
+          approvals.
+        </Text>
+
+        <View style={styles.roadmapList}>
+          {ROADMAP_PHASES.map((rp) => (
+            <View key={rp.phase} style={styles.roadmapCard}>
+              <Text style={styles.eyebrow}>{rp.phase}</Text>
+              <Text style={styles.cardTitle}>{rp.stage}</Text>
+              <Text style={styles.roadmapSub}>{rp.headline}</Text>
+              <Text style={styles.lead}>{rp.desc}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.loiDarkAside}>
+          <Text style={styles.wsEyebrowGold}>Purchase offers and LOI console</Text>
+          <Text style={styles.deskHeading}>Compare the whole deal</Text>
+          <Text style={styles.deskRowDesc}>
+            A headline number is only part of an offer. Keep buyer proposals and LOI details
+            organized to make differences easier to review.
+          </Text>
+          <View style={styles.loiRows}>
+            {[
+              ['Purchase price and structure', 'TERMS'],
+              ['Financing, deposit and contingencies', 'CAPITAL'],
+              ['Diligence dates and exclusivity period', 'TIMING'],
+              ['Lease, training and franchisor approval', 'TRANSFER'],
+            ].map(([label, tag]) => (
+              <View key={label} style={styles.loiRow}>
+                <Text style={styles.loiLabel}>{label}</Text>
+                <Text style={styles.loiTag}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+          <TouchableOpacity
+            onPress={() => router.push('/seller/offers' as never)}
+            style={styles.textArrowRow}
+          >
+            <Text style={styles.amberLinkText}>Open Purchase Offers &amp; LOI Console</Text>
+            <ArrowRight size={14} color={COLORS.goldInk} />
+          </TouchableOpacity>
+          <Text style={styles.loiDisclaimer}>
+            ResaleHub helps keep the process organized. Consult your legal, tax and financial
+            advisors before accepting an offer or signing an LOI.
+          </Text>
+        </View>
+      </View>
+
+      {/* 4. Seller FAQ + Closing CTA */}
+      <View style={styles.bandStone}>
+        <Text style={styles.eyebrow}>Seller questions</Text>
+        <Text style={styles.h2}>
+          A more informed <Text style={styles.h2Amber}>first step</Text>
+        </Text>
+        <Text style={styles.lead}>
+          Selling a franchise is a significant decision. Start with the questions owners ask when
+          weighing a confidential sale.
+        </Text>
+
+        <View style={{ marginTop: 18 }}>
+          <FaqAccordion items={SELLER_FAQS} />
+        </View>
+
+        <View style={styles.closingDark}>
+          <Text style={styles.wsEyebrowGold}>A private conversation, on your terms</Text>
+          <Text style={styles.deskHeading}>Find out what a thoughtful exit could look like.</Text>
+          <Text style={styles.deskRowDesc}>
+            Request a confidential valuation conversation with the ResaleHub seller desk. No public
+            listing is created by reaching out.
+          </Text>
+          <TouchableOpacity
+            onPress={() =>
+              Linking.openURL('mailto:advisor@resalehub.com?subject=Confidential%20franchise%20valuation')
+            }
+            style={styles.amberBtn}
+          >
+            <Text style={styles.amberBtnText}>Request a confidential valuation</Text>
+            <ArrowRight size={15} color={COLORS.vault} />
+          </TouchableOpacity>
         </View>
       </View>
     </SitePage>
   );
 }
 
-function AdjustRow({
-  label,
-  value,
-  color = COLORS.ink,
-  onDec,
-  onInc,
-}: {
-  label: string;
-  value: string;
-  color?: string;
-  onDec: () => void;
-  onInc: () => void;
-}) {
-  return (
-    <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={styles.controlLabel}>{label}</Text>
-        <Text style={[styles.stepperVal, { color }]}>{value}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TouchableOpacity onPress={onDec} style={styles.stepAdjustBtn}>
-          <Text style={styles.stepAdjustText}>−</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={onInc} style={styles.stepAdjustBtn}>
-          <Text style={styles.stepAdjustText}>+</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  heroPrimaryBtn: {
-    minHeight: 46,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 4,
-    paddingHorizontal: 18,
+  amberBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
   },
-  heroSecondaryBtn: {
-    minHeight: 46,
-    backgroundColor: 'rgba(8, 20, 44, 0.85)',
+  amberBtnText: { color: COLORS.vault, fontSize: 14, fontWeight: '700' },
+  glassBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    borderRadius: 4,
-    paddingHorizontal: 18,
+    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  heroBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.9 },
-  bandMist: { backgroundColor: COLORS.mist, paddingHorizontal: 16, paddingVertical: 26 },
-  bandVault: {
+  glassBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  heroFootnote: {
+    marginTop: 6,
+    fontSize: 11,
+    color: '#94A3B8',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  darkDeskBand: {
     backgroundColor: COLORS.vault,
-    paddingHorizontal: 16,
-    paddingVertical: 28,
+    paddingHorizontal: 18,
+    paddingBottom: 28,
+  },
+  deskCard: {
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    padding: 20,
+  },
+  wsEyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: '#94A3B8',
+  },
+  wsEyebrowGold: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: COLORS.goldInk,
+  },
+  deskHeading: { marginTop: 6, fontSize: 21, fontWeight: '700', color: '#FFFFFF' },
+  deskList: { marginTop: 16, gap: 14 },
+  deskRow: { flexDirection: 'row', gap: 12 },
+  deskNum: { fontSize: 13, fontWeight: '700', color: COLORS.goldInk },
+  deskRowTitle: { fontSize: 14.5, fontWeight: '600', color: '#FFFFFF' },
+  deskRowDesc: { marginTop: 2, fontSize: 13.5, color: '#94A3B8', lineHeight: 20 },
+  amberNotice: {
+    marginTop: 18,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.22)',
+    backgroundColor: 'rgba(251, 191, 36, 0.1)',
+    padding: 14,
+  },
+  amberNoticeText: { fontSize: 13.5, color: '#E2E8F0', lineHeight: 20 },
+  bandStone: { backgroundColor: COLORS.mist, paddingHorizontal: 18, paddingVertical: 32 },
+  bandWhite: {
+    backgroundColor: COLORS.card,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: COLORS.goldDim,
+    borderColor: COLORS.rule,
+    paddingHorizontal: 18,
+    paddingVertical: 32,
   },
-  h2: { fontSize: 22, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2White: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2Emerald: { color: COLORS.emerald },
-  gold: { color: COLORS.gold },
-  sub: { fontSize: 13.5, color: COLORS.inkSoft, lineHeight: 20, marginTop: 8, marginBottom: 16 },
-  subVault: { fontSize: 13.5, color: COLORS.vaultMuted, lineHeight: 20, marginTop: 8, marginBottom: 16 },
-  bodyText: { fontSize: 13, color: COLORS.inkSoft, lineHeight: 19 },
-  rowIcon: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  addBackCard: {
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: COLORS.seal,
+  },
+  h2: {
+    marginTop: 10,
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.ink,
+    lineHeight: 33,
+    letterSpacing: -0.6,
+  },
+  h2Amber: { color: '#D97706' },
+  lead: { marginTop: 10, fontSize: 14, color: COLORS.inkSoft, lineHeight: 21 },
+  card: {
+    marginTop: 18,
     backgroundColor: COLORS.card,
-    borderRadius: 6,
+    borderRadius: RADII.card,
     borderWidth: 1,
     borderColor: COLORS.rule,
-    padding: 14,
-    gap: 6,
-    marginBottom: 14,
+    padding: 20,
   },
-  addBackTitle: { fontSize: 11, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.6 },
-  calcCard: { backgroundColor: COLORS.card, borderRadius: 6, borderWidth: 1, borderColor: COLORS.rule, overflow: 'hidden' },
-  calcBody: { padding: 16, gap: 12 },
-  controlLabel: { fontSize: 10.5, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.6 },
-  stepperVal: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  stepAdjustBtn: {
-    flex: 1,
-    minHeight: 38,
-    borderRadius: 4,
-    backgroundColor: COLORS.mist,
+  cardTitle: { marginTop: 6, fontSize: 20, fontWeight: '700', color: COLORS.ink },
+  stepperRow: {
+    marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.ruleMuted,
+  },
+  stepperLabel: { fontSize: 12, color: COLORS.inkMuted, fontWeight: '600' },
+  stepperVal: { marginTop: 2, fontSize: 17, fontWeight: '700', color: COLORS.ink },
+  stepBtns: { flexDirection: 'row', gap: 8 },
+  stepBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepAdjustText: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
-  multCol: { gap: 6 },
-  multBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    backgroundColor: COLORS.card,
-  },
-  multBtnActive: { backgroundColor: COLORS.vault, borderColor: COLORS.goldDim },
-  multText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSoft },
-  multTextActive: { color: COLORS.gold },
-  darkReadout: { backgroundColor: COLORS.vault, padding: 18, borderTopWidth: 1, borderTopColor: COLORS.goldDim },
-  readoutCap: { fontSize: 10.5, fontWeight: '800', color: COLORS.vaultMuted, letterSpacing: 0.7 },
-  readoutBig: { fontSize: 30, fontWeight: '800', color: COLORS.gold, marginTop: 4, fontVariant: ['tabular-nums'] },
-  readoutRange: { fontSize: 12, fontWeight: '700', color: COLORS.emeraldBright, marginTop: 4, fontVariant: ['tabular-nums'] },
-  shieldStack: { gap: 10 },
-  shieldCard: {
-    backgroundColor: COLORS.vaultSurface,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.vaultRule,
-    padding: 16,
-    gap: 7,
-  },
-  shieldTitle: { fontSize: 15.5, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase' },
-  shieldBody: { fontSize: 13, color: COLORS.vaultMuted, lineHeight: 19 },
-  timelineStack: { marginTop: 16, gap: 12 },
-  timelineCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    padding: 16,
-    gap: 7,
-  },
-  phasePill: {
-    alignSelf: 'flex-start',
+  stepBtnText: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
+  valDarkBox: {
+    marginTop: 16,
+    borderRadius: 18,
     backgroundColor: COLORS.vault,
-    borderRadius: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: COLORS.goldDim,
+    padding: 18,
   },
-  phasePillText: { color: COLORS.gold, fontSize: 11, fontWeight: '800' },
-  timelineTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase' },
-  scheduleFooter: {
+  valHeadline: { marginTop: 6, fontSize: 28, fontWeight: '700', color: '#FFFFFF' },
+  valRange: { marginTop: 4, fontSize: 13, color: COLORS.goldInk, fontWeight: '600' },
+  factorList: { marginTop: 12 },
+  factorRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 13,
+    gap: 10,
+  },
+  factorBorder: { borderTopWidth: 1, borderTopColor: COLORS.rule },
+  factorTitle: { flex: 1, fontSize: 14, color: '#334155', fontWeight: '500' },
+  factorTag: { fontSize: 11, fontWeight: '700', color: COLORS.seal },
+  footnote: { marginTop: 12, fontSize: 12, color: COLORS.inkMuted, lineHeight: 18 },
+  studioCard: {
+    marginTop: 18,
+    backgroundColor: COLORS.card,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    overflow: 'hidden',
+  },
+  studioImgWrap: { height: 190, position: 'relative' },
+  studioImg: { width: '100%', height: '100%' },
+  studioScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(2, 6, 23, 0.5)',
+  },
+  studioImgLabel: {
+    position: 'absolute',
+    bottom: 14,
+    left: 18,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: COLORS.goldInk,
+  },
+  studioBody: { padding: 20 },
+  studioSteps: { marginTop: 16, gap: 12 },
+  studioStepRow: {
+    flexDirection: 'row',
+    gap: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.rule,
+    paddingTop: 12,
+  },
+  stepNumAmber: { fontSize: 13, fontWeight: '700', color: '#D97706' },
+  studioStepTitle: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  studioStepDesc: { marginTop: 3, fontSize: 13.5, color: COLORS.inkMuted, lineHeight: 19 },
+  darkPillBtn: {
+    marginTop: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.vault,
+    paddingVertical: 14,
+  },
+  darkPillBtnText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
+  privacyDarkCard: {
+    marginTop: 18,
+    backgroundColor: COLORS.vault,
+    borderRadius: RADII.card,
+    padding: 22,
+    gap: 12,
+  },
+  privacyRow: { flexDirection: 'row', gap: 12 },
+  privacyText: { flex: 1, fontSize: 13.5, color: '#CBD5E1', lineHeight: 20 },
+  amberAccessCard: {
+    marginTop: 18,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    backgroundColor: '#FFFBEB',
+    padding: 22,
+  },
+  textArrowRow: {
+    marginTop: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.ruleMuted,
   },
-  scheduleText: { fontSize: 12, fontWeight: '700', color: COLORS.emerald },
-  closingPlate: {
-    marginTop: 22,
-    borderRadius: 6,
-    overflow: 'hidden',
-    backgroundColor: COLORS.vault,
+  sealLinkText: { fontSize: 13.5, fontWeight: '700', color: COLORS.seal },
+  amberLinkText: { fontSize: 13.5, fontWeight: '700', color: COLORS.goldInk },
+  roadmapList: { marginTop: 18, gap: 12 },
+  roadmapCard: {
+    backgroundColor: COLORS.mist,
+    borderRadius: RADII.card,
     borderWidth: 1,
-    borderColor: COLORS.goldDim,
-    position: 'relative',
+    borderColor: COLORS.rule,
+    padding: 20,
   },
-  plateBg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%' },
-  plateScrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(7, 17, 42, 0.85)' },
-  plateBody: { position: 'relative', zIndex: 2, padding: 20, gap: 12 },
-  plateTitle: { fontSize: 21, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase' },
-  plateCopy: { fontSize: 13, color: COLORS.vaultMuted, lineHeight: 19 },
+  roadmapSub: { marginTop: 10, fontSize: 15, fontWeight: '600', color: COLORS.ink },
+  loiDarkAside: {
+    marginTop: 18,
+    backgroundColor: COLORS.vault,
+    borderRadius: RADII.card,
+    padding: 22,
+    gap: 10,
+  },
+  loiRows: { marginTop: 6 },
+  loiRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    gap: 10,
+  },
+  loiLabel: { flex: 1, fontSize: 13.5, color: '#CBD5E1' },
+  loiTag: { fontSize: 11, fontWeight: '700', color: COLORS.goldInk },
+  loiDisclaimer: { marginTop: 8, fontSize: 12.5, color: '#94A3B8', lineHeight: 19 },
+  closingDark: {
+    marginTop: 24,
+    backgroundColor: COLORS.vault,
+    borderRadius: RADII.card,
+    padding: 24,
+    gap: 12,
+  },
 });

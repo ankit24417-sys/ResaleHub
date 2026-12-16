@@ -2,132 +2,82 @@ import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
-  Image,
+  TextInput,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import { router } from 'expo-router';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import {
-  CheckCircle2,
-  XCircle,
+  Check,
   ArrowRight,
+  Download,
   TrendingUp,
-  Layers,
-  ShieldCheck,
-  Lock,
-  MapPin,
 } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { formatCurrency } from '@/lib/api';
-import { resolveMobileImageSource } from '@/lib/assetsMap';
-import { COLORS } from '@/theme/theme';
+import { COLORS, RADII } from '@/theme/theme';
 import { SitePage, registerAnchorOffset, ScrollViewRef } from '@/components/SitePage';
 import { PageHeaderMobile } from '@/components/PageHeaderMobile';
-import { FaqAccordion, FaqItem } from '@/components/FaqAccordion';
 
-const STEPS = [
+const BUYER_GUIDES = {
+  checklist: {
+    filename: 'resalehub-buyer-diligence-checklist.txt',
+    content:
+      'RESALEHUB BUYER DILIGENCE CHECKLIST\n\nUse this as a discussion aid with qualified legal, accounting, lending, and franchise advisors. Confirm the facts and source documents for each opportunity.\n\nFINANCIAL REVIEW\n- Request available historical financial statements and tax records.\n- Reconcile reported sales, expenses, owner add-backs, and working capital.\n- Review cash flow assumptions and debt service under multiple scenarios.\n- Confirm the basis for asking price and any stated seller discretionary earnings.\n\nOPERATIONS AND SITE\n- Understand staffing, management coverage, customer concentration, and operating hours.\n- Review lease term, renewal options, assignment conditions, and occupancy costs.\n- Confirm equipment condition, maintenance requirements, and included assets.\n\nFRANCHISE AND TRANSFER\n- Review the current Franchise Disclosure Document with franchise counsel.\n- Confirm transfer requirements, training, fees, remodel obligations, and approval timing.\n- Ask how territory, customer relationships, and supplier arrangements may change.\n\nTRANSACTION READINESS\n- Confirm funding sources, lender requirements, and buyer equity needs.\n- Track diligence deadlines, LOI terms, contingencies, and escrow milestones.\n- Keep confidential information within the terms of the signed NDA.\n\nThis checklist is educational and is not legal, tax, accounting, investment, or lending advice.',
+  },
+  multiples: {
+    filename: 'resalehub-franchise-valuation-multiples-guide.txt',
+    content:
+      'RESALEHUB FRANCHISE VALUATION MULTIPLES GUIDE\n\nA valuation multiple is a comparison tool, not a price promise. Franchise resale values depend on the quality and transferability of cash flow, financial records, lease terms, brand requirements, market conditions, and buyer demand.\n\nHOW TO USE A MULTIPLE\n- Identify the earnings measure used, such as seller discretionary earnings or adjusted EBITDA.\n- Confirm that the earnings period and add-backs are supported by source documents.\n- Compare opportunities with similar sectors, scale, margins, locations, and operating models.\n- Apply the multiple only to a clearly defined earnings figure.\n\nFACTORS THAT CAN AFFECT VALUE\n- Stability and verifiability of earnings and revenue.\n- Owner dependence, management depth, staffing, and customer concentration.\n- Remaining lease term, occupancy costs, and assignment conditions.\n- Franchise term, transfer approval, required training, and remodel obligations.\n- Capital expenditure needs, working capital, and local market conditions.\n\nDILIGENCE QUESTIONS\n- Are adjustments documented and repeatable?\n- Do reported earnings reconcile to tax filings and bank records?\n- What cash investment is required after closing?\n- How does a lender assess debt service and buyer equity for this transaction?\n\nNo multiple in this guide is a current market quote or a valuation opinion. Obtain independent professional advice and verify all transaction data.',
+  },
+} as const;
+
+const ACQUISITION_PATH = [
+  {
+    step: '01 / Explore',
+    title: 'Start with an anonymized teaser',
+    desc: 'Compare sector, region, operating profile, and investment range while brand identity and exact location remain protected.',
+  },
+  {
+    step: '02 / Verify',
+    title: 'Create your verified buyer profile',
+    desc: 'Provide acquisition criteria and buyer credentials, then confirm your funding capacity and readiness for the opportunity under review.',
+  },
+  {
+    step: '03 / Evaluate',
+    title: 'Sign the NDA and enter the Virtual Data Room',
+    desc: 'After seller approval and digital NDA execution, review available financials, lease information, operating records, and other diligence materials in a gated workspace.',
+  },
+  {
+    step: '04 / Advance',
+    title: 'Submit an LOI and move toward escrow',
+    desc: 'Work through an informed letter of intent, confirm diligence and financing milestones, coordinate franchisor transfer requirements, and proceed toward a definitive agreement and escrow.',
+  },
+];
+
+const VDR_STAGES = [
   {
     num: '01',
-    title: 'Confidential Buyer Profile',
-    desc: 'Create an encrypted investor profile specifying target franchise categories (QSR, Automotive, Fitness, Home Services), preferred regions, and unit count.',
-    tag: '2-Minute Setup',
+    title: 'Financial performance',
+    desc: 'Seller-provided historical statements and recast operating information, when available.',
   },
   {
     num: '02',
-    title: 'Capital & Credit Readiness',
-    desc: 'Declare verified liquid capital ($100k–$1M+) and net worth ranges so sellers and corporate franchisors fast-track your buyer approval.',
-    tag: 'Pre-Qualification',
+    title: 'Site and lease context',
+    desc: 'Lease terms, assignment considerations, and location details shared subject to seller approval.',
   },
   {
     num: '03',
-    title: 'One-Click Digital NDA',
-    desc: 'Execute a listing-specific digital Non-Disclosure Agreement and download your cryptographically time-stamped PDF copy with zero brokerage delays.',
-    tag: 'Instant Unlock',
+    title: 'Franchise and operating records',
+    desc: 'Relevant franchise documentation, staffing and equipment details, and transfer requirements as provided.',
   },
   {
     num: '04',
-    title: 'VDR Review & Binding LOI',
-    desc: 'Inspect 3-year certified P&Ls, commercial leases, GeoJSON territory maps, and submit structured Purchase Offers (LOIs) straight to the seller.',
-    tag: '60–90 Day Close',
-  },
-];
-
-const COMPARISON_ROWS = [
-  {
-    metric: 'Time to Revenue',
-    resale: 'Day-1 cash distributions upon escrow transfer',
-    groundUp: '9–18 months of site search, permitting & buildout',
-  },
-  {
-    metric: 'Financial Certainty',
-    resale: '3-year store P&Ls, POS sales & Form 1120-S tax returns',
-    groundUp: 'Brand-wide Item 19 averages with unproven local ramp',
-  },
-  {
-    metric: 'Workforce & Operations',
-    resale: 'Trained managers, certified staff & active vendor accounts',
-    groundUp: 'Full recruiting, hiring & store opening burn period',
-  },
-  {
-    metric: 'Financing & SBA Access',
-    resale: 'Historical DSCR qualifies for 10–15% down SBA 7(a) loans',
-    groundUp: 'Higher equity reserves & construction contingencies',
-  },
-  {
-    metric: 'Protected Territory',
-    resale: 'Established trade-area demand & verifiable GeoJSON map',
-    groundUp: 'Untested foot traffic and competitive cannibalization risk',
-  },
-];
-
-const VDR_DELIVERABLES = [
-  '3-Year Recast P&L Statements & SDE Add-Back Schedules',
-  'Corporate Tax Returns & Trailing 12-Month POS Summaries',
-  'Executed Commercial Lease, Base Rent & Renewal Options',
-  'Interactive GeoJSON Protected Territory Boundary Map',
-  'Turnkey Equipment, FF&E & Depreciation Asset Schedule',
-  'Current FDD & Franchisor Transfer Requirement Checklist',
-];
-
-const PREQUAL_CRITERIA = [
-  {
-    title: 'Minimum Liquid Capital',
-    val: '$100,000 – $350,000+',
-    detail: 'Unencumbered cash, marketable securities, or HELOC capacity allocated for acquisition equity and working reserves.',
-  },
-  {
-    title: 'Minimum Net Worth',
-    val: '$350,000 – $1,500,000',
-    detail: 'Standard net worth floor set by national Tier-1 QSR, wellness, automotive, and multi-unit franchisors.',
-  },
-  {
-    title: 'Credit Score Benchmark',
-    val: '680+ FICO Score',
-    detail: 'Baseline personal credit strength required for landlord lease assignment and SBA 7(a) acquisition underwriting.',
-  },
-  {
-    title: 'Operational Commitment',
-    val: 'Owner-Operator or Area GM',
-    detail: 'Readiness to complete mandatory 2–6 week corporate brand training prior to formal franchise transfer.',
-  },
-];
-
-const BUYER_FAQS: FaqItem[] = [
-  {
-    q: 'Why acquire an operating franchise resale instead of opening a new unit?',
-    a: 'Ground-up openings regularly consume 9–18 months in real estate permitting, contractor buildouts, and local hiring with zero store cash flow. Operating resales deliver established brand awareness, tenured staff, active commercial leases, and verifiable unit-level EBITDA from day one.',
-  },
-  {
-    q: 'How does ResaleHub protect confidentiality before revealing the store address?',
-    a: 'Public teasers strip exact brand names, store numbers, and street coordinates. Only registered buyers who verify acquisition capacity and sign the digital Non-Disclosure Agreement unlock the Virtual Data Room, identity, and exact GeoJSON territory.',
-  },
-  {
-    q: 'Who covers franchisor transfer and corporate training fees?',
-    a: 'National franchisors typically assess a $7,500 to $15,000 transfer fee plus certification training costs. Responsibility for these fees is explicitly structured inside your Letter of Intent (LOI)—commonly borne by the buyer or negotiated as a closing credit.',
-  },
-  {
-    q: 'How quickly can I move from NDA execution to closing?',
-    a: 'Qualified buyers with pre-arranged SBA 7(a) or liquid financing routinely review Virtual Data Room financials within 48 hours, submit a formal LOI in week two, and complete franchisor approval and escrow closing within 60 to 90 days.',
+    title: 'Structured follow-through',
+    desc: 'Keep questions, LOI review, financing steps, and approval milestones organized as diligence advances.',
   },
 ];
 
@@ -136,309 +86,392 @@ export default function BuyersPage() {
   const scrollRef = useRef<ScrollViewRef>(null);
   const anchorOffsets = useRef<Record<string, number>>({});
 
-  const [askingPrice, setAskingPrice] = useState(850000);
-  const [annualSde, setAnnualSde] = useState(265000);
-  const [downPct, setDownPct] = useState(0.15);
+  const [purchasePriceText, setPurchasePriceText] = useState('1250000');
+  const [equityText, setEquityText] = useState('250000');
+  const [cashFlowText, setCashFlowText] = useState('300000');
 
-  const downPayment = Math.round(askingPrice * downPct);
-  const loanPrincipal = Math.max(askingPrice - downPayment, 0);
+  const safePrice = Math.max(0, Number(purchasePriceText.replace(/[^0-9.]/g, '')) || 0);
+  const safeEquity = Math.max(0, Number(equityText.replace(/[^0-9.]/g, '')) || 0);
+  const safeCashflow = Math.max(0, Number(cashFlowText.replace(/[^0-9.]/g, '')) || 0);
+
+  const principal = Math.max(0, safePrice - safeEquity);
   const monthlyRate = 0.105 / 12;
+  const numPayments = 120;
   const monthlyPayment =
-    loanPrincipal > 0
-      ? (loanPrincipal * monthlyRate * Math.pow(1 + monthlyRate, 120)) /
-        (Math.pow(1 + monthlyRate, 120) - 1)
-      : 0;
-  const annualDebtService = Math.round(monthlyPayment * 12);
-  const netAfterDebt = annualSde - annualDebtService;
-  const cashOnCash = downPayment > 0 ? (netAfterDebt / downPayment) * 100 : 0;
-  const dscr = annualDebtService > 0 ? annualSde / annualDebtService : 0;
+    principal === 0
+      ? 0
+      : (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -numPayments));
+  const annualDebtService = monthlyPayment * 12;
+  const dscr = annualDebtService > 0 ? safeCashflow / annualDebtService : 0;
 
   const scrollToKey = (key: string) => {
     const y = anchorOffsets.current[key];
     if (typeof y === 'number') scrollRef.current?.scrollTo({ y, animated: true });
   };
 
+  const handleDownloadGuide = async (key: keyof typeof BUYER_GUIDES) => {
+    const guide = BUYER_GUIDES[key];
+    try {
+      const targetFile = new File(Paths.cache, guide.filename);
+      await targetFile.write(guide.content);
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(targetFile.uri, {
+          mimeType: 'text/plain',
+          dialogTitle: guide.filename,
+        });
+      } else {
+        Alert.alert('Guide Saved', `Saved to cache: ${guide.filename}`);
+      }
+    } catch (err) {
+      Alert.alert(
+        'Export Unavailable',
+        err instanceof Error ? err.message : 'Unable to export buyer guide.'
+      );
+    }
+  };
+
   return (
     <SitePage scrollRef={scrollRef} anchorOffsets={anchorOffsets}>
       <PageHeaderMobile
-        title="BUYER RESALE"
-        highlightWord="SERVICES"
-        subtitle="Bypass ground-up permitting delays. Acquire verified, cash-flowing franchise operations with trained staff, protected GeoJSON territories, and bank-ready Virtual Data Rooms."
+        eyebrow="For qualified acquirers · A clearer path to ownership"
+        title="Find the right franchise resale,"
+        highlightWord="with confidence"
+        subtitle="Explore operating franchise opportunities without exposing your search or the seller's business. ResaleHub brings buyer verification, financing estimates, confidential diligence, and transaction milestones into one guided process."
         bgImageUrl="/assets/images/hero-buyers-qsr.jpg"
       >
         <TouchableOpacity
           onPress={() => router.push('/#listings-grid' as never)}
-          style={styles.heroPrimaryBtn}
+          style={styles.amberBtn}
         >
-          <Text style={styles.heroBtnText}>BROWSE ACTIVE RESALES</Text>
+          <Text style={styles.amberBtnText}>Explore blind listings</Text>
+          <ArrowRight size={15} color={COLORS.vault} />
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() =>
-            isAuthenticated ? scrollToKey('acquisition-calculator') : router.push('/signup')
-          }
-          style={styles.heroSecondaryBtn}
+          onPress={() => scrollToKey('buyer-tools')}
+          style={styles.glassBtn}
         >
-          <Text style={styles.heroBtnText}>
-            {isAuthenticated ? 'MODEL ACQUISITION ROI' : 'VERIFY BUYER PROFILE'}
-          </Text>
+          <Text style={styles.glassBtnText}>Review buyer tools</Text>
         </TouchableOpacity>
       </PageHeaderMobile>
 
-      {/* Interactive Acquisition ROI Estimator */}
+      {/* Workspace Card in Dark Hero Tail */}
+      <View style={styles.heroWorkspaceBand}>
+        <View style={styles.workspaceCard}>
+          <View style={styles.workspaceCardHead}>
+            <View>
+              <Text style={styles.wsEyebrow}>Your acquisition workspace</Text>
+              <Text style={styles.wsTitle}>A search built around readiness</Text>
+            </View>
+            <View style={styles.wsDot} />
+          </View>
+
+          <View style={styles.wsList}>
+            {[
+              {
+                num: '01',
+                title: 'Set your acquisition criteria',
+                desc: 'Clarify capital, sector, geography, and operating goals.',
+              },
+              {
+                num: '02',
+                title: 'Verify buyer readiness',
+                desc: 'Build a credible profile before requesting protected details.',
+              },
+              {
+                num: '03',
+                title: 'Evaluate behind the NDA',
+                desc: 'Review diligence materials in a gated Virtual Data Room.',
+              },
+            ].map((item) => (
+              <View key={item.num} style={styles.wsStep}>
+                <Text style={styles.wsNum}>{item.num}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.wsStepTitle}>{item.title}</Text>
+                  <Text style={styles.wsStepDesc}>{item.desc}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.wsFooter}>
+            <View style={styles.emeraldDot} />
+            <Text style={styles.wsFooterText}>Confidentiality stays central at every stage</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* 2. SBA 7(a) Calculator & Readiness Checklist */}
       <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'acquisition-calculator')}
-        style={styles.bandMist}
+        onLayout={registerAnchorOffset(anchorOffsets, 'buyer-tools')}
+        style={styles.bandStone}
       >
+        <Text style={styles.eyebrow}>Acquisition tools</Text>
         <Text style={styles.h2}>
-          MODEL YOUR <Text style={styles.h2Emerald}>ACQUISITION ROI</Text>
+          Pressure-test the numbers{' '}
+          <Text style={styles.h2Amber}>before you pursue a deal</Text>
         </Text>
-        <Text style={styles.sub}>
-          Simulate equity requirements, estimated SBA 7(a) debt service, and post-debt buyer cash flow before requesting Virtual Data Room access on a blind teaser.
+        <Text style={styles.lead}>
+          Use an illustrative SBA 7(a) payment estimate and debt service coverage ratio to frame a
+          conversation with your lender. A calculator is a planning aid, not a financing decision or
+          lending offer.
         </Text>
 
-        <View style={styles.benchmarkBox}>
-          <View style={styles.rowIcon}>
-            <TrendingUp size={16} color={COLORS.seal} />
-            <Text style={styles.benchmarkTitle}>1.25x+ DSCR LENDER BENCHMARK</Text>
+        <View style={styles.calcCard}>
+          <View style={styles.calcTop}>
+            <Text style={styles.eyebrow}>Planning estimate</Text>
+            <View style={styles.estimateBadge}>
+              <Text style={styles.estimateBadgeText}>Estimate only</Text>
+            </View>
           </View>
-          <Text style={styles.bodyText}>
-            National SBA preferred lenders look for a Debt Service Coverage Ratio (Annual SDE / Annual Loan Payments) of 1.25x or higher to approve 10–15% down franchise transfers.
+          <Text style={styles.cardHeading}>SBA 7(a) and DSCR calculator</Text>
+          <Text style={styles.cardSub}>
+            Illustration assumes a 10-year term and 10.5% annual interest. Actual eligibility, rate,
+            term, fees, and loan structure vary by lender and transaction.
+          </Text>
+
+          <View style={styles.inputStack}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Purchase price</Text>
+              <View style={styles.currencyBox}>
+                <Text style={styles.currencyPrefix}>$</Text>
+                <TextInput
+                  value={purchasePriceText}
+                  onChangeText={setPurchasePriceText}
+                  keyboardType="numeric"
+                  style={styles.currencyInput}
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Buyer equity contribution</Text>
+              <View style={styles.currencyBox}>
+                <Text style={styles.currencyPrefix}>$</Text>
+                <TextInput
+                  value={equityText}
+                  onChangeText={setEquityText}
+                  keyboardType="numeric"
+                  style={styles.currencyInput}
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>
+                Estimated annual cash flow available for debt service
+              </Text>
+              <View style={styles.currencyBox}>
+                <Text style={styles.currencyPrefix}>$</Text>
+                <TextInput
+                  value={cashFlowText}
+                  onChangeText={setCashFlowText}
+                  keyboardType="numeric"
+                  style={styles.currencyInput}
+                />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.outputGrid}>
+            <View style={styles.outputCell}>
+              <Text style={styles.outputLabel}>Illustrative loan</Text>
+              <Text style={styles.outputVal}>{formatCurrency(principal)}</Text>
+            </View>
+            <View style={styles.outputCell}>
+              <Text style={styles.outputLabel}>Monthly payment</Text>
+              <Text style={styles.outputVal}>{formatCurrency(monthlyPayment)}</Text>
+            </View>
+            <View style={styles.outputCell}>
+              <Text style={styles.outputLabel}>Estimated DSCR</Text>
+              <Text style={[styles.outputVal, { color: COLORS.seal }]}>{dscr.toFixed(2)}x</Text>
+            </View>
+          </View>
+
+          <Text style={styles.footnote}>
+            DSCR is estimated annual cash flow divided by annual principal and interest payments shown
+            here. Lenders may calculate cash flow and debt service differently.
           </Text>
         </View>
 
-        <View style={styles.miniMetricPair}>
-          <View style={styles.miniMetricCell}>
-            <Text style={styles.miniMetricCap}>NDA-TO-LOI SPEED</Text>
-            <Text style={styles.miniMetricVal}>14 Days</Text>
-          </View>
-          <View style={[styles.miniMetricCell, styles.miniBorderLeft]}>
-            <Text style={styles.miniMetricCap}>TYPICAL EQUITY DOWN</Text>
-            <Text style={[styles.miniMetricVal, { color: COLORS.emerald }]}>10% – 15%</Text>
-          </View>
-        </View>
+        <View style={styles.darkCard}>
+          <Text style={styles.wsEyebrowGold}>Before you request a data room</Text>
+          <Text style={styles.darkHeading}>
+            A strong buyer profile makes the search more useful.
+          </Text>
+          <Text style={styles.darkBody}>
+            Share your intended investment range, available liquidity, acquisition experience, and
+            preferred markets. A completed profile helps sellers assess fit without disclosing
+            sensitive details to unverified parties.
+          </Text>
 
-        <View style={styles.calcCard}>
-          <View style={styles.calcControls}>
-            <StepperRow
-              label="Target Resale Asking Price"
-              value={formatCurrency(askingPrice)}
-              onDec={() => setAskingPrice((v) => Math.max(250000, v - 50000))}
-              onInc={() => setAskingPrice((v) => Math.min(3500000, v + 50000))}
-            />
-            <StepperRow
-              label="Verified Store Cash Flow (SDE / EBITDA)"
-              value={formatCurrency(annualSde)}
-              valueColor={COLORS.emerald}
-              onDec={() => setAnnualSde((v) => Math.max(75000, v - 15000))}
-              onInc={() => setAnnualSde((v) => Math.min(950000, v + 15000))}
-            />
-
-            <Text style={styles.controlLabel}>ACQUISITION FINANCING STRUCTURE</Text>
-            <View style={styles.optCol}>
+          <View style={styles.darkDivider}>
+            <Text style={styles.darkMiniLabel}>Buyer readiness checklist</Text>
+            <View style={styles.checkList}>
               {[
-                { label: '10% Down (SBA 7a)', val: 0.1 },
-                { label: '15% Down (Standard)', val: 0.15 },
-                { label: '25% Down (Multi-Unit)', val: 0.25 },
-              ].map((opt) => (
-                <TouchableOpacity
-                  key={opt.label}
-                  onPress={() => setDownPct(opt.val)}
-                  style={[styles.optBtn, downPct === opt.val && styles.optBtnActive]}
-                >
-                  <Text style={[styles.optText, downPct === opt.val && styles.optTextActive]}>
-                    {opt.label}
-                  </Text>
-                </TouchableOpacity>
+                'Documented liquid capital and funding plan',
+                'Clear operating role and acquisition criteria',
+                'Readiness to complete diligence and franchisor review',
+              ].map((item) => (
+                <View key={item} style={styles.checkRow}>
+                  <Check size={15} color={COLORS.goldBright} />
+                  <Text style={styles.darkCheckText}>{item}</Text>
+                </View>
               ))}
             </View>
           </View>
 
-          <View style={styles.darkReadout}>
-            <View style={styles.readoutGrid}>
-              <View style={styles.readoutCell}>
-                <Text style={styles.readoutCap}>BUYER DOWN PAYMENT</Text>
-                <Text style={styles.readoutVal}>{formatCurrency(downPayment)}</Text>
-              </View>
-              <View style={styles.readoutCell}>
-                <Text style={styles.readoutCap}>NET CASH AFTER DEBT</Text>
-                <Text
-                  style={[
-                    styles.readoutVal,
-                    { color: netAfterDebt >= 0 ? COLORS.emeraldBright : '#FDA4AF' },
-                  ]}
-                >
-                  {formatCurrency(netAfterDebt)}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.readoutFooter}>
-              <View>
-                <Text style={styles.readoutCap}>YEAR-1 CASH-ON-CASH</Text>
-                <Text style={[styles.readoutVal, { color: COLORS.gold }]}>
-                  {cashOnCash.toFixed(0)}%
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.dscrBadge,
-                  { backgroundColor: dscr >= 1.25 ? COLORS.emeraldSoft : COLORS.sealSoft },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.dscrText,
-                    { color: dscr >= 1.25 ? COLORS.emerald : COLORS.seal },
-                  ]}
-                >
-                  DSCR {dscr.toFixed(2)}x / {dscr >= 1.25 ? 'SBA Ready' : 'Adjust Equity'}
-                </Text>
-              </View>
-            </View>
-
+          <View style={styles.darkBottomRow}>
+            <Text style={styles.darkStepTag}>Step 02 · Pre-NDA Screening</Text>
             <TouchableOpacity
-              onPress={() => router.push('/#listings-grid' as never)}
-              style={styles.heroPrimaryBtn}
+              onPress={() =>
+                router.push((isAuthenticated ? '/#listings-grid' : '/signup') as never)
+              }
+              style={styles.textArrowRow}
             >
-              <Text style={styles.heroBtnText}>MATCH WITH ACTIVE RESALES</Text>
+              <Text style={styles.amberLinkText}>
+                {isAuthenticated ? 'Open active opportunities' : 'Create buyer profile'}
+              </Text>
+              <ArrowRight size={14} color={COLORS.goldInk} />
             </TouchableOpacity>
           </View>
         </View>
       </View>
 
-      {/* Dark Band: Turnkey Resale vs Ground-Up Buildout */}
-      <View style={styles.bandVault}>
-        <Text style={styles.h2White}>
-          WHY ACQUIRE A <Text style={styles.gold}>TURNKEY RESALE</Text>
+      {/* 3. Acquisition Path */}
+      <View style={styles.bandWhite}>
+        <Text style={styles.eyebrow}>Your acquisition path</Text>
+        <Text style={styles.h2}>
+          From blind teaser <Text style={styles.h2Amber}>to escrow</Text>
         </Text>
-        <Text style={styles.subVault}>
-          Compare proven store-level cash flow against the multi-quarter delays and ramp uncertainty of ground-up franchise construction.
+        <Text style={styles.lead}>
+          A practical four-step onboarding guide for qualified acquirers. Progress at a considered
+          pace, with access to sensitive seller information reserved for verified buyers who have
+          signed the required NDA.
         </Text>
+        <TouchableOpacity
+          onPress={() => router.push('/#listings-grid' as never)}
+          style={styles.outlinePillBtn}
+        >
+          <Text style={styles.outlinePillText}>Browse available opportunities</Text>
+          <ArrowRight size={14} color={COLORS.ink} />
+        </TouchableOpacity>
 
-        <View style={styles.vaultCardList}>
-          {COMPARISON_ROWS.map((row) => (
-            <View key={row.metric} style={styles.compareCard}>
-              <Text style={styles.compareTitle}>{row.metric}</Text>
-              <View style={styles.compareLine}>
-                <CheckCircle2 size={15} color={COLORS.emeraldBright} />
-                <Text style={styles.compareGood}>{row.resale}</Text>
-              </View>
-              <View style={styles.compareLine}>
-                <XCircle size={15} color={COLORS.vaultMuted} />
-                <Text style={styles.compareBad}>{row.groundUp}</Text>
-              </View>
+        <View style={styles.listDivider}>
+          {ACQUISITION_PATH.map((item) => (
+            <View key={item.step} style={styles.listRow}>
+              <Text style={styles.stepCode}>{item.step}</Text>
+              <Text style={styles.rowTitle}>{item.title}</Text>
+              <Text style={styles.rowBody}>{item.desc}</Text>
             </View>
           ))}
         </View>
       </View>
 
-      {/* Step-by-Step Buyer Onboarding Guide */}
-      <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'buyer-guide')}
-        style={styles.bandMist}
-      >
+      {/* 4. Protected Diligence & Gated VDR */}
+      <View style={styles.bandStone}>
+        <Text style={styles.eyebrow}>Protected diligence</Text>
         <Text style={styles.h2}>
-          THE 4-STEP BUYER <Text style={styles.h2Emerald}>ONBOARDING GUIDE</Text>
+          Evaluate the operation, <Text style={styles.h2Amber}>not just the teaser</Text>
         </Text>
-        <Text style={styles.sub}>
-          A disciplined path from blind teaser screening to verified Virtual Data Room access and closing.
+        <Text style={styles.lead}>
+          A blind listing is an introduction, not a substitute for diligence. Once access is
+          approved, the Virtual Data Room organizes seller-provided materials so buyers and their
+          professional advisors can examine the opportunity with the right context.
         </Text>
-        <View style={styles.stack12}>
-          {STEPS.map((st) => (
-            <View key={st.num} style={styles.stepCard}>
-              <View style={styles.stepCardTop}>
-                <Text style={styles.stepNum}>{st.num}</Text>
-                <Text style={styles.stepTag}>{st.tag}</Text>
-              </View>
-              <Text style={styles.stepTitle}>{st.title}</Text>
-              <Text style={styles.bodyText}>{st.desc}</Text>
-            </View>
-          ))}
+
+        <View style={styles.amberNoteCard}>
+          <Text style={styles.eyebrow}>Keep in mind</Text>
+          <Text style={styles.amberNoteText}>
+            Financials and listing summaries should be independently reviewed with legal,
+            accounting, lending, and franchise advisors before any purchase commitment.
+          </Text>
         </View>
-      </View>
 
-      {/* Pre-Qualification Criteria & Data Room Packet */}
-      <View
-        onLayout={registerAnchorOffset(anchorOffsets, 'qualification')}
-        style={styles.bandWhite}
-      >
-        <Text style={styles.h2}>
-          FRANCHISOR BUYER <Text style={styles.h2Emerald}>PRE-QUALIFICATION</Text>
-        </Text>
-        <Text style={styles.sub}>
-          Franchise transfers require direct corporate brand approval alongside seller agreement. Completing capital verification up front unlocks immediate Data Room access and priority seller review.
-        </Text>
-
-        <View style={styles.vdrPacket}>
-          <View style={styles.rowIcon}>
-            <Layers size={16} color={COLORS.seal} />
-            <Text style={styles.benchmarkTitle}>UNLOCKED INSIDE EVERY VIRTUAL DATA ROOM</Text>
+        <View style={styles.vdrSheet}>
+          <View style={styles.vdrSheetTop}>
+            <Text style={styles.wsEyebrowGold}>Gated Virtual Data Room</Text>
+            <Text style={styles.vdrSheetTitle}>Materials unlock in the right order</Text>
+            <View style={styles.approvedBadge}>
+              <View style={styles.emeraldDot} />
+              <Text style={styles.approvedText}>Approved buyer access</Text>
+            </View>
           </View>
-          {VDR_DELIVERABLES.map((item) => (
-            <View key={item} style={styles.rowIcon}>
-              <CheckCircle2 size={14} color={COLORS.emerald} />
-              <Text style={styles.vdrItemText}>{item}</Text>
-            </View>
-          ))}
-        </View>
 
-        <View style={styles.qualTable}>
-          <View style={styles.qualTableHeader}>
-            <ShieldCheck size={16} color={COLORS.gold} />
-            <Text style={styles.qualTableHeadText}>CORPORATE TRANSFER BENCHMARK</Text>
+          <View style={styles.vdrRows}>
+            {VDR_STAGES.map((st, idx) => (
+              <View key={st.num} style={[styles.vdrItemRow, idx > 0 && styles.rowTopBorder]}>
+                <Text style={styles.vdrItemNum}>{st.num}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.vdrItemTitle}>{st.title}</Text>
+                  <Text style={styles.vdrItemDesc}>{st.desc}</Text>
+                </View>
+              </View>
+            ))}
           </View>
-          {PREQUAL_CRITERIA.map((c, idx) => (
-            <View key={c.title} style={[styles.qualRow, idx > 0 && styles.qualBorder]}>
-              <Text style={styles.qualTitle}>{c.title}</Text>
-              <Text style={styles.qualVal}>{c.val}</Text>
-              <Text style={styles.bodyText}>{c.detail}</Text>
-            </View>
-          ))}
+
+          <View style={styles.vdrSheetFoot}>
+            <Text style={styles.footnote}>
+              Access is subject to buyer verification, seller authorization, and executed
+              confidentiality terms. Materials and timing vary by listing.
+            </Text>
+          </View>
         </View>
       </View>
 
-      {/* Buyer FAQ & Bottom CTA Plate */}
-      <View style={styles.bandMist}>
+      {/* 5. Buyer Library & First Step */}
+      <View style={styles.bandWhite}>
+        <Text style={styles.eyebrow}>Buyer library</Text>
         <Text style={styles.h2}>
-          BUYING A FRANCHISE RESALE <Text style={styles.h2Emerald}>FAQ</Text>
+          Make the next step <Text style={styles.h2Amber}>an informed one</Text>
         </Text>
-        <View style={{ marginTop: 14, marginBottom: 24 }}>
-          <FaqAccordion items={BUYER_FAQS} />
+        <Text style={styles.lead}>
+          Get practical reference material for evaluating an operating franchise resale. Download
+          concise buyer guides and a valuation multiples report to support your early diligence
+          conversations.
+        </Text>
+
+        <View style={styles.stack10}>
+          <TouchableOpacity
+            onPress={() => handleDownloadGuide('checklist')}
+            style={styles.darkPillBtnFull}
+          >
+            <Download size={15} color="#FFFFFF" />
+            <Text style={styles.darkPillBtnText}>Download diligence checklist</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => handleDownloadGuide('multiples')}
+            style={styles.outlinePillBtnFull}
+          >
+            <TrendingUp size={15} color={COLORS.ink} />
+            <Text style={styles.outlinePillText}>Download valuation multiples report</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.closingPlate}>
-          <Image
-            source={resolveMobileImageSource('/assets/images/hero-boardroom-default.jpg')}
-            style={styles.plateBg}
-            resizeMode="cover"
-          />
-          <View style={styles.plateScrim} />
-          <View style={styles.plateBody}>
-            <Text style={styles.plateTitle}>
-              READY TO ACQUIRE A{' '}
-              <Text style={styles.gold}>CASH-FLOWING FRANCHISE?</Text>
-            </Text>
-            <Text style={styles.plateCopy}>
-              Explore active blind teasers across QSR, fitness, automotive, and home-service networks, or create your verified buyer profile in minutes.
-            </Text>
-            <View style={styles.plateTags}>
-              <View style={styles.rowIcon}>
-                <Lock size={13} color={COLORS.gold} />
-                <Text style={styles.plateTagText}>NDA-Protected Deal Rooms</Text>
-              </View>
-              <View style={styles.rowIcon}>
-                <MapPin size={13} color={COLORS.emeraldBright} />
-                <Text style={[styles.plateTagText, { color: COLORS.emeraldBright }]}>
-                  GeoJSON Territories
-                </Text>
-              </View>
-            </View>
+        <Text style={[styles.footnote, { marginTop: 12 }]}>
+          Reference materials are educational and do not constitute a valuation, investment, legal,
+          tax, or lending opinion. Multiples vary by business and transaction.
+        </Text>
+
+        <View style={[styles.darkCard, { marginTop: 24 }]}>
+          <Text style={styles.wsEyebrowGold}>Take the first step</Text>
+          <Text style={styles.darkHeading}>Build a verified buyer profile.</Text>
+          <Text style={styles.darkBody}>
+            Tell us what you are looking to acquire and how you plan to fund it. A verified profile
+            helps match your criteria to confidential opportunities and gives sellers a clearer view
+            of buyer readiness.
+          </Text>
+          <View style={styles.darkDivider}>
             <TouchableOpacity
-              onPress={() => router.push('/#listings-grid' as never)}
-              style={styles.heroPrimaryBtn}
+              onPress={() =>
+                router.push((isAuthenticated ? '/#listings-grid' : '/signup') as never)
+              }
+              style={styles.amberBtn}
             >
-              <Text style={styles.heroBtnText}>VIEW ACTIVE BLIND RESALES</Text>
-              <ArrowRight size={15} color="#FFFFFF" />
+              <Text style={styles.amberBtnText}>
+                {isAuthenticated ? 'Browse current blind listings' : 'Create a verified buyer profile'}
+              </Text>
+              <ArrowRight size={15} color={COLORS.vault} />
             </TouchableOpacity>
           </View>
         </View>
@@ -447,215 +480,495 @@ export default function BuyersPage() {
   );
 }
 
-function StepperRow({
-  label,
-  value,
-  valueColor = COLORS.ink,
-  onDec,
-  onInc,
-}: {
-  label: string;
-  value: string;
-  valueColor?: string;
-  onDec: () => void;
-  onInc: () => void;
-}) {
-  return (
-    <View style={styles.stepperWrap}>
-      <View style={styles.stepperHead}>
-        <Text style={styles.controlLabel}>{label}</Text>
-        <Text style={[styles.stepperVal, { color: valueColor }]}>{value}</Text>
-      </View>
-      <View style={styles.stepperBtns}>
-        <TouchableOpacity onPress={onDec} style={styles.stepAdjustBtn}>
-          <Text style={styles.stepAdjustText}>−</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={onInc} style={styles.stepAdjustBtn}>
-          <Text style={styles.stepAdjustText}>+</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  heroPrimaryBtn: {
-    minHeight: 46,
-    backgroundColor: COLORS.emerald,
-    borderRadius: 4,
-    paddingHorizontal: 18,
+  amberBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    backgroundColor: COLORS.gold,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
   },
-  heroSecondaryBtn: {
-    minHeight: 46,
-    backgroundColor: 'rgba(8, 20, 44, 0.85)',
+  amberBtnText: {
+    color: COLORS.vault,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  glassBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    borderRadius: 4,
-    paddingHorizontal: 18,
+    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: RADII.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  heroBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.9 },
-  bandMist: { backgroundColor: COLORS.mist, paddingHorizontal: 16, paddingVertical: 26 },
-  bandWhite: {
-    backgroundColor: COLORS.card,
-    paddingHorizontal: 16,
-    paddingVertical: 26,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: COLORS.rule,
+  glassBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
   },
-  bandVault: {
+  heroWorkspaceBand: {
     backgroundColor: COLORS.vault,
-    paddingHorizontal: 16,
-    paddingVertical: 28,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: COLORS.goldDim,
+    paddingHorizontal: 18,
+    paddingBottom: 28,
   },
-  h2: { fontSize: 22, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2White: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: -0.3 },
-  h2Emerald: { color: COLORS.emerald },
-  gold: { color: COLORS.gold },
-  sub: { fontSize: 13.5, color: COLORS.inkSoft, lineHeight: 20, marginTop: 8, marginBottom: 16 },
-  subVault: { fontSize: 13.5, color: COLORS.vaultMuted, lineHeight: 20, marginTop: 8, marginBottom: 16 },
-  bodyText: { fontSize: 13, color: COLORS.inkSoft, lineHeight: 19 },
-  rowIcon: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  benchmarkBox: {
-    backgroundColor: COLORS.card,
-    borderRadius: 6,
+  workspaceCard: {
+    borderRadius: RADII.card,
     borderWidth: 1,
-    borderColor: COLORS.rule,
-    padding: 14,
-    gap: 6,
-    marginBottom: 12,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    padding: 20,
   },
-  benchmarkTitle: { fontSize: 11, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.6 },
-  miniMetricPair: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.card,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    marginBottom: 14,
-  },
-  miniMetricCell: { flex: 1, padding: 14 },
-  miniBorderLeft: { borderLeftWidth: 1, borderLeftColor: COLORS.rule },
-  miniMetricCap: { fontSize: 10, fontWeight: '800', color: COLORS.inkMuted, letterSpacing: 0.6 },
-  miniMetricVal: { fontSize: 20, fontWeight: '800', color: COLORS.ink, marginTop: 3, fontVariant: ['tabular-nums'] },
-  calcCard: { backgroundColor: COLORS.card, borderRadius: 6, borderWidth: 1, borderColor: COLORS.rule, overflow: 'hidden' },
-  calcControls: { padding: 16, gap: 12 },
-  stepperWrap: { gap: 6 },
-  stepperHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  controlLabel: { fontSize: 10.5, fontWeight: '800', color: COLORS.ink, letterSpacing: 0.6, textTransform: 'uppercase' },
-  stepperVal: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  stepperBtns: { flexDirection: 'row', gap: 8 },
-  stepAdjustBtn: {
-    flex: 1,
-    minHeight: 38,
-    borderRadius: 4,
-    backgroundColor: COLORS.mist,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepAdjustText: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
-  optCol: { gap: 6 },
-  optBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    backgroundColor: COLORS.card,
-  },
-  optBtnActive: { backgroundColor: COLORS.vault, borderColor: COLORS.vault },
-  optText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSoft },
-  optTextActive: { color: COLORS.emeraldBright },
-  darkReadout: { backgroundColor: COLORS.vault, padding: 16, borderTopWidth: 1, borderTopColor: COLORS.goldDim, gap: 14 },
-  readoutGrid: { flexDirection: 'row', gap: 12 },
-  readoutCell: { flex: 1 },
-  readoutCap: { fontSize: 10, fontWeight: '800', color: COLORS.vaultMuted, letterSpacing: 0.6 },
-  readoutVal: { fontSize: 20, fontWeight: '800', color: '#FFFFFF', marginTop: 3, fontVariant: ['tabular-nums'] },
-  readoutFooter: {
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.vaultRule,
+  workspaceCardHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
   },
-  dscrBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 4 },
-  dscrText: { fontSize: 11, fontWeight: '800' },
-  vaultCardList: { gap: 10 },
-  compareCard: {
-    backgroundColor: COLORS.vaultSurface,
-    borderRadius: 6,
+  wsEyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: '#94A3B8',
+  },
+  wsEyebrowGold: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: COLORS.goldInk,
+  },
+  wsTitle: {
+    marginTop: 5,
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  wsDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 99,
+    backgroundColor: COLORS.gold,
+  },
+  wsList: {
+    marginTop: 14,
+    gap: 10,
+  },
+  wsStep: {
+    flexDirection: 'row',
+    gap: 12,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: COLORS.vaultRule,
+    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(2, 6, 23, 0.7)',
     padding: 14,
-    gap: 7,
   },
-  compareTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', textTransform: 'uppercase' },
-  compareLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  compareGood: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '600', flex: 1 },
-  compareBad: { color: COLORS.vaultMuted, fontSize: 12.5, flex: 1 },
-  stack12: { gap: 12 },
-  stepCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.rule,
-    padding: 16,
-    gap: 6,
+  wsNum: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.goldInk,
   },
-  stepCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  stepNum: { fontSize: 20, fontWeight: '800', color: COLORS.seal, fontVariant: ['tabular-nums'] },
-  stepTag: { fontSize: 11, fontWeight: '800', color: COLORS.emerald, textTransform: 'uppercase' },
-  stepTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink, textTransform: 'uppercase' },
-  vdrPacket: {
-    backgroundColor: COLORS.sealSoft,
-    borderWidth: 1,
-    borderColor: COLORS.goldDim,
-    borderRadius: 6,
-    padding: 14,
-    gap: 8,
-    marginBottom: 16,
+  wsStepTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
-  vdrItemText: { fontSize: 12.5, color: COLORS.inkSoft, flex: 1 },
-  qualTable: { backgroundColor: COLORS.card, borderRadius: 6, borderWidth: 1, borderColor: COLORS.rule, overflow: 'hidden' },
-  qualTableHeader: {
-    backgroundColor: COLORS.vault,
-    padding: 14,
+  wsStepDesc: {
+    marginTop: 3,
+    fontSize: 13,
+    color: '#94A3B8',
+    lineHeight: 19,
+  },
+  wsFooter: {
+    marginTop: 14,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  qualTableHeadText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '800', letterSpacing: 0.7 },
-  qualRow: { padding: 14, gap: 4 },
-  qualBorder: { borderTopWidth: 1, borderTopColor: COLORS.rule },
-  qualTitle: { fontSize: 11, fontWeight: '800', color: COLORS.inkMuted, textTransform: 'uppercase' },
-  qualVal: { fontSize: 17, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
-  closingPlate: {
-    borderRadius: 6,
-    overflow: 'hidden',
-    backgroundColor: COLORS.vault,
-    borderWidth: 1,
-    borderColor: COLORS.goldDim,
-    position: 'relative',
+  emeraldDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 99,
+    backgroundColor: COLORS.emeraldBright,
   },
-  plateBg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%' },
-  plateScrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(7, 17, 42, 0.85)' },
-  plateBody: { position: 'relative', zIndex: 2, padding: 20, gap: 12 },
-  plateTitle: { fontSize: 21, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase' },
-  plateCopy: { fontSize: 13, color: COLORS.vaultMuted, lineHeight: 19 },
-  plateTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  plateTagText: { color: COLORS.gold, fontSize: 11.5, fontWeight: '800' },
+  wsFooterText: {
+    fontSize: 13,
+    color: '#CBD5E1',
+  },
+  bandStone: {
+    backgroundColor: COLORS.mist,
+    paddingHorizontal: 18,
+    paddingVertical: 32,
+  },
+  bandWhite: {
+    backgroundColor: COLORS.card,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.rule,
+    paddingHorizontal: 18,
+    paddingVertical: 32,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    color: COLORS.seal,
+  },
+  h2: {
+    marginTop: 10,
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.ink,
+    lineHeight: 33,
+    letterSpacing: -0.6,
+  },
+  h2Amber: {
+    color: '#D97706',
+  },
+  lead: {
+    marginTop: 12,
+    fontSize: 14.5,
+    color: COLORS.inkSoft,
+    lineHeight: 22,
+  },
+  calcCard: {
+    marginTop: 22,
+    backgroundColor: COLORS.card,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    padding: 20,
+  },
+  calcTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  estimateBadge: {
+    borderRadius: RADII.pill,
+    backgroundColor: '#FFFBEB',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  estimateBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    color: '#92400E',
+  },
+  cardHeading: {
+    marginTop: 8,
+    fontSize: 21,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  cardSub: {
+    marginTop: 6,
+    fontSize: 13.5,
+    color: COLORS.inkSoft,
+    lineHeight: 20,
+  },
+  inputStack: {
+    marginTop: 18,
+    gap: 14,
+  },
+  inputGroup: {
+    gap: 6,
+  },
+  inputLabel: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#334155',
+  },
+  currencyBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: RADII.input,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
+    paddingHorizontal: 12,
+  },
+  currencyPrefix: {
+    color: '#94A3B8',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  currencyInput: {
+    flex: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 11,
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.ink,
+  },
+  outputGrid: {
+    marginTop: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
+    overflow: 'hidden',
+  },
+  outputCell: {
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.rule,
+  },
+  outputLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: COLORS.inkMuted,
+  },
+  outputVal: {
+    marginTop: 4,
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  footnote: {
+    marginTop: 12,
+    fontSize: 12,
+    color: COLORS.inkMuted,
+    lineHeight: 18,
+  },
+  darkCard: {
+    marginTop: 18,
+    backgroundColor: COLORS.vault,
+    borderRadius: RADII.card,
+    padding: 22,
+    gap: 12,
+  },
+  darkHeading: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 28,
+  },
+  darkBody: {
+    fontSize: 14,
+    color: '#CBD5E1',
+    lineHeight: 21,
+  },
+  darkDivider: {
+    marginTop: 8,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+  },
+  darkMiniLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: '#94A3B8',
+    marginBottom: 10,
+  },
+  checkList: {
+    gap: 10,
+  },
+  checkRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+  },
+  darkCheckText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#E2E8F0',
+    lineHeight: 19,
+  },
+  darkBottomRow: {
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    gap: 8,
+  },
+  darkStepTag: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    color: '#94A3B8',
+  },
+  textArrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  amberLinkText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.goldInk,
+  },
+  outlinePillBtn: {
+    marginTop: 16,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  outlinePillBtnFull: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+  },
+  outlinePillText: {
+    color: COLORS.ink,
+    fontSize: 13.5,
+    fontWeight: '600',
+  },
+  listDivider: {
+    marginTop: 22,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.rule,
+  },
+  listRow: {
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.rule,
+  },
+  stepCode: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.seal,
+  },
+  rowTitle: {
+    marginTop: 6,
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  rowBody: {
+    marginTop: 6,
+    fontSize: 14,
+    color: COLORS.inkSoft,
+    lineHeight: 21,
+  },
+  amberNoteCard: {
+    marginTop: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    backgroundColor: '#FFFBEB',
+    padding: 18,
+  },
+  amberNoteText: {
+    marginTop: 6,
+    fontSize: 13.5,
+    color: '#334155',
+    lineHeight: 20,
+  },
+  vdrSheet: {
+    marginTop: 18,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.rule,
+    backgroundColor: COLORS.card,
+    overflow: 'hidden',
+  },
+  vdrSheetTop: {
+    backgroundColor: COLORS.vault,
+    padding: 20,
+    gap: 8,
+  },
+  vdrSheetTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  approvedBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: 'rgba(52, 211, 153, 0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginTop: 4,
+  },
+  approvedText: {
+    color: '#6EE7B7',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  vdrRows: {
+    paddingHorizontal: 20,
+  },
+  vdrItemRow: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingVertical: 16,
+  },
+  rowTopBorder: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.ruleMuted,
+  },
+  vdrItemNum: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.seal,
+    marginTop: 2,
+  },
+  vdrItemTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  vdrItemDesc: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: COLORS.inkSoft,
+    lineHeight: 20,
+  },
+  vdrSheetFoot: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.rule,
+    backgroundColor: COLORS.mist,
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+  },
+  stack10: {
+    marginTop: 18,
+    gap: 10,
+  },
+  darkPillBtnFull: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.vault,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+  },
+  darkPillBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
 });
