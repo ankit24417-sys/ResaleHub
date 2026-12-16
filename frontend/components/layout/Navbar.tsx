@@ -10,6 +10,7 @@ import {
 } from '@/context/AuthContext';
 import {
   ShieldCheck,
+  LogIn,
   LogOut,
   ChevronDown,
   Building2,
@@ -333,9 +334,14 @@ export const Navbar = () => {
               <>
                 <Link
                   href="/login"
-                  className="hidden lg:inline-flex items-center h-[36px] text-sm text-slate-300 hover:text-white transition-colors px-3 py-2"
+                  className={`rh-press hidden lg:inline-flex items-center gap-2 h-[36px] rounded-full border px-4 text-sm font-semibold transition-colors whitespace-nowrap ${
+                    pathname === '/login'
+                      ? 'border-amber-400 bg-amber-400/15 text-amber-300'
+                      : 'border-white/25 bg-white/[0.06] text-white hover:border-amber-400/70 hover:bg-white/10'
+                  }`}
                 >
-                  Login
+                  <LogIn className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>Login</span>
                 </Link>
                 <button
                   type="button"
@@ -470,13 +476,16 @@ export const Navbar = () => {
                   </button>
                 </div>
               ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block w-full py-3 hover:text-white transition-colors"
-                >
-                  Login
-                </Link>
+                <div className="pt-4">
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-2 w-full rounded-full border border-white/25 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-white hover:border-amber-400/60 transition-colors"
+                  >
+                    <LogIn className="w-4 h-4 text-amber-300" />
+                    <span>Login</span>
+                  </Link>
+                </div>
               )}
             </div>
           </div>
