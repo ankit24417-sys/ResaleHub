@@ -3,28 +3,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { HeroBanner } from '@/components/marketplace/HeroBanner';
-import { SearchFilters } from '@/components/marketplace/SearchFilters';
 import { ListingTeaserCard, ListingTeaser } from '@/components/marketplace/ListingTeaserCard';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
-import {
-  useAuth,
-  getWorkspaceHomeForRole,
-  getWorkspaceLabelForRole,
-} from '@/context/AuthContext';
-import {
-  ShieldCheck,
-  Lock,
-  ArrowRight,
-  Building,
-  CheckCircle2,
-  Users,
-  FileCheck,
-  PlusCircle,
-  ChevronDown,
-  Handshake,
-  Layers,
-  MapPin,
-} from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { ArrowRight, PlusCircle, FileCheck, ChevronDown } from 'lucide-react';
 
 interface MyOfferSummary {
   _id: string;
@@ -42,35 +23,27 @@ interface HomeMarketplaceClientProps {
 const HOMEPAGE_FAQS = [
   {
     q: 'How does ResaleHub protect confidentiality before revealing the store brand or street address?',
-    a: 'Every public listing is scrubbed of franchise brand trademarks, store unit numbers, and exact physical addresses. Unauthenticated guests view only general metro regions, industry categories, and operational highlights until they create a verified account, declare liquidity thresholds, and execute a binding 1-click Digital Non-Disclosure Agreement (FORM NDA-2026-FRANCHISE).',
+    a: 'Every public listing is scrubbed of franchise brand trademarks, store unit numbers, and exact street coordinates. Unauthenticated guests view only general metro regions, industry categories, and operational highlights until they create a verified account, declare liquidity thresholds, and execute a binding 1-click Digital Non-Disclosure Agreement.',
   },
   {
     q: 'Why acquire an operational franchise resale instead of opening a new ground-up unit?',
-    a: 'Ground-up openings commonly consume 9 to 18 months in site selection, municipal permitting, buildouts, and local hiring before generating revenue. Operating resales deliver established day-one brand awareness, tenured staff, active commercial leases, and verifiable unit-level EBITDA/SDE.',
+    a: 'Resales deliver day-one cash flow, trained staff, an existing customer base and verifiable historical financials, removing build-out, permitting and ramp-up risk while making SBA financing easier to secure.',
   },
   {
-    q: 'What documents unlock inside the Virtual Data Room (VDR) after signing the NDA?',
-    a: 'Signing the digital NDA unlocks exact brand identity and store street address, a 3-year recast P&L schedule showing Net Seller Discretionary Earnings (SDE), an interactive GeoJSON protected territory polygon map, commercial lease rent/expiration summaries, and downloadable FDD Item 19 & tax return packages.',
+    q: 'What documents unlock inside the Virtual Data Room after signing the NDA?',
+    a: 'Asking price, 3-year recast P&Ls, tax returns, commercial lease terms, Item 19 FDD comparables, staffing rosters, equipment schedules and protected GeoJSON territory maps.',
   },
   {
     q: 'How does ResaleHub coordinate corporate franchisor transfer approval?',
-    a: 'Unlike general classifieds that loop the franchisor in too late, ResaleHub routes qualified buyers directly into a structured franchisor transfer portal covering Initial Screening & Liquidity Verification, FDD Receipt Acknowledgement, Corporate Interviews, and Final Franchise Agreement Sign-off.',
-  },
-  {
-    q: 'What capital benchmarks do corporate franchisors and SBA lenders typically require?',
-    a: 'Franchisors commonly require unencumbered liquid capital between $100,000 and $350,000+ alongside audited net worth of $350,000 to $1,500,000 depending on unit price. National SBA 7(a) preferred lenders typically underwrite for a 1.25x+ Debt Service Coverage Ratio and 680+ personal credit scores with 10–15% buyer equity down.',
+    a: 'Franchisors receive vetted buyer dossiers through a 6-stage transfer portal covering liquidity floors, discovery day, training, FIP remodel commitments and transfer fee settlement at escrow.',
   },
   {
     q: 'How is an existing franchise valued in the Seller Listing Studio?',
-    a: 'Existing operational units are typically priced as a multiple of Seller Discretionary Earnings (SDE) or adjusted EBITDA (commonly 3.2x to 3.8x depending on sector performance, lease remaining options, and Item 19 rankings). Our Valuation Calculator and 5-step Listing Studio help model fair market ranges confidentially.',
-  },
-  {
-    q: 'How can M&A brokers and franchise consultants co-broke deals on ResaleHub?',
-    a: 'Certified M&A advisors can register their buyers under 12-month client non-circumvention protection or refer sellers into our Listing Studio. Guaranteed 50/50 commission splits ($25,000 to $250,000+ depending on enterprise value) settle directly via escrow at closing.',
+    a: 'Valuations benchmark seller discretionary earnings against sector-specific multiples, adjusted for lease tenure, territory protection, remaining franchise term and required remodel obligations.',
   },
   {
     q: 'How quickly can qualified buyers progress from NDA execution to a definitive LOI and closing?',
-    a: 'Verified buyers with pre-uploaded Proof of Funds typically complete Virtual Data Room financial diligence and submit a structured Letter of Intent within 14 days, moving through franchisor corporate approval and lease assignment over an average 60 to 90 day closing cycle.',
+    a: 'On average, buyers reach a definitive LOI and escrow in 64 days, with SBA-financed closings typically completing 45 to 90 days after LOI execution in 2026.',
   },
 ];
 
@@ -78,27 +51,15 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
   const { user, isAuthenticated, token } = useAuth();
   const [listings, setListings] = useState<ListingTeaser[]>(initialListings);
   const [loading, setLoading] = useState(initialListings.length === 0);
-  const [fetchError, setFetchError] = useState<string | null>(null);
   const [myOffers, setMyOffers] = useState<MyOfferSummary[]>([]);
   const [offersExpanded, setOffersExpanded] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const skipInitialGuestFetchRef = useRef(initialListings.length > 0);
 
-  const [filters, setFilters] = useState({
-    search: '',
-    category: 'All Categories',
-    brand: 'All Brands',
-    state: 'All States',
-    priceRange: 'All Prices',
-  });
+  const [search, setSearch] = useState('');
+  const [sector, setSector] = useState('All Categories');
 
   useEffect(() => {
-    if (
-      skipInitialGuestFetchRef.current &&
-      !isAuthenticated &&
-      !token &&
-      filters.brand === 'All Brands'
-    ) {
+    if (skipInitialGuestFetchRef.current && !isAuthenticated && !token) {
       skipInitialGuestFetchRef.current = false;
       return;
     }
@@ -106,31 +67,16 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
 
     const fetchListings = async () => {
       try {
-        if (listings.length === 0) {
-          setLoading(true);
-        }
-        setFetchError(null);
+        if (listings.length === 0) setLoading(true);
         const headers: HeadersInit = {};
         if (token) headers['Authorization'] = `Bearer ${token}`;
 
-        const params = new URLSearchParams();
-        if (filters.brand !== 'All Brands') {
-          params.set('brand', filters.brand);
-        }
-
-        const qs = params.toString();
-        const url = qs ? `/api/listings?${qs}` : '/api/listings';
-
-        const res = await fetch(url, { headers, cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error('Failed to fetch listings from database.');
-        }
+        const res = await fetch('/api/listings', { headers, cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to load listings');
         const data = await res.json();
         setListings(Array.isArray(data.listings) ? data.listings : []);
-      } catch (err: any) {
-        console.error('Error fetching listings from database:', err);
-        setFetchError(err.message || 'Unable to load listings from MongoDB.');
-        setListings([]);
+      } catch (err) {
+        console.error('Error fetching listings:', err);
       } finally {
         setLoading(false);
       }
@@ -138,13 +84,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
 
     fetchListings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, isAuthenticated, filters.brand]);
-
-  useEffect(() => {
-    if (!isAuthenticated && filters.priceRange !== 'All Prices') {
-      setFilters((prev) => ({ ...prev, priceRange: 'All Prices' }));
-    }
-  }, [isAuthenticated, filters.priceRange]);
+  }, [token, isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated || !token) {
@@ -166,65 +106,45 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
       .catch(() => {});
   }, [isAuthenticated, token]);
 
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(listings.map((item) => item.category).filter(Boolean)));
+    return unique;
+  }, [listings]);
+
   const filteredListings = useMemo(() => {
+    const term = search.trim().toLowerCase();
     return listings.filter((item) => {
-      if (filters.category !== 'All Categories' && item.category !== filters.category) {
+      if (sector !== 'All Categories' && item.category !== sector) {
         return false;
       }
-      if (filters.state !== 'All States' && item.state !== filters.state) {
-        return false;
-      }
-      if (filters.search) {
-        const q = filters.search.toLowerCase();
-        const matches =
-          item.publicTitle.toLowerCase().includes(q) ||
-          item.region.toLowerCase().includes(q) ||
-          item.teaserSummary.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      if (isAuthenticated && filters.priceRange !== 'All Prices') {
-        if (item.askingPrice === null) return false;
-        const price = item.askingPrice;
-        if (filters.priceRange === 'under-1m' && price >= 1000000) return false;
-        if (filters.priceRange === '1m-1.5m' && (price < 1000000 || price > 1500000)) return false;
-        if (filters.priceRange === 'over-1.5m' && price <= 1500000) return false;
+      if (term) {
+        const hay = `${item.publicTitle} ${item.category} ${item.region} ${item.teaserSummary} ${item._id}`.toLowerCase();
+        if (!hay.includes(term)) return false;
       }
       return true;
     });
-  }, [listings, filters, isAuthenticated]);
-
-  const handleResetFilters = () => {
-    setFilters({
-      search: '',
-      category: 'All Categories',
-      brand: 'All Brands',
-      state: 'All States',
-      priceRange: 'All Prices',
-    });
-  };
+  }, [listings, search, sector]);
 
   return (
-    <div className="min-h-screen bg-folio-bone">
-      {/* 1. Full-Viewport Architectural Hero + Inline Stakeholder Routing + 4-Col KPI Bar */}
+    <div className="bg-stone-50 text-slate-900">
+      {/* 1. Hero + 3D VDR Card + Bottom 4-Col KPI Bar */}
       <HeroBanner />
 
-      {/* Signed-In Role Quick Dock (Visible strictly to authenticated sessions) */}
+      {/* Authenticated Session Workspace Bar */}
       {isAuthenticated && user && (
         <section
           aria-label="Authenticated Workspace Bar"
-          className="bg-folio-vault text-white border-b border-folio-goldBorder/35"
+          className="bg-slate-900 text-white border-b border-white/10"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 py-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="px-2.5 py-0.5 rounded-sm bg-folio-goldInk/15 text-folio-goldInk border border-folio-goldInk/40 font-bold uppercase tracking-wider">
+                <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono uppercase tracking-wider text-amber-300">
                   {user.role} Workspace
                 </span>
-                <span className="font-semibold text-white">
-                  Signed in as {user.name}
-                </span>
+                <span className="font-medium text-slate-200">Signed in as {user.name}</span>
                 {user.role === 'buyer' && typeof user.liquidCapital === 'number' && (
-                  <span className="text-folio-clearanceInk font-mono tabular-nums font-semibold">
+                  <span className="text-emerald-300 font-mono tabular-nums">
                     · Verified Liquidity: ${user.liquidCapital.toLocaleString()}
                   </span>
                 )}
@@ -235,16 +155,16 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                   <>
                     <Link
                       href="/seller/offers"
-                      className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                     >
                       <span>Purchase Offers</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                     <Link
                       href="/seller/create"
-                      className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-clearanceInk text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white hover:border-amber-400/60 transition-colors"
                     >
-                      <PlusCircle className="w-3.5 h-3.5 text-folio-clearanceInk" />
+                      <PlusCircle className="w-3.5 h-3.5 text-amber-300" />
                       <span>Listing Studio</span>
                     </Link>
                   </>
@@ -252,7 +172,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                 {user.role === 'franchisor' && (
                   <Link
                     href="/franchisor/dashboard"
-                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                   >
                     <span>Open Transfer Queue</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -261,7 +181,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                 {(user.role === 'consultant' || user.role === 'admin') && (
                   <Link
                     href="/consultant/dashboard"
-                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                   >
                     <span>Open Advisor Portal</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -272,14 +192,12 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                     type="button"
                     aria-expanded={offersExpanded}
                     onClick={() => setOffersExpanded((prev) => !prev)}
-                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface hover:border-folio-clearanceInk text-folio-clearanceInk font-bold text-xs uppercase tracking-wider transition-colors tabular-nums"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 transition-colors tabular-nums"
                   >
                     <FileCheck className="w-3.5 h-3.5" />
                     <span>My Submitted LOIs ({myOffers.length})</span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform motion-reduce:transition-none ${
-                        offersExpanded ? 'rotate-180' : ''
-                      }`}
+                      className={`w-3.5 h-3.5 transition-transform ${offersExpanded ? 'rotate-180' : ''}`}
                     />
                   </button>
                 )}
@@ -287,30 +205,28 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
             </div>
 
             {offersExpanded && myOffers.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-folio-vaultRule divide-y divide-folio-vaultRule panel-reveal">
+              <div className="mt-3 pt-3 border-t border-white/10 divide-y divide-white/10 panel-reveal">
                 {myOffers.map((off) => (
                   <div
                     key={off._id}
                     className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs tabular-nums"
                   >
-                    <div className="min-w-0">
-                      <Link
-                        href={`/listings/${off.listing}`}
-                        className="font-bold text-white hover:text-folio-clearanceInk transition-colors truncate block"
-                      >
-                        {off.listingTitle}
-                      </Link>
-                    </div>
+                    <Link
+                      href={`/listings/${off.listing}`}
+                      className="font-medium text-white hover:text-amber-300 transition-colors truncate"
+                    >
+                      {off.listingTitle}
+                    </Link>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono font-bold text-folio-clearanceInk">
+                      <span className="font-mono font-semibold text-emerald-300">
                         ${Number(off.offerAmount || 0).toLocaleString()}
                       </span>
-                      <span className="px-2 py-0.5 rounded-sm bg-folio-vaultSurface border border-folio-vaultRule text-folio-vaultMuted uppercase font-bold text-[11px]">
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono uppercase text-[11px] text-slate-200">
                         {off.status.replace('_', ' ')}
                       </span>
                       <Link
                         href={`/listings/${off.listing}`}
-                        className="text-folio-clearanceInk font-bold uppercase hover:underline"
+                        className="text-amber-300 font-semibold hover:underline"
                       >
                         Open
                       </Link>
@@ -323,724 +239,471 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
         </section>
       )}
 
-      {/* 2. "What Is ResaleHub?" — Platform Overview + Confidentiality Showcase Split */}
-      <section className="py-14 md:py-20 bg-folio-sheet border-b border-folio-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-left md:text-center max-w-3xl md:mx-auto mb-10 md:mb-12">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-              WHAT IS <span className="text-folio-seal">RESALEHUB?</span>
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-              North America&apos;s institutional franchise resale infrastructure replacing fragmented brokers and public boards with strict 2-tier confidentiality.
+      {/* 2. What is ResaleHub — Sticky Overview + 3 Scroll-Tracked Steps */}
+      <section id="platform" className="bg-stone-50 py-24 lg:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+              What is ResaleHub
             </p>
-          </div>
-
-          <ScrollReveal direction="up">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-4">
-                <p className="text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-                  Selling or acquiring an operating franchise requires more than a generic classifieds listing. Exposing store locations too early disrupts staff, alarms vendors, and slows down corporate brand sign-off.
+            <h2 className="font-heading rh-rise mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight">
+              <span>One platform, three ways to </span>
+              <span className="text-amber-600">close confidential deals</span>
+            </h2>
+            <p className="mt-6 text-slate-600 leading-relaxed">
+              North America&apos;s institutional franchise resale infrastructure, replacing fragmented brokers and public boards with strict 2-tier confidentiality. Selling an operating franchise requires more than a generic classifieds listing: exposing store locations too early disrupts staff, alarms vendors, and slows down corporate brand sign-off.
+            </p>
+            <div className="relative mt-10 overflow-hidden rounded-3xl shadow-xl shadow-slate-900/15">
+              <img
+                src="/assets/images/hero-corporate-towers.jpg"
+                alt="Corporate towers representing institutional franchise resale opportunities"
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/20 bg-slate-950/70 p-4 text-white backdrop-blur-md">
+                <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
+                  Corporate brand protection
                 </p>
-                <p className="text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-                  ResaleHub replaces unencrypted PDF emails and unqualified tire-kickers with a gated 2-tier ecosystem: unauthenticated visitors inspect blind regional teasers, while vetted buyers unlock audited P&amp;Ls, commercial leases, and GeoJSON boundaries inside an encrypted Virtual Data Room after executing a binding Digital NDA.
+                <p className="mt-1 text-sm text-slate-200">
+                  Royalty continuity preservation and zero dark-store risk across single and multi-unit transfers.
                 </p>
-                <p className="text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-                  By uniting Buyers, Exiting Sellers, Corporate Franchisors, and Co-Op M&amp;A Advisors inside one structured approval pipeline, transfers move cleanly from screening to escrow settlement.
-                </p>
-
-                <div className="pt-2">
-                  <Link
-                    href="/resources#nda-terms"
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shadow-sm"
-                  >
-                    <span>READ SECURITY &amp; NDA SPECIFICATION</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Confidentiality Architecture Visual Card */}
-              <div className="lg:col-span-6 relative rounded-md bg-folio-vault text-white border border-folio-goldBorder/35 overflow-hidden shadow-xl">
-                <img
-                  src="/assets/images/hero-corporate-towers.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-[#07112A]/85 pointer-events-none" />
-                <div className="relative z-10 p-6 sm:p-8 divide-y divide-folio-vaultRule">
-                  <div className="pb-5 flex items-start gap-4">
-                    <span className="font-mono text-lg font-bold text-folio-goldInk tabular-nums shrink-0">
-                      01
-                    </span>
-                    <div>
-                      <h3 className="font-display font-bold text-base uppercase tracking-tight text-white">
-                        Blind Teaser Screening
-                      </h3>
-                      <p className="mt-1 text-xs sm:text-sm text-folio-vaultMuted leading-relaxed">
-                        Listings strip brand marks, unit numbers, and exact street addresses from public views to protect staff and goodwill.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="py-5 flex items-start gap-4">
-                    <span className="font-mono text-lg font-bold text-folio-goldInk tabular-nums shrink-0">
-                      02
-                    </span>
-                    <div>
-                      <h3 className="font-display font-bold text-base uppercase tracking-tight text-white">
-                        Digital NDA Execution
-                      </h3>
-                      <p className="mt-1 text-xs sm:text-sm text-folio-vaultMuted leading-relaxed">
-                        Verified corporate buyers declare liquid capital and sign FORM NDA-2026-FRANCHISE with cryptographic IP binding.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-5 flex items-start gap-4">
-                    <span className="font-mono text-lg font-bold text-folio-goldInk tabular-nums shrink-0">
-                      03
-                    </span>
-                    <div>
-                      <h3 className="font-display font-bold text-base uppercase tracking-tight text-white">
-                        Virtual Data Room &amp; Approvals
-                      </h3>
-                      <p className="mt-1 text-xs sm:text-sm text-folio-vaultMuted leading-relaxed">
-                        Unlock recast P&amp;Ls, lease assignments, GeoJSON maps, and sequential corporate franchisor sign-offs in one workspace.
-                      </p>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
-          </ScrollReveal>
+          </div>
+
+          <div className="rh-steps lg:col-span-7 flex flex-col gap-6 lg:pt-4">
+            <article className="rh-step rounded-3xl border border-slate-200 bg-white p-7 sm:p-10 shadow-sm">
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-sm text-amber-600">01</span>
+                <span className="h-px flex-1 bg-slate-200" />
+                <span className="font-mono text-xs uppercase tracking-widest text-slate-400">
+                  Blind teaser screening
+                </span>
+              </div>
+              <h3 className="font-heading mt-6 text-2xl font-semibold">
+                The Blind Resale Marketplace
+              </h3>
+              <p className="mt-3 text-slate-600 leading-relaxed">
+                Existing operational stores publish anonymized regional teasers highlighting verified revenue tier, tenure, staffing count and investment metrics, while redacting brand marks and street coordinates from public search.
+              </p>
+              <a
+                href="#listings"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900"
+              >
+                <span>Browse blind listings</span>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </a>
+            </article>
+
+            <article className="rh-step rounded-3xl border border-slate-200 bg-white p-7 sm:p-10 shadow-sm">
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-sm text-amber-600">02</span>
+                <span className="h-px flex-1 bg-slate-200" />
+                <span className="font-mono text-xs uppercase tracking-widest text-slate-400">
+                  Digital NDA execution
+                </span>
+              </div>
+              <h3 className="font-heading mt-6 text-2xl font-semibold">
+                2-Tier NDA Virtual Data Room
+              </h3>
+              <p className="mt-3 text-slate-600 leading-relaxed">
+                Once buyers verify capital liquidity and sign FDD-aligned NDAs, sellers release asking prices, 3-year P&amp;Ls, item 19 FDD comparables, commercial leases and protected GeoJSON maps inside a locked workspace.
+              </p>
+              <Link
+                href="/buyers"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900"
+              >
+                <span>Inspect NDA VDR specs</span>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </Link>
+            </article>
+
+            <article className="rh-step rounded-3xl border border-slate-200 bg-white p-7 sm:p-10 shadow-sm">
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-sm text-amber-600">03</span>
+                <span className="h-px flex-1 bg-slate-200" />
+                <span className="font-mono text-xs uppercase tracking-widest text-slate-400">
+                  Data room and approvals
+                </span>
+              </div>
+              <h3 className="font-heading mt-6 text-2xl font-semibold">
+                Corporate and Broker Pipeline
+              </h3>
+              <p className="mt-3 text-slate-600 leading-relaxed">
+                Certified M&amp;A brokers earn protected 50/50 escrow commission splits on per-deal white-labeled buyer credentials, while corporate franchisors track a 6-stage transfer sequence built for compliance.
+              </p>
+              <Link
+                href="/consultants#splits"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900"
+              >
+                <span>View commission split schedule</span>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </Link>
+            </article>
+
+            <div className="rounded-3xl bg-slate-950 p-7 sm:p-10 text-white">
+              <p className="text-slate-300 leading-relaxed">
+                By uniting buyers, existing sellers, corporate franchisors and co-op M&amp;A advisors inside one structured approval pipeline, franchise resales move cleanly from screening to escrow settlement.
+              </p>
+              <Link
+                href="/resources#nda-terms"
+                className="rh-press mt-6 inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+              >
+                <span>Read Security and NDA Specification</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 3. "Help for Every Side of a Franchise Resale" — 2x2 Stakeholder Matrix */}
-      <section className="py-14 md:py-20 bg-folio-bone border-b border-folio-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-left md:text-center max-w-3xl md:mx-auto mb-10 md:mb-12">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-              HELP FOR EVERY SIDE OF A <span className="text-folio-seal">FRANCHISE RESALE</span>
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-              Whether you are acquiring an operating store, exiting confidentially, governing corporate brand transfers, or co-brokering mandates across U.S. markets, ResaleHub has a purpose-built portal.
+      {/* 3. Stakeholder Asymmetric Bento Grid */}
+      <section id="audiences" className="bg-white py-24 lg:py-32 border-y border-slate-200">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+                Built for every side of the table
+              </p>
+              <h2 className="font-heading rh-rise mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight">
+                <span>Help for every side of a </span>
+                <span className="text-amber-600">franchise resale</span>
+              </h2>
+            </div>
+            <p className="lg:col-span-5 text-slate-600 leading-relaxed">
+              Whether you are acquiring an operating store, exiting confidentially, governing corporate brand transfers, or co-brokering mandates across U.S. markets, ResaleHub is a purpose-built portal.
             </p>
           </div>
 
-          <ScrollReveal direction="up">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Franchise Sellers */}
-              <div className="bg-folio-sheet rounded-md border border-folio-rule p-6 sm:p-8 shadow-sm hover:border-folio-seal/60 transition-colors flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-sm bg-folio-sealSoft text-folio-seal border border-folio-goldBorder/35 flex items-center justify-center shrink-0">
-                      <Building className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink uppercase tracking-tight">
-                      <Link href="/sellers" className="hover:text-folio-seal transition-colors">
-                        FRANCHISE SELLERS
-                      </Link>
-                    </h3>
-                  </div>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Exit at institutional multiples without alerting employees, landlords, vendors, or local competitors before closing.
-                  </p>
-                  <ul className="mt-4 pt-4 border-t border-folio-ruleMuted space-y-2 text-sm text-folio-inkSoft">
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Instant SDE multiple valuation calculator</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>5-step confidential Seller Listing Studio</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>4 non-negotiable blind teaser privacy shields</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Structured LOI review &amp; buyer liquidity verification</span>
-                    </li>
-                  </ul>
-                </div>
-                <Link
-                  href="/sellers"
-                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                >
-                  <span>Explore Seller Services</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+            {/* Franchise Sellers */}
+            <article
+              id="sellers"
+              className="rh-rise md:col-span-2 lg:col-span-7 rounded-3xl bg-slate-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/20"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" />
+                  </svg>
+                </span>
+                <h3 className="font-heading text-2xl font-semibold">Franchise Sellers</h3>
               </div>
+              <p className="mt-5 max-w-xl text-slate-300">
+                Exit at institutional multiples without alerting employees, landlords, vendors, or local competitors before closing.
+              </p>
+              <ul className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm text-slate-200">
+                <li className="flex gap-3">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Instant SDE multiple valuation calculator</span>
+                </li>
+                <li className="flex gap-3">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>5-step confidential Seller Listing Studio</span>
+                </li>
+                <li className="flex gap-3">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>4 non-negotiable blind teaser privacy shields</span>
+                </li>
+                <li className="flex gap-3">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Structured LOI review and buyer liquidity verification</span>
+                </li>
+              </ul>
+              <Link
+                href="/sellers"
+                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200"
+              >
+                <span>Explore seller services</span>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </Link>
+            </article>
 
-              {/* Franchise Buyers */}
-              <div className="bg-folio-sheet rounded-md border border-folio-rule p-6 sm:p-8 shadow-sm hover:border-folio-clearance/60 transition-colors flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-sm bg-folio-clearanceSoft text-folio-clearance border border-folio-clearance/30 flex items-center justify-center shrink-0">
-                      <Users className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink uppercase tracking-tight">
-                      <Link href="/buyers" className="hover:text-folio-clearance transition-colors">
-                        FRANCHISE BUYERS
-                      </Link>
-                    </h3>
-                  </div>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Bypass ground-up permitting delays and acquire cash-flowing units with tenured teams and established customer books.
-                  </p>
-                  <ul className="mt-4 pt-4 border-t border-folio-ruleMuted space-y-2 text-sm text-folio-inkSoft">
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>SBA 7(a) debt service &amp; 1.25x+ DSCR simulator</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>1-click Digital NDA &amp; encrypted Virtual Data Rooms</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Recast 3-year P&amp;Ls &amp; lease assignment audits</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Interactive GeoJSON protected territory polygons</span>
-                    </li>
-                  </ul>
-                </div>
+            {/* Franchise Buyers */}
+            <article
+              id="buyers"
+              className="rh-rise lg:col-span-5 overflow-hidden rounded-3xl border border-slate-200 bg-stone-50"
+            >
+              <img
+                src="/assets/images/hero-buyers-qsr.jpg"
+                alt="Operating quick-service franchise location"
+                className="h-48 w-full object-cover"
+              />
+              <div className="p-8">
+                <h3 className="font-heading text-2xl font-semibold">Franchise Buyers</h3>
+                <p className="mt-3 text-slate-600">
+                  Bypass ground-up permitting delays and acquire cash-flowing units with seasoned teams and established customer books.
+                </p>
+                <ul className="mt-5 flex flex-col gap-2.5 text-sm text-slate-700">
+                  <li className="flex gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span>SBA 7(a) debt service and 1.25x+ DSCR simulator</span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span>1-click digital NDA and encrypted Virtual Data Rooms</span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span>Recast 3-year P&amp;Ls and lease assignment audits</span>
+                  </li>
+                </ul>
                 <Link
                   href="/buyers"
-                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900"
                 >
-                  <span>Explore Buyer Services</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Explore buyer services</span>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
                 </Link>
               </div>
+            </article>
 
-              {/* Franchisors */}
-              <div className="bg-folio-sheet rounded-md border border-folio-rule p-6 sm:p-8 shadow-sm hover:border-folio-sapphire/60 transition-colors flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-sm bg-folio-sapphireSoft text-folio-sapphire border border-folio-sapphire/25 flex items-center justify-center shrink-0">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink uppercase tracking-tight">
-                      <Link href="/franchisors" className="hover:text-folio-sapphire transition-colors">
-                        FRANCHISORS
-                      </Link>
-                    </h3>
-                  </div>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Protect system-wide brand standards and unit royalty continuity by approving qualified multi-unit operators early.
-                  </p>
-                  <ul className="mt-4 pt-4 border-t border-folio-ruleMuted space-y-2 text-sm text-folio-inkSoft">
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-sapphire shrink-0 mt-0.5" />
-                      <span>Enforce brand liquidity, FICO, &amp; net worth floors</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-sapphire shrink-0 mt-0.5" />
-                      <span>Audit buyer dossiers before discovery interviews</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-sapphire shrink-0 mt-0.5" />
-                      <span>Sequential 6-stage corporate sign-off workflow</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-sapphire shrink-0 mt-0.5" />
-                      <span>PIP remodel &amp; escrow transfer fee enforcement</span>
-                    </li>
-                  </ul>
-                </div>
+            {/* Franchisors */}
+            <article
+              id="franchisors"
+              className="rh-rise lg:col-span-5 relative overflow-hidden rounded-3xl text-white min-h-[26rem] flex flex-col justify-end"
+            >
+              <img
+                src="/assets/images/hero-franchisors-enterprise.jpg"
+                alt="Franchise headquarters overseeing unit transfers"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/10" />
+              <div className="relative p-8">
+                <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
+                  Structured 6-stage transfer portal
+                </p>
+                <h3 className="font-heading mt-3 text-2xl font-semibold">Franchisors</h3>
+                <p className="mt-3 text-slate-200">
+                  Protect system-wide brand standards and unit royalty continuity by approving qualified multi-unit operators early.
+                </p>
+                <ul className="mt-5 flex flex-col gap-2 text-sm text-slate-200">
+                  <li>Enforce brand liquidity, FICO and net worth floors</li>
+                  <li>Audit buyer dossiers before discovery interviews</li>
+                  <li>FIP remodel and escrow transfer fee enforcement</li>
+                </ul>
                 <Link
                   href="/franchisors"
-                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200"
                 >
-                  <span>Franchisor Resale Services</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Explore franchise transfer portal</span>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
                 </Link>
               </div>
+            </article>
 
-              {/* Franchise Consultants */}
-              <div className="bg-folio-sheet rounded-md border border-folio-rule p-6 sm:p-8 shadow-sm hover:border-folio-seal/60 transition-colors flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-sm bg-folio-sealSoft text-folio-seal border border-folio-goldBorder/35 flex items-center justify-center shrink-0">
-                      <Handshake className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink uppercase tracking-tight">
-                      <Link href="/consultants" className="hover:text-folio-seal transition-colors">
-                        FRANCHISE CONSULTANTS
-                      </Link>
-                    </h3>
-                  </div>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Co-broker qualified acquirers or refer confidential listings while locking legally protected 50/50 escrow commission splits.
-                  </p>
-                  <ul className="mt-4 pt-4 border-t border-folio-ruleMuted space-y-2 text-sm text-folio-inkSoft">
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Guaranteed 50/50 escrow commission schedule</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>12-month protected buyer non-circumvention</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Bank-ready VDR dossiers built for SBA lending</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-folio-clearance shrink-0 mt-0.5" />
-                      <span>Real-time Co-Op Portal for inbound leads &amp; referrals</span>
-                    </li>
-                  </ul>
+            {/* Franchise Consultants */}
+            <article
+              id="consultants"
+              className="rh-rise lg:col-span-7 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-stone-50 p-8 sm:p-10"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500 text-slate-950">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M16 11a4 4 0 10-8 0M4 20a8 8 0 0116 0M12 7a3 3 0 100-6 3 3 0 000 6z" />
+                  </svg>
+                </span>
+                <h3 className="font-heading text-2xl font-semibold">Franchise Consultants</h3>
+              </div>
+              <p className="mt-5 max-w-xl text-slate-700">
+                Co-broker qualified acquirers or refer confidential listings while locking legally protected 50/50 escrow commission splits.
+              </p>
+              <dl className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div className="border-t border-amber-300 pt-4">
+                  <dt className="font-heading text-3xl font-semibold">50/50</dt>
+                  <dd className="mt-1 text-sm text-slate-600">
+                    Guaranteed escrow commission schedule
+                  </dd>
                 </div>
-                <Link
-                  href="/consultants"
-                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                >
-                  <span>Join Co-Op Network</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 4. "One Platform, Three Ways to Close Confidential Deals" — 3-Pillar Architecture */}
-      <section className="py-14 md:py-20 bg-folio-sheet border-b border-folio-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-left md:text-center max-w-3xl md:mx-auto mb-10 md:mb-12">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-              ONE PLATFORM, THREE WAYS TO{' '}
-              <span className="text-folio-seal">CLOSE CONFIDENTIAL DEALS</span>
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-              Every resale opportunity connects seamlessly across blind discovery, encrypted financial underwriting, and corporate franchisor approval without exposing sensitive store data.
-            </p>
+                <div className="border-t border-amber-300 pt-4">
+                  <dt className="font-heading text-3xl font-semibold">12 mo</dt>
+                  <dd className="mt-1 text-sm text-slate-600">
+                    Referral protection against circumvention
+                  </dd>
+                </div>
+                <div className="border-t border-amber-300 pt-4">
+                  <dt className="font-heading text-3xl font-semibold">Live</dt>
+                  <dd className="mt-1 text-sm text-slate-600">
+                    Co-Op portal for inbound leads and referrals
+                  </dd>
+                </div>
+              </dl>
+              <Link
+                href="/consultants"
+                className="rh-press mt-8 inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+              >
+                <span>Join Co-Op Network</span>
+              </Link>
+            </article>
           </div>
-
-          <ScrollReveal direction="up">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="bg-folio-bone rounded-md border border-folio-rule p-6 sm:p-8 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-sm bg-folio-vault text-folio-goldInk border border-folio-vaultRule flex items-center justify-center mb-5">
-                    <Lock className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-extrabold text-lg text-folio-ink uppercase tracking-tight mb-3">
-                    The Blind Resale Marketplace
-                  </h3>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Existing operational stores publish anonymized regional teasers highlighting verified revenue tier, tenure, staffing count, and investment merits while redacting brand marks and street coordinates from public search.
-                  </p>
-                </div>
-                <a
-                  href="#listings-grid"
-                  className="mt-6 pt-4 border-t border-folio-rule inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                >
-                  <span>Browse Blind Listings</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <div className="bg-folio-bone rounded-md border border-folio-rule p-6 sm:p-8 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-sm bg-folio-vault text-folio-clearanceInk border border-folio-vaultRule flex items-center justify-center mb-5">
-                    <Layers className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-extrabold text-lg text-folio-ink uppercase tracking-tight mb-3">
-                    2-Tier NDA Virtual Data Room
-                  </h3>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Once buyers verify capital liquidity and sign FORM NDA-2026-FRANCHISE, exact asking prices, 3-year P&amp;Ls, Item 19 FDD comparables, commercial leases, and protected GeoJSON maps unlock inside an audited workspace.
-                  </p>
-                </div>
-                <Link
-                  href="/resources#nda-terms"
-                  className="mt-6 pt-4 border-t border-folio-rule inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                >
-                  <span>Inspect NDA v2.4 Spec</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <div className="bg-folio-bone rounded-md border border-folio-rule p-6 sm:p-8 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-sm bg-folio-vault text-folio-goldInk border border-folio-vaultRule flex items-center justify-center mb-5">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-extrabold text-lg text-folio-ink uppercase tracking-tight mb-3">
-                    Corporate &amp; Broker Pipeline
-                  </h3>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Certified M&amp;A brokers earn protected 50/50 escrow commission splits ($25k–$250k+ per deal) while franchisors review buyer credentials across a 6-stage transfer sequence built for compliance.
-                  </p>
-                </div>
-                <Link
-                  href="/consultants#splits"
-                  className="mt-6 pt-4 border-t border-folio-rule inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                >
-                  <span>View Commission Split Schedule</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          </ScrollReveal>
         </div>
       </section>
 
-      {/* 5. "Personalized Tools for Buyers & Sellers" — 2-Col Photo-Header Service Cards */}
-      <section className="py-14 md:py-20 bg-folio-bone border-b border-folio-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-left md:text-center max-w-3xl md:mx-auto mb-10 md:mb-12">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-              PERSONALIZED TOOLS FOR <span className="text-folio-seal">BUYERS &amp; SELLERS</span>
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-              Interactive calculators, blind listing authoring, legal transfer documentation, and structured diligence workflows tailored to your transaction side.
-            </p>
-          </div>
-
-          <ScrollReveal direction="up">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-              {/* Seller Services Photo Card */}
-              <div className="bg-folio-sheet rounded-md border border-folio-rule overflow-hidden shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="relative h-48 overflow-hidden border-b border-folio-rule">
-                    <img
-                      src="/assets/images/hero-sellers-analytics.jpg"
-                      alt="Franchise valuation and seller exit analytics"
-                      className="w-full h-full object-cover object-center"
-                    />
-                    <div className="absolute inset-0 bg-[#08142C]/25" />
-                  </div>
-                  <div className="p-6 sm:p-8">
-                    <h3 className="font-display font-extrabold text-xl text-folio-ink uppercase tracking-tight mb-4">
-                      SELLER SERVICES &amp; STUDIO
-                    </h3>
-                    <ul className="space-y-3 text-sm text-folio-inkSoft">
-                      <li>
-                        <Link href="/sellers#calculator" className="font-bold text-folio-seal hover:underline">
-                          SDE Resale Valuation Estimator
-                        </Link>{' '}
-                        — Instantly benchmark expected exit prices across QSR, fitness, and service multiples
-                      </li>
-                      <li>
-                        <Link href="/seller/create" className="font-bold text-folio-seal hover:underline">
-                          5-Step Seller Listing Studio
-                        </Link>{' '}
-                        — Author blind teasers, financial recasts, and protected GeoJSON boundaries
-                      </li>
-                      <li>
-                        <Link href="/sellers#privacy" className="font-bold text-folio-seal hover:underline">
-                          4 Non-Negotiable Privacy Shields
-                        </Link>{' '}
-                        — Protect employee retention, vendor terms, and landlord notifications
-                      </li>
-                      <li>
-                        <Link href="/sellers#timeline" className="font-bold text-folio-seal hover:underline">
-                          60-Day Structured Exit Roadmap
-                        </Link>{' '}
-                        — Track progression from teaser launch to franchisor escrow disbursement
-                      </li>
-                      <li>
-                        <Link href="/seller/offers" className="font-bold text-folio-seal hover:underline">
-                          Purchase Offers (LOI) Console
-                        </Link>{' '}
-                        — Review NDA-cleared buyer down payments, SBA financing, and closing timelines
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="px-6 sm:px-8 py-4 border-t border-folio-ruleMuted bg-folio-bone/50">
-                  <Link
-                    href="/sellers"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                  >
-                    <span>See all seller services</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Buyer Services Photo Card */}
-              <div className="bg-folio-sheet rounded-md border border-folio-rule overflow-hidden shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="relative h-48 overflow-hidden border-b border-folio-rule">
-                    <img
-                      src="/assets/images/hero-buyers-qsr.jpg"
-                      alt="Operating quick service franchise location"
-                      className="w-full h-full object-cover object-center"
-                    />
-                    <div className="absolute inset-0 bg-[#08142C]/25" />
-                  </div>
-                  <div className="p-6 sm:p-8">
-                    <h3 className="font-display font-extrabold text-xl text-folio-ink uppercase tracking-tight mb-4">
-                      BUYER SERVICES &amp; DILIGENCE
-                    </h3>
-                    <ul className="space-y-3 text-sm text-folio-inkSoft">
-                      <li>
-                        <Link href="/buyers#acquisition-calculator" className="font-bold text-folio-seal hover:underline">
-                          Acquisition ROI &amp; DSCR Calculator
-                        </Link>{' '}
-                        — Model buyer equity down, SBA 7(a) debt service, and Year-1 Cash-on-Cash returns
-                      </li>
-                      <li>
-                        <Link href="/buyers#qualification" className="font-bold text-folio-seal hover:underline">
-                          Franchisor Buyer Pre-Qualification
-                        </Link>{' '}
-                        — Align proof of liquidity, audited net worth, and FICO standards up front
-                      </li>
-                      <li>
-                        <Link href="/buyers#buyer-guide" className="font-bold text-folio-seal hover:underline">
-                          4-Step Buyer Onboarding Guide
-                        </Link>{' '}
-                        — Progress cleanly from confidential screening to binding LOI submission
-                      </li>
-                      <li>
-                        <a href="#listings-grid" className="font-bold text-folio-seal hover:underline">
-                          Gated Virtual Data Rooms
-                        </a>{' '}
-                        — Execute 1-click Digital NDAs to unlock 3-year P&amp;Ls, lease terms, and FDD packages
-                      </li>
-                      <li>
-                        <Link href="/resources#resources-guides" className="font-bold text-folio-seal hover:underline">
-                          Downloadable Guides &amp; Multiples Reports
-                        </Link>{' '}
-                        — Access Asset vs. Stock Sale legal checklists and SBA underwriting briefs
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="px-6 sm:px-8 py-4 border-t border-folio-ruleMuted bg-folio-bone/50">
-                  <Link
-                    href="/buyers"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-folio-seal hover:text-folio-clearance transition-colors"
-                  >
-                    <span>See all buyer services</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <p className="mt-8 max-w-4xl mx-auto text-center text-xs text-folio-inkMuted leading-relaxed">
-            ResaleHub facilitates confidential blind teaser discovery, NDA-gated document rooms, and franchisor transfer workflow coordination. Franchisees and prospective buyers should conduct independent CPA, legal, and lender due diligence prior to closing.
-          </p>
-        </div>
-      </section>
-
-      {/* 6. "Corporate Resale Services for Franchisors" — Asymmetric Split */}
-      <section className="py-14 md:py-20 bg-folio-sheet border-b border-folio-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-left md:text-center max-w-3xl md:mx-auto mb-10 md:mb-12">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-              FRANCHISE RESALE SERVICES FOR <span className="text-folio-seal">FRANCHISORS</span>
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-              Keep royalties performing, enforce operator qualification standards, and centralize multi-stage corporate approvals in one system.
-            </p>
-          </div>
-
-          <ScrollReveal direction="up">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-              <div className="lg:col-span-7 flex flex-col justify-between gap-6">
-                <div className="bg-folio-bone rounded-md border border-folio-rule p-6 sm:p-7 space-y-2.5">
-                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-folio-seal">
-                    Automated Buyer Qualification
-                  </p>
-                  <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink tracking-tight">
-                    &ldquo;We don&apos;t have time to screen unqualified prospects.&rdquo;
-                  </h3>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Every prospective candidate must clear your brand&apos;s liquid capital, audited net worth, credit score, and background standards before ever reaching your franchise development team for discovery interviews.
-                  </p>
-                </div>
-
-                <div className="bg-folio-bone rounded-md border border-folio-rule p-6 sm:p-7 space-y-2.5">
-                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-folio-clearance">
-                    Structured 6-Stage Transfer Portal
-                  </p>
-                  <h3 className="font-display font-extrabold text-lg sm:text-xl text-folio-ink tracking-tight">
-                    &ldquo;We manage corporate transfer approvals internally.&rdquo;
-                  </h3>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Track FDD receipt acknowledgement, score corporate discovery interviews, enforce mandatory remodel &amp; PIP escrow reserves, and collect $10,000–$20,000 transfer fees in one compliance audit trail.
-                  </p>
-                </div>
-
-                <div>
-                  <Link
-                    href="/franchisors"
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shadow-sm"
-                  >
-                    <span>EXPLORE FRANCHISOR TRANSFER PORTAL</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[340px] rounded-md overflow-hidden border border-folio-rule shadow-md bg-folio-vault">
-                <img
-                  src="/assets/images/hero-franchisors-enterprise.jpg"
-                  alt="Corporate franchise headquarters governing unit transfers"
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-[#08142C]/35 pointer-events-none" />
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 bg-folio-vault/90 border-t border-folio-vaultRule">
-                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-folio-goldInk">
-                    Corporate Brand Protection
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-white">
-                    Royalty continuity preservation and zero dark-store risk across single and multi-unit transfers.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 7. Embedded Live Confidential Resale Marketplace */}
-      <div className="bg-folio-bone border-b border-folio-rule pb-14 md:pb-20">
-        <SearchFilters
-          filters={filters}
-          onFilterChange={setFilters}
-          onReset={handleResetFilters}
-          totalCount={filteredListings.length}
-          isAuthenticated={isAuthenticated}
-        />
-
-        <section id="listings-grid" className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-14">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-5 border-b border-folio-rule">
+      {/* 4. Live Opportunities / Blind Listings Grid */}
+      <section id="listings" className="rh-listings bg-stone-50 py-24 lg:py-32">
+        <div id="listings-grid" className="scroll-mt-24" />
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-                CURRENT BLIND <span className="text-folio-clearance">RESALE LISTINGS</span>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+                Live opportunities
+              </p>
+              <h2 className="font-heading rh-rise mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
+                <span>Current blind </span>
+                <span className="text-amber-600">resale listings</span>
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-folio-inkSoft max-w-[64ch]">
+              <p className="mt-4 max-w-xl text-slate-600">
                 Blind teasers maintain brand and staff confidentiality until a digital NDA is completed.
               </p>
             </div>
-
             {!isAuthenticated && (
-              <div className="flex items-center shrink-0">
-                <Link
-                  href="/login"
-                  className="w-full md:w-auto justify-center inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-sm bg-atrium-twilight hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
-                >
-                  <Lock className="w-3.5 h-3.5 text-folio-clearanceInk shrink-0" />
-                  <span>Login to Unlock Financials</span>
-                </Link>
-              </div>
+              <Link
+                href="/login"
+                className="rh-press inline-flex items-center justify-center gap-2 self-start lg:self-auto rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 018 0v4" />
+                </svg>
+                <span>Login to Unlock Financials</span>
+              </Link>
             )}
           </div>
 
+          {/* Search + Sector Bar */}
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-12 gap-3 rounded-3xl border border-slate-200 bg-white p-3 shadow-sm">
+            <label className="md:col-span-7 flex items-center gap-3 rounded-2xl bg-stone-50 px-4 py-3">
+              <svg className="h-4 w-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <span className="sr-only">Keyword search</span>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+                placeholder="e.g. QSR, Gym, Denver..."
+              />
+            </label>
+            <label className="md:col-span-5 flex items-center gap-3 rounded-2xl bg-stone-50 px-4 py-3">
+              <span className="font-mono text-xs uppercase tracking-widest text-slate-400 shrink-0">
+                Sector
+              </span>
+              <select
+                value={sector}
+                onChange={(e) => setSector(e.target.value)}
+                className="w-full bg-transparent text-sm outline-none cursor-pointer"
+              >
+                <option value="All Categories">All Categories</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <p className="mt-5 text-sm text-slate-500">
+            <span className="font-semibold text-slate-900">{filteredListings.length}</span>{' '}
+            verified blind listings
+          </p>
+
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((idx) => (
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {[1, 2, 3, 4].map((i) => (
                 <div
-                  key={idx}
-                  className="bg-folio-sheet rounded-md border border-folio-rule overflow-hidden animate-pulse"
-                >
-                  <div className="h-44 bg-folio-stone" />
-                  <div className="p-5 space-y-3">
-                    <div className="h-5 bg-folio-stone rounded-sm w-3/4" />
-                    <div className="h-4 bg-folio-stone rounded-sm w-1/2" />
-                    <div className="h-12 bg-folio-bone rounded-sm" />
-                  </div>
-                </div>
+                  key={i}
+                  className="h-96 rounded-3xl border border-slate-200 bg-white animate-pulse"
+                />
               ))}
             </div>
-          ) : fetchError ? (
-            <div className="py-12 sm:py-16 text-center bg-folio-sheet rounded-md border border-rose-300 p-6 sm:p-8">
-              <Building className="w-10 h-10 text-rose-500 mx-auto mb-3" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
-                Database Connection Unavailable
-              </h3>
-              <p className="mt-2 text-sm text-folio-inkSoft max-w-md mx-auto">
-                {fetchError}
-              </p>
-            </div>
           ) : filteredListings.length > 0 ? (
-            <div className="space-y-4">
-              {filteredListings.map((listing, idx) => (
-                <ScrollReveal key={listing._id} direction="up" delayMs={Math.min(idx, 3) * 55}>
-                  <ListingTeaserCard listing={listing} />
-                </ScrollReveal>
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {filteredListings.map((listing) => (
+                <ListingTeaserCard key={listing._id} listing={listing} />
               ))}
             </div>
           ) : (
-            <div className="py-14 sm:py-20 text-center bg-folio-sheet rounded-md border border-folio-rule p-6 sm:p-8">
-              <Building className="w-10 h-10 text-folio-inkMuted mx-auto mb-3" />
-              <h3 className="font-display font-bold text-lg text-folio-ink uppercase tracking-tight">
-                No matching franchise resales found
-              </h3>
-              <p className="mt-2 text-sm text-folio-inkSoft max-w-md mx-auto">
-                Try adjusting your category or state filters, or search for different criteria.
-              </p>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="mt-6 min-h-[42px] px-6 py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
-              >
-                Reset All Filters
-              </button>
-            </div>
+            <p className="mt-8 rounded-3xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+              No blind listings match these filters yet. Adjust your search or register a buyer alert.
+            </p>
           )}
-        </section>
-      </div>
+        </div>
+      </section>
 
-      {/* 8. "Franchise Resale Questions, Answered" — Exclusive Single-Open FAQ Accordion */}
-      <section id="homepage-faq" className="scroll-mt-20 py-14 md:py-20 bg-folio-sheet">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-left md:text-center mb-8 md:mb-10 pb-4 border-b border-folio-rule">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-              FRANCHISE RESALE <span className="text-folio-seal">QUESTIONS, ANSWERED</span>
+      {/* 5. FAQ Section */}
+      <section
+        id="resources"
+        className="bg-white py-24 lg:py-32 border-t border-slate-200"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-4">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+              Resources
+            </p>
+            <h2 className="font-heading rh-rise mt-4 text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
+              <span>Franchise resale </span>
+              <span className="text-amber-600">questions, answered</span>
             </h2>
+            <p className="mt-5 text-slate-600">
+              Confidentiality, valuation, SBA financing and franchisor approvals explained by our M&amp;A desk.
+            </p>
+            <a
+              href="#contact"
+              className="rh-press mt-8 inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold hover:border-slate-900 transition-colors"
+            >
+              <span>Talk to an advisor</span>
+            </a>
           </div>
 
-          <ScrollReveal direction="up">
-            <div className="bg-atrium-card rounded-md border border-folio-rule divide-y divide-folio-rule overflow-hidden shadow-sm">
-              {HOMEPAGE_FAQS.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={faq.q}>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 hover:bg-folio-stone/70 transition-colors"
-                    >
-                      <span className="font-bold text-sm sm:text-base text-folio-ink">
-                        {faq.q}
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-folio-clearance shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
-                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="px-5 sm:px-6 pb-5 pt-2 text-sm text-folio-inkSoft leading-relaxed bg-folio-bone">
-                          {faq.a}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </ScrollReveal>
+          <div className="lg:col-span-8 flex flex-col divide-y divide-slate-200 border-y border-slate-200">
+            {HOMEPAGE_FAQS.map((faq, idx) => (
+              <details
+                key={faq.q}
+                className="rh-faq group py-6"
+                open={idx === 0}
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6">
+                  <span className="font-heading text-lg font-medium text-slate-900">
+                    {faq.q}
+                  </span>
+                  <svg
+                    className="rh-faq-icon mt-1 h-5 w-5 shrink-0 text-amber-600"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </summary>
+                <p className="mt-4 max-w-2xl text-slate-600 leading-relaxed">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </div>

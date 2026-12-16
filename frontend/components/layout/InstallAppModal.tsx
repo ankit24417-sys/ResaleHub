@@ -92,30 +92,29 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
       aria-modal="true"
       aria-labelledby="install-apk-title"
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto bg-folio-vault/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto bg-slate-950/80 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-folio-sheet rounded-md max-w-md w-full my-auto border border-folio-rule shadow-2xl overflow-hidden panel-reveal"
+        className="bg-white rounded-3xl max-w-md w-full my-auto border border-slate-200 shadow-2xl overflow-hidden panel-reveal"
       >
-        {/* Header */}
-        <div className="bg-folio-vault border-b border-folio-goldBorder/35 px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="bg-slate-950 border-b border-white/10 px-6 py-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
             <img
               src="/assets/images/logo.png?v=2"
               alt="ResaleHub App Icon"
-              width={32}
-              height={32}
-              className="w-8 h-8 object-contain shrink-0 rounded-md"
+              width={36}
+              height={36}
+              className="w-9 h-9 object-contain shrink-0 rounded-lg"
             />
             <div className="min-w-0">
               <h3
                 id="install-apk-title"
-                className="font-display font-extrabold text-base text-white uppercase tracking-tight truncate"
+                className="font-heading font-semibold text-base text-white tracking-tight truncate"
               >
-                Install Resale<span className="text-folio-goldInk">Hub</span> App
+                Install Resale<span className="text-amber-400">Hub</span> App
               </h3>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-folio-vaultMuted">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-slate-400">
                 Android Direct APK · v1.0.0
               </p>
             </div>
@@ -125,21 +124,19 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close install app dialog"
-            className="p-1.5 rounded-sm text-folio-vaultMuted hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-5 sm:p-6 space-y-5">
-          <p className="text-xs sm:text-sm text-folio-inkSoft leading-relaxed">
-            Access confidential franchise listings, execute 1-click NDAs, and manage Virtual Data Rooms directly from your Android phone without waiting for Google Play Store release.
+        <div className="p-6 space-y-5">
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Access confidential franchise listings, execute 1-click NDAs, and manage Virtual Data Rooms directly on Android without waiting for Play Store distribution.
           </p>
 
-          {/* Primary Download Area */}
           {apkStatus === 'checking' && (
-            <div className="min-h-[46px] w-full flex items-center justify-center gap-2 rounded-sm border border-folio-rule bg-folio-bone text-folio-inkMuted text-xs font-bold uppercase tracking-wider px-4 py-3">
+            <div className="min-h-[48px] w-full flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-stone-50 text-slate-500 text-xs font-semibold uppercase tracking-wider px-5 py-3">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>Checking APK Package...</span>
             </div>
@@ -152,14 +149,14 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                 download="ResaleHub.apk"
                 target={apkHref.startsWith('http') ? '_blank' : undefined}
                 rel={apkHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] shadow-md transition-all hover:opacity-95"
+                className="rh-press w-full inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition-colors shadow-sm"
               >
                 <Download className="w-4 h-4 shrink-0" />
                 <span>
                   Download ResaleHub.apk{apkSizeLabel ? ` (${apkSizeLabel})` : ''}
                 </span>
               </a>
-              <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-folio-clearance">
+              <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>Ready for direct Android installation (Android 8.0+)</span>
               </p>
@@ -167,49 +164,51 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
           )}
 
           {apkStatus === 'missing' && (
-            <div className="p-3.5 rounded-sm bg-amber-50 border border-amber-300/80 space-y-2">
-              <div className="flex items-start gap-2 text-amber-900">
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+              <div className="flex items-start gap-2.5 text-amber-900">
                 <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <div className="text-xs leading-relaxed">
-                  <p className="font-bold uppercase tracking-wider text-amber-900">
+                  <p className="font-mono uppercase tracking-wider text-amber-900 font-semibold">
                     APK File Not Attached Yet
                   </p>
-                  <p className="mt-1 text-amber-800">
-                    Build the signed APK via Expo EAS (<code className="font-mono text-[11px] bg-amber-100 px-1 py-0.5 rounded">cd mobile &amp;&amp; npm run build:apk</code>) and place it at{' '}
-                    <code className="font-mono text-[11px] bg-amber-100 px-1 py-0.5 rounded">
+                  <p className="mt-1 text-slate-700">
+                    Place your compiled APK at{' '}
+                    <code className="font-mono text-[11px] bg-amber-100 px-1.5 py-0.5 rounded">
                       frontend/public/downloads/ResaleHub.apk
                     </code>{' '}
-                    or set <code className="font-mono text-[11px] bg-amber-100 px-1 py-0.5 rounded">NEXT_PUBLIC_APK_DOWNLOAD_URL</code>.
+                    or configure{' '}
+                    <code className="font-mono text-[11px] bg-amber-100 px-1.5 py-0.5 rounded">
+                      NEXT_PUBLIC_APK_DOWNLOAD_URL
+                    </code>
+                    .
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Direct APK Install Steps */}
-          <div className="rounded-sm border border-folio-rule bg-folio-bone p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-folio-ink">
-              <Smartphone className="w-4 h-4 text-folio-clearance shrink-0" />
-              <span>How to Install on Android (.apk)</span>
+          <div className="rounded-2xl border border-slate-200 bg-stone-50 p-4 space-y-3">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-amber-700">
+              <Smartphone className="w-4 h-4 shrink-0" />
+              <span>How to install (.apk)</span>
             </div>
 
-            <ol className="space-y-2 text-xs text-folio-inkSoft leading-relaxed list-decimal list-inside">
+            <ol className="space-y-2 text-xs text-slate-600 leading-relaxed list-decimal list-inside">
               <li>
-                Tap <strong className="text-folio-ink">Download ResaleHub.apk</strong> above on your Android phone.
+                Tap <strong className="text-slate-900">Download ResaleHub.apk</strong> above on your Android device.
               </li>
               <li>
-                Open <strong className="text-folio-ink">ResaleHub.apk</strong> from your browser downloads or notification shade.
+                Open <strong className="text-slate-900">ResaleHub.apk</strong> from browser downloads or your notification shade.
               </li>
               <li>
-                If prompted by Play Protect / Android security, tap{' '}
-                <strong className="text-folio-ink">Settings → Allow from this source</strong>, then tap{' '}
-                <strong className="text-folio-ink">Install</strong>.
+                Tap <strong className="text-slate-900">Settings → Allow from this source</strong> if prompted, then tap{' '}
+                <strong className="text-slate-900">Install</strong>.
               </li>
             </ol>
 
-            <div className="pt-2 border-t border-folio-ruleMuted flex items-center gap-2 text-[11px] text-folio-inkMuted">
-              <ShieldCheck className="w-3.5 h-3.5 text-folio-clearance shrink-0" />
-              <span>Same account credentials work seamlessly across web &amp; mobile APK.</span>
+            <div className="pt-2.5 border-t border-slate-200 flex items-center gap-2 text-[11px] text-slate-500">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>Your account works seamlessly across web and mobile APK.</span>
             </div>
           </div>
         </div>

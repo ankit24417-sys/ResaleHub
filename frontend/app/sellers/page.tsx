@@ -1,370 +1,529 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ScrollReveal } from '@/components/common/ScrollReveal';
-import { PageHeader } from '@/components/common/PageHeader';
-import { PageQuickNav } from '@/components/common/PageQuickNav';
-import {
-  ShieldAlert,
-  Lock,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  FileSpreadsheet,
-  Building,
-} from 'lucide-react';
+
+const SELLER_FAQS = [
+  {
+    q: 'How is my franchise resale value estimated?',
+    a: 'The SDE estimator provides an initial planning range using seller discretionary earnings and relevant business context such as lease terms, franchise obligations, owner dependence and operating history. It is not a formal appraisal or a promise of sale price.',
+  },
+  {
+    q: 'How do you keep my sale confidential?',
+    a: 'Public blind teasers omit identifying brand, location, people and detailed financial information. Further details are shared in stages with qualified buyers following the required verification and NDA process.',
+  },
+  {
+    q: 'Do I need every document ready before speaking with an advisor?',
+    a: 'No. An initial conversation can help identify the records to gather, including financial statements, tax returns, lease details and franchise documents. Your advisor can help outline a preparation sequence.',
+  },
+  {
+    q: 'Does the 90-day roadmap guarantee a sale?',
+    a: 'No. It is a structured planning framework, not a guarantee. Timing depends on buyer interest, diligence, financing, lease discussions and any required franchisor review or approval.',
+  },
+];
 
 export default function SellersPage() {
-  const [revenue, setRevenue] = useState<number>(1200000);
-  const [cashFlow, setCashFlow] = useState<number>(320000);
-  const [industryMultiplier, setIndustryMultiplier] = useState<number>(3.2);
-
-  const estimatedLow = Math.round(cashFlow * (industryMultiplier - 0.3));
-  const estimatedHigh = Math.round(cashFlow * (industryMultiplier + 0.4));
-  const averageVal = Math.round(cashFlow * industryMultiplier);
-
-  const formatCurrency = (val: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    }).format(val);
-
-  const timelineSteps = [
-    {
-      phase: 'Weeks 1 – 2',
-      title: 'Valuation & Blind Studio Setup',
-      desc: 'Our M&A advisors normalize your P&Ls, add back discretionary owner expenses, and build your confidential blind teaser inside the Seller Listing Studio.',
-    },
-    {
-      phase: 'Weeks 3 – 5',
-      title: 'Buyer Matching & NDA Clearance',
-      desc: 'We market your blind teaser to our 1,200+ verified corporate and private equity buyers. Interested parties execute binding digital NDAs and verify liquidity.',
-    },
-    {
-      phase: 'Weeks 6 – 8',
-      title: 'Franchisor Transfer Submission',
-      desc: 'Once an acceptable Letter of Intent (LOI) is executed, buyer applications are submitted to the franchisor corporate transfer desk for approval.',
-    },
-    {
-      phase: 'Weeks 9 – 10',
-      title: 'Closing & Escrow Disbursement',
-      desc: 'Franchise agreement assignment, commercial lease transfer, and escrow disbursement of acquisition funds with zero store downtime.',
-    },
-  ];
-
   return (
-    <div className="bg-folio-bone">
-      {/* 1. Full-Viewport Clear Photo Hero */}
-      <PageHeader
-        fullHeight
-        title="SELL YOUR FRANCHISE"
-        highlightWord="CONFIDENTIALLY"
-        subtitle="Exit at peak valuation without alerting your staff, suppliers, or competitors. We engineer airtight blind marketing packages and pre-screen every prospective buyer."
-        bgImageUrl="/assets/images/hero-sellers-analytics.jpg"
-      >
-        <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
-          <Link
-            href="/seller/create"
-            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.1em] shadow-md transition-colors"
-          >
-            LAUNCH SELLER STUDIO
-          </Link>
-          <a
-            href="#calculator"
-            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-folio-vault/80 hover:bg-folio-vault text-white border border-white/35 backdrop-blur-sm font-bold text-xs uppercase tracking-[0.1em] transition-colors"
-          >
-            FREE VALUATION CALCULATOR
-          </a>
-        </div>
-      </PageHeader>
-
-      <PageQuickNav
-        ariaLabel="Seller sections and portals"
-        items={[
-          { label: 'SDE Valuation Calculator', href: '#calculator' },
-          { label: '4 Privacy Shields', href: '#privacy' },
-          { label: '60-Day Exit Roadmap', href: '#timeline' },
-          { label: 'Seller Listing Studio', href: '/seller/create', accent: true },
-          { label: 'Purchase Offers (LOIs)', href: '/seller/offers', accent: true },
-        ]}
-      />
-
-      {/* 2. Interactive Valuation Calculator */}
+    <div className="bg-stone-50 text-slate-900">
+      {/* 1. Dark Photographic Hero + Seller Desk */}
       <section
-        id="calculator"
-        className="scroll-mt-20 bg-folio-bone py-14 md:py-20"
+        id="seller-services"
+        className="relative overflow-hidden bg-slate-950 text-white"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal direction="up">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              <div className="lg:col-span-5 space-y-6">
-                <div>
-                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em] leading-tight">
-                    ESTIMATE YOUR <span className="text-folio-clearance">RESALE VALUE</span>
-                  </h2>
-                  <p className="mt-3 text-sm sm:text-base text-folio-inkSoft leading-relaxed">
-                    Franchise resales trade on a multiple of Seller&apos;s Discretionary Earnings (SDE) or adjusted EBITDA. Calculate your expected exit valuation instantly using current market transaction benchmarks.
-                  </p>
-                </div>
+        <img
+          src="/assets/images/hero-sellers-room.jpg"
+          alt="Quiet modern meeting room prepared for a confidential business discussion"
+          className="absolute inset-0 h-full w-full object-cover opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/40" />
 
-                <div className="bg-atrium-card rounded-md border border-folio-rule p-5 space-y-2.5 shadow-sm">
-                  <p className="text-xs font-bold uppercase tracking-wider text-folio-ink flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-folio-seal shrink-0" />
-                    <span>Discretionary Owner Add-Backs</span>
-                  </p>
-                  <p className="text-sm text-folio-inkSoft leading-relaxed">
-                    Remember to add back owner salary, personal vehicle allowances, health benefits, and one-time non-recurring expenses to your net net income to determine true SDE cash flow.
-                  </p>
-                </div>
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 py-20 lg:py-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="inline-flex items-center gap-3 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
+                <span>Seller services</span>
+                <span className="text-white">Confidential by design</span>
+              </p>
+
+              <h1 className="font-heading mt-7 max-w-3xl text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] tracking-tight break-words">
+                Plan your franchise exit with{' '}
+                <span className="text-amber-400">control and discretion</span>
+              </h1>
+
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
+                A clear valuation, protected listing and structured buyer process can help you move toward a sale without putting your team, customers or franchisor relationship in the spotlight.
+              </p>
+
+              <div className="mt-9 flex flex-col sm:flex-row flex-wrap gap-3">
+                <a
+                  href="mailto:advisor@resalehub.com?subject=Confidential%20franchise%20valuation"
+                  className="rh-press inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                >
+                  <span>Request a confidential valuation</span>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
+                </a>
+                <a
+                  href="#exit-roadmap"
+                  className="rh-press inline-flex items-center justify-center rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/10 transition-colors"
+                >
+                  See the 90-day roadmap
+                </a>
               </div>
 
-              <div className="lg:col-span-7 bg-atrium-card rounded-md border border-folio-rule shadow-md overflow-hidden">
-              <div className="p-6 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex justify-between items-center mb-2 gap-3">
-                    <label
-                      htmlFor="seller-gross-revenue"
-                      className="text-xs font-bold uppercase tracking-wider text-folio-ink"
-                    >
-                      Annual Gross Revenue
-                    </label>
-                    <span className="font-mono font-bold text-sm text-folio-ink tabular-nums">
-                      {formatCurrency(revenue)}
-                    </span>
-                  </div>
-                  <input
-                    id="seller-gross-revenue"
-                    type="range"
-                    min="300000"
-                    max="5000000"
-                    step="50000"
-                    value={revenue}
-                    onChange={(e) => setRevenue(Number(e.target.value))}
-                    className="w-full h-2 bg-folio-stone rounded-full appearance-none cursor-pointer"
-                  />
-                </div>
+              <p className="mt-7 font-mono text-xs uppercase tracking-widest text-slate-400">
+                Private conversation · No public listing · No obligation
+              </p>
+            </div>
 
-                <div>
-                  <div className="flex justify-between items-center mb-2 gap-3">
-                    <label
-                      htmlFor="seller-sde"
-                      className="text-xs font-bold uppercase tracking-wider text-folio-ink"
-                    >
-                      Seller Discretionary Earnings (SDE / Cash Flow)
-                    </label>
-                    <span className="font-mono font-bold text-sm text-folio-clearance tabular-nums">
-                      {formatCurrency(cashFlow)}
-                    </span>
+            <div className="lg:col-span-5 lg:pl-6">
+              <div className="rounded-3xl border border-white/15 bg-slate-950/75 p-6 sm:p-8 shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
+                <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
+                      Seller desk
+                    </p>
+                    <p className="font-heading mt-2 text-xl font-semibold">
+                      A measured path to market
+                    </p>
                   </div>
-                  <input
-                    id="seller-sde"
-                    type="range"
-                    min="50000"
-                    max="1500000"
-                    step="10000"
-                    value={cashFlow}
-                    onChange={(e) => setCashFlow(Number(e.target.value))}
-                    className="w-full h-2 bg-folio-stone rounded-full appearance-none cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-folio-ink block mb-2">
-                    Industry Multiple Benchmark
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" />
+                    </svg>
                   </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {[
-                      { label: 'QSR / Food', val: 3.5 },
-                      { label: 'Fitness & Auto', val: 3.2 },
-                      { label: 'Services / Health', val: 3.8 },
-                    ].map((m) => (
-                      <button
-                        key={m.label}
-                        type="button"
-                        onClick={() => setIndustryMultiplier(m.val)}
-                        className={`min-h-[42px] py-2.5 px-3 rounded-sm text-xs font-bold transition-colors border ${
-                          industryMultiplier === m.val
-                            ? 'bg-atrium-twilight text-folio-goldInk border-folio-goldBorder/60'
-                            : 'bg-white text-folio-inkSoft border-folio-rule hover:bg-folio-stone'
-                        }`}
-                      >
-                        {m.label} ({m.val}x)
-                      </button>
-                    ))}
+                </div>
+
+                <div className="mt-5 flex flex-col gap-4">
+                  <div className="flex gap-4">
+                    <span className="font-mono text-sm text-amber-300">01</span>
+                    <div>
+                      <p className="font-medium">Understand value</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                        Benchmark SDE with the context behind your numbers.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="font-mono text-sm text-amber-300">02</span>
+                    <div>
+                      <p className="font-medium">Prepare discreetly</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                        Build a blind teaser that protects sensitive details.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="font-mono text-sm text-amber-300">03</span>
+                    <div>
+                      <p className="font-medium">Engage qualified buyers</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                        Screen interest before sharing confidential materials.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="font-mono text-sm text-amber-300">04</span>
+                    <div>
+                      <p className="font-medium">Move through offers</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                        Compare terms and keep LOI review organized.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="bg-atrium-twilight text-white p-6 sm:p-8 border-t border-folio-goldBorder/40">
-                <span className="text-xs font-bold uppercase tracking-wider text-folio-vaultMuted block">
-                  Estimated Resale Market Valuation
-                </span>
-                <p className="font-display font-extrabold text-3xl sm:text-4xl text-folio-goldInk mt-1 tabular-nums">
-                  {formatCurrency(averageVal)}
-                </p>
-                <p className="text-xs font-bold text-folio-clearanceInk mt-1 tabular-nums">
-                  Expected Asking Range: {formatCurrency(estimatedLow)} – {formatCurrency(estimatedHigh)}
-                </p>
-
-                <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                  <Link
-                    href="/seller/create"
-                    className="flex-1 min-h-[44px] py-3 px-4 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center transition-all"
-                  >
-                    Build Blind Listing in Studio
-                  </Link>
-                  <a
-                    href="#footer-contact"
-                    className="min-h-[44px] py-3 px-4 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface/80 hover:border-folio-goldInk text-white font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center transition-colors"
-                  >
-                    Request Certified CPA Opinion
-                  </a>
+                <div className="mt-7 rounded-2xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm leading-relaxed text-slate-200">
+                  Your identity and exact location stay out of public-facing listing materials.
                 </div>
               </div>
             </div>
           </div>
-          </ScrollReveal>
         </div>
       </section>
 
-      {/* 3. Blind Listing Privacy Shields */}
-      <section
-        id="privacy"
-        className="scroll-mt-20 bg-folio-vault text-white py-14 md:py-20 border-y border-folio-goldBorder/35"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 md:mb-10 pb-5 border-b border-folio-vaultRule flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[-0.02em]">
-              4 NON-NEGOTIABLE <span className="text-folio-goldInk">PRIVACY SHIELDS</span>
-            </h2>
-            <p className="text-sm sm:text-base text-folio-vaultMuted max-w-[54ch]">
-              We understand what is at stake. An unshielded listing leads to employee walkouts, landlord hold-ups, and franchisor friction.
+      {/* 2. Valuation Lens, 5-Step Listing Studio & Privacy Shields */}
+      <section id="valuation-and-listing" className="bg-stone-50 py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div className="lg:col-span-5">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+                Prepare the right story
+              </p>
+              <h2 className="font-heading mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight tracking-tight">
+                Start with a credible view of <span className="text-amber-600">value</span>
+              </h2>
+              <p className="mt-6 leading-relaxed text-slate-600">
+                The SDE resale valuation estimator gives you a grounded starting point for a conversation about price. It considers seller discretionary earnings alongside the operating details that can change how buyers view a business.
+              </p>
+
+              <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+                <p className="font-mono text-xs uppercase tracking-widest text-slate-500">
+                  Valuation lens
+                </p>
+                <div className="mt-5 flex flex-col divide-y divide-slate-200">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-4">
+                    <span className="text-slate-700">Normalized SDE and add-backs</span>
+                    <span className="font-mono text-xs text-amber-700">EARNINGS</span>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-4">
+                    <span className="text-slate-700">Lease term and occupancy cost</span>
+                    <span className="font-mono text-xs text-amber-700">LOCATION</span>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-4">
+                    <span className="text-slate-700">Franchise term and transfer requirements</span>
+                    <span className="font-mono text-xs text-amber-700">SYSTEM</span>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-4">
+                    <span className="text-slate-700">Staff stability and owner dependence</span>
+                    <span className="font-mono text-xs text-amber-700">OPERATIONS</span>
+                  </div>
+                </div>
+                <p className="mt-6 border-t border-slate-200 pt-5 text-sm leading-relaxed text-slate-500">
+                  An estimator is a planning tool, not an appraisal or guarantee of sale price. Final value depends on buyer diligence, deal structure and market conditions.
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 lg:pt-3">
+              <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                <div className="relative">
+                  <img
+                    src="/assets/images/hero-sellers-studio.jpg"
+                    alt="Thoughtfully arranged office table for preparing a business sale"
+                    className="h-56 sm:h-72 w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
+                  <p className="absolute bottom-5 left-6 font-mono text-xs uppercase tracking-widest text-amber-300">
+                    Seller Listing Studio
+                  </p>
+                </div>
+
+                <div className="p-6 sm:p-9">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                      <h3 className="font-heading text-2xl sm:text-3xl font-semibold">
+                        A five-step listing, built with care
+                      </h3>
+                      <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
+                        Move from initial business details to a market-ready blind teaser, with control over what gets shared and when.
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-mono text-xs uppercase tracking-widest text-amber-700">
+                      01 — 05
+                    </span>
+                  </div>
+
+                  <ol className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+                    <li className="flex gap-4 border-t border-slate-200 pt-4">
+                      <span className="font-mono text-sm text-amber-600">01</span>
+                      <div>
+                        <p className="font-semibold">Business profile</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                          Outline units, sector, tenure and operating model.
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex gap-4 border-t border-slate-200 pt-4">
+                      <span className="font-mono text-sm text-amber-600">02</span>
+                      <div>
+                        <p className="font-semibold">Financial picture</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                          Organize earnings, add-backs and supporting records.
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex gap-4 border-t border-slate-200 pt-4">
+                      <span className="font-mono text-sm text-amber-600">03</span>
+                      <div>
+                        <p className="font-semibold">Value and positioning</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                          Review valuation context and buyer-facing strengths.
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex gap-4 border-t border-slate-200 pt-4">
+                      <span className="font-mono text-sm text-amber-600">04</span>
+                      <div>
+                        <p className="font-semibold">Privacy review</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                          Remove details that could identify your location or brand.
+                        </p>
+                      </div>
+                    </li>
+                    <li className="flex gap-4 border-t border-slate-200 pt-4 sm:col-span-2">
+                      <span className="font-mono text-sm text-amber-600">05</span>
+                      <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <p className="font-semibold">Final approval</p>
+                          <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                            Confirm the blind teaser before qualified buyers can see it.
+                          </p>
+                        </div>
+                        <Link
+                          href="/seller/create"
+                          className="rh-press inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shrink-0"
+                        >
+                          <span>Launch Studio</span>
+                          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path d="M5 12h14m-6-6l6 6-6 6" />
+                          </svg>
+                        </Link>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <article className="rounded-3xl bg-slate-950 p-6 sm:p-7 text-white">
+                  <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
+                    Privacy shields
+                  </p>
+                  <h3 className="font-heading mt-3 text-xl font-semibold">
+                    Four details stay protected
+                  </h3>
+                  <ul className="mt-5 flex flex-col gap-3 text-sm text-slate-300">
+                    <li className="flex gap-3">
+                      <span className="font-mono text-amber-300">01</span>
+                      <span>No franchise brand marks or identifying logos.</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="font-mono text-amber-300">02</span>
+                      <span>No street address, unit number or exact coordinates.</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="font-mono text-amber-300">03</span>
+                      <span>No seller, staff or customer identities.</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="font-mono text-amber-300">04</span>
+                      <span>No detailed financials before verification and NDA.</span>
+                    </li>
+                  </ul>
+                </article>
+
+                <div className="flex flex-col justify-between rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-stone-50 p-6 sm:p-7">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-widest text-amber-800">
+                      Access by design
+                    </p>
+                    <h3 className="font-heading mt-3 text-xl font-semibold">
+                      Disclosure happens in stages
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                      Public-facing materials stay intentionally broad. More sensitive records are reserved for verified buyers who have completed the required NDA steps.
+                    </p>
+                  </div>
+                  <Link
+                    href="/resources#nda-terms"
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-800 hover:text-amber-950"
+                  >
+                    <span>Review confidentiality standards</span>
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M5 12h14m-6-6l6 6-6 6" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. 90-Day Exit Roadmap + Purchase Offers Console */}
+      <section id="exit-roadmap" className="border-y border-slate-200 bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+                From preparation to offer
+              </p>
+              <h2 className="font-heading mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight tracking-tight">
+                A structured 90-day <span className="text-amber-600">exit roadmap</span>
+              </h2>
+            </div>
+            <p className="lg:col-span-5 leading-relaxed text-slate-600">
+              A practical sequence to prepare your business, engage qualified interest and keep a potential transaction moving. Timing varies with diligence, financing and franchisor approvals.
             </p>
           </div>
 
-          <ScrollReveal direction="up">
-            <div className="bg-folio-vaultSurface/80 rounded-md border border-folio-vaultRule grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-folio-vaultRule overflow-hidden shadow-lg">
-              <div className="p-6 hover:bg-white/[0.03] transition-colors">
-                <Lock className="w-5 h-5 text-folio-goldInk mb-4" />
-                <h3 className="font-display font-bold text-base text-white uppercase tracking-tight mb-2">
-                  Blind Geographical Teasers
-                </h3>
-                <p className="text-sm text-folio-vaultMuted leading-relaxed">
-                  Listings are cataloged only by broader metro regions (e.g., &quot;North Denver Metro, CO&quot;) with zero address or unit numbers visible publicly.
-                </p>
-              </div>
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 flex flex-col gap-4">
+              <article className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-widest text-amber-700">
+                    Days 01–30
+                  </p>
+                  <p className="font-heading mt-2 text-xl font-semibold">Prepare</p>
+                </div>
+                <div className="border-t border-slate-200 pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                  <p className="font-semibold">Build a solid foundation</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Review SDE and supporting records, identify diligence gaps, assemble your operating story and approve a carefully redacted blind teaser.
+                  </p>
+                </div>
+              </article>
 
-              <div className="p-6 hover:bg-white/[0.03] transition-colors">
-                <ShieldAlert className="w-5 h-5 text-folio-clearanceInk mb-4" />
-                <h3 className="font-display font-bold text-base text-white uppercase tracking-tight mb-2">
-                  Mandatory Legal NDAs
-                </h3>
-                <p className="text-sm text-folio-vaultMuted leading-relaxed">
-                  Every prospective buyer must sign a binding NDA with severe liquidated damages before viewing store brand identity or financials.
-                </p>
-              </div>
+              <article className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-widest text-amber-700">
+                    Days 31–60
+                  </p>
+                  <p className="font-heading mt-2 text-xl font-semibold">Qualify</p>
+                </div>
+                <div className="border-t border-slate-200 pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                  <p className="font-semibold">Protect your time and information</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Review buyer fit, verify readiness, coordinate NDA execution and decide which information is appropriate to release into the data room.
+                  </p>
+                </div>
+              </article>
 
-              <div className="p-6 hover:bg-white/[0.03] transition-colors">
-                <FileSpreadsheet className="w-5 h-5 text-folio-goldInk mb-4" />
-                <h3 className="font-display font-bold text-base text-white uppercase tracking-tight mb-2">
-                  Redacted Due Diligence
-                </h3>
-                <p className="text-sm text-folio-vaultMuted leading-relaxed">
-                  Employee names and sensitive vendor account numbers are redacted in all P&amp;Ls and tax schedules until an executed LOI is delivered.
-                </p>
-              </div>
-
-              <div className="p-6 hover:bg-white/[0.03] transition-colors">
-                <Building className="w-5 h-5 text-folio-clearanceInk mb-4" />
-                <h3 className="font-display font-bold text-base text-white uppercase tracking-tight mb-2">
-                  Zero Landlord Notification
-                </h3>
-                <p className="text-sm text-folio-vaultMuted leading-relaxed">
-                  Commercial landlords are only engaged at the lease assignment stage after full buyer approval and franchisor certification.
-                </p>
-              </div>
+              <article className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-4 rounded-3xl border border-slate-200 bg-stone-50 p-6 sm:p-7">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-widest text-amber-700">
+                    Days 61–90
+                  </p>
+                  <p className="font-heading mt-2 text-xl font-semibold">Negotiate</p>
+                </div>
+                <div className="border-t border-slate-200 pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                  <p className="font-semibold">Compare terms and plan next steps</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Assess offers, negotiate key terms, coordinate LOI diligence and map out financing, lease and franchisor transfer requirements.
+                  </p>
+                </div>
+              </article>
             </div>
-          </ScrollReveal>
+
+            <aside className="lg:col-span-5 rounded-3xl bg-slate-950 p-7 sm:p-9 text-white shadow-xl shadow-slate-900/15 flex flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
+                      Purchase offers and LOI console
+                    </p>
+                    <h3 className="font-heading mt-3 text-2xl font-semibold">
+                      Compare the whole deal
+                    </h3>
+                  </div>
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-amber-300">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                    </svg>
+                  </span>
+                </div>
+
+                <p className="mt-4 leading-relaxed text-slate-300">
+                  A headline number is only part of an offer. Keep buyer proposals and LOI details organized to make differences easier to review.
+                </p>
+
+                <div className="mt-7 flex flex-col divide-y divide-white/10">
+                  <div className="flex items-start justify-between gap-4 py-4">
+                    <span className="text-sm text-slate-300">Purchase price and structure</span>
+                    <span className="font-mono text-xs text-amber-300">TERMS</span>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 py-4">
+                    <span className="text-sm text-slate-300">Financing, deposit and contingencies</span>
+                    <span className="font-mono text-xs text-amber-300">CAPITAL</span>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 py-4">
+                    <span className="text-sm text-slate-300">Diligence dates and exclusivity period</span>
+                    <span className="font-mono text-xs text-amber-300">TIMING</span>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 pt-4">
+                    <span className="text-sm text-slate-300">Lease, training and franchisor approval</span>
+                    <span className="font-mono text-xs text-amber-300">TRANSFER</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 border-t border-white/10 pt-5 space-y-4">
+                <Link
+                  href="/seller/offers"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                >
+                  <span>Open Purchase Offers &amp; LOI Console</span>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
+                </Link>
+                <p className="text-sm leading-relaxed text-slate-400">
+                  ResaleHub helps keep the process organized. Consult your legal, tax and financial advisors before accepting an offer or signing an LOI.
+                </p>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
-      {/* 4. Seller Process Timeline */}
-      <section
-        id="timeline"
-        className="scroll-mt-20 py-14 md:py-20 bg-folio-bone"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 md:space-y-16">
-          <div>
-            <div className="mb-8 pb-4 border-b border-folio-rule">
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-folio-ink uppercase tracking-[-0.02em]">
-                THE 60-DAY SELLER <span className="text-folio-clearance">ROADMAP</span>
+      {/* 4. Seller Questions FAQ + Bottom CTA */}
+      <section id="seller-faq" className="bg-stone-50 py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-700">
+                Seller questions
+              </p>
+              <h2 className="font-heading mt-4 text-3xl sm:text-4xl font-semibold leading-tight tracking-tight">
+                A more informed <span className="text-amber-600">first step</span>
               </h2>
+              <p className="mt-5 leading-relaxed text-slate-600">
+                Selling a franchise is a significant decision. Start with the questions owners ask when weighing a confidential sale.
+              </p>
             </div>
 
-            <ScrollReveal direction="up">
-              <div className="bg-atrium-card rounded-md border border-folio-rule grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-folio-rule overflow-hidden shadow-sm">
-                {timelineSteps.map((s, idx) => (
-                  <div key={idx} className="p-6 flex flex-col justify-between hover:bg-folio-bone transition-colors">
-                    <div>
-                      <span className="inline-block px-2.5 py-0.5 rounded-sm text-xs font-mono font-bold uppercase tracking-wider bg-folio-vault text-folio-goldInk border border-folio-goldBorder/35 mb-4">
-                        {s.phase}
-                      </span>
-                      <h3 className="font-display font-bold text-base text-folio-ink uppercase tracking-tight mb-2">
-                        {s.title}
-                      </h3>
-                      <p className="text-sm text-folio-inkSoft leading-relaxed">
-                        {s.desc}
-                      </p>
-                    </div>
-                    <div className="mt-6 pt-4 border-t border-folio-ruleMuted flex items-center gap-1.5 text-xs font-bold text-folio-clearance">
-                      <Clock className="w-3.5 h-3.5 shrink-0" />
-                      <span>On-schedule execution</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollReveal>
+            <div className="lg:col-span-8 flex flex-col divide-y divide-slate-200 border-y border-slate-200">
+              {SELLER_FAQS.map((faq, idx) => (
+                <details key={faq.q} className="rh-faq group py-6" open={idx === 0}>
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-6">
+                    <span className="font-heading text-lg font-medium text-slate-900">
+                      {faq.q}
+                    </span>
+                    <svg
+                      className="rh-faq-icon mt-1 h-5 w-5 shrink-0 text-amber-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </summary>
+                  <p className="mt-4 max-w-2xl leading-relaxed text-slate-600">{faq.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
 
-          <ScrollReveal direction="up">
-            <div className="relative rounded-md bg-folio-vault text-white p-6 sm:p-10 lg:p-12 overflow-hidden border border-folio-goldBorder/35 shadow-xl">
-              <img
-                src="/assets/images/hero-boardroom-default.jpg"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-[#07112A]/85 pointer-events-none" />
-              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="max-w-xl">
-                  <h3 className="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-[-0.02em] text-white">
-                    READY TO BUILD YOUR{' '}
-                    <span className="text-folio-goldInk">BLIND LISTING?</span>
-                  </h3>
-                  <p className="mt-2.5 text-sm text-folio-vaultMuted leading-relaxed">
-                    Our 5-step Seller Listing Studio guides you through financial recasting, territory polygon definition, and instant blind teaser generation.
-                  </p>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-                  <Link
-                    href="/seller/create"
-                    className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-[0.09em] transition-all shadow-md"
-                  >
-                    <span>LAUNCH SELLER LISTING STUDIO</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link
-                    href="/seller/offers"
-                    className="min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm border border-folio-vaultRule bg-folio-vaultSurface/80 hover:border-folio-goldInk text-white font-bold text-xs uppercase tracking-[0.09em] transition-colors"
-                  >
-                    REVIEW PURCHASE OFFERS (LOIS)
-                  </Link>
-                </div>
+          <div className="mt-14 overflow-hidden rounded-3xl bg-slate-950 px-6 py-10 sm:px-10 lg:px-14 lg:py-12 text-white">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">
+                  A private conversation, on your terms
+                </p>
+                <h3 className="font-heading mt-4 text-2xl sm:text-3xl font-semibold tracking-tight">
+                  Find out what a thoughtful exit could look like.
+                </h3>
+                <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">
+                  Request a confidential valuation conversation with the ResaleHub seller desk. No public listing is created by reaching out.
+                </p>
+              </div>
+              <div className="lg:col-span-4 lg:flex lg:justify-end">
+                <a
+                  href="mailto:advisor@resalehub.com?subject=Confidential%20franchise%20valuation"
+                  className="rh-press inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                >
+                  <span>Request a confidential valuation</span>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
+                </a>
               </div>
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
     </div>

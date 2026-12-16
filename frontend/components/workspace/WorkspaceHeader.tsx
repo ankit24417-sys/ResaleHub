@@ -149,28 +149,28 @@ export function WorkspaceAuthGuard({
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-[65vh] bg-folio-bone flex items-center justify-center px-4 py-14">
-        <div className="max-w-md w-full bg-folio-sheet rounded-md border border-folio-rule shadow-sm p-6 sm:p-8 text-center space-y-4">
-          <div className="w-11 h-11 rounded-sm bg-folio-vault text-folio-clearanceInk flex items-center justify-center mx-auto">
+      <div className="min-h-[65vh] bg-stone-50 flex items-center justify-center px-5 py-16">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-9 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-slate-950 text-amber-300 flex items-center justify-center mx-auto">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-display font-extrabold text-xl text-folio-ink uppercase tracking-tight">
+          <h2 className="font-heading font-semibold text-2xl text-slate-900 tracking-tight">
             Sign In Required
           </h2>
-          <p className="text-sm text-folio-inkSoft leading-relaxed">
-            Access to the <strong className="text-folio-ink">{portalName}</strong> requires an authenticated ResaleHub account.
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Access to the <strong className="text-slate-900">{portalName}</strong> requires an authenticated ResaleHub account.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href={`/login?redirect=${encodeURIComponent(loginRedirect)}`}
-              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+              className="rh-press min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors"
             >
               <span>Login to Continue</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/signup"
-              className="min-h-[42px] inline-flex items-center justify-center px-5 py-2.5 rounded-sm border border-folio-rule bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+              className="rh-press min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-slate-300 bg-white hover:border-slate-900 text-slate-900 font-semibold text-sm transition-colors"
             >
               Create Account
             </Link>
@@ -184,37 +184,37 @@ export function WorkspaceAuthGuard({
     const roleHome = getWorkspaceHomeForRole(user.role);
     const roleLabel = getWorkspaceLabelForRole(user.role);
     return (
-      <div className="min-h-[65vh] bg-folio-bone flex items-center justify-center px-4 py-14">
-        <div className="max-w-lg w-full bg-folio-sheet rounded-md border border-folio-rule shadow-sm p-6 sm:p-8 text-center space-y-4">
-          <div className="w-11 h-11 rounded-sm bg-folio-sealSoft text-folio-seal border border-folio-seal/25 flex items-center justify-center mx-auto">
+      <div className="min-h-[65vh] bg-stone-50 flex items-center justify-center px-5 py-16">
+        <div className="max-w-lg w-full bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-9 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-5 h-5" />
           </div>
-          <h2 className="font-display font-extrabold text-xl text-folio-ink uppercase tracking-tight">
+          <h2 className="font-heading font-semibold text-2xl text-slate-900 tracking-tight">
             Role Permission Notice
           </h2>
-          <p className="text-sm text-folio-inkSoft leading-relaxed">
-            You are signed in as <strong className="text-folio-ink">{user.name}</strong> (<span className="uppercase font-mono text-xs">{user.role}</span>). The{' '}
-            <strong className="text-folio-ink">{portalName}</strong> is scoped to{' '}
-            <span className="font-semibold text-folio-ink">{allowedRoles.join(' / ')}</span> accounts.
+          <p className="text-sm text-slate-600 leading-relaxed">
+            You are signed in as <strong className="text-slate-900">{user.name}</strong> (<span className="uppercase font-mono text-xs">{user.role}</span>). The{' '}
+            <strong className="text-slate-900">{portalName}</strong> is scoped to{' '}
+            <span className="font-semibold text-slate-900">{allowedRoles.join(' / ')}</span> accounts.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href={roleHome}
-              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+              className="rh-press min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors"
             >
               <span>Go to {roleLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href={
                 roleHome === '/#listings-grid'
-                  ? '/buyers#acquisition-calculator'
-                  : '/#listings-grid'
+                  ? '/buyers#buyer-tools'
+                  : '/#listings'
               }
-              className="min-h-[42px] inline-flex items-center justify-center px-5 py-2.5 rounded-sm border border-folio-rule bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+              className="rh-press min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-slate-300 bg-white hover:border-slate-900 text-slate-900 font-semibold text-sm transition-colors"
             >
               {roleHome === '/#listings-grid'
-                ? 'Acquisition ROI Calculator'
+                ? 'SBA & DSCR Calculator'
                 : 'Browse Blind Resales'}
             </Link>
           </div>

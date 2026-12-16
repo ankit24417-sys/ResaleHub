@@ -1,8 +1,31 @@
 import type { Metadata } from 'next';
+import { Sora, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { ShuffleMotionEffect } from '@/components/common/ShuffleMotionEffect';
+
+const sora = Sora({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-heading',
+  display: 'swap',
+});
+
+const instrumentSans = Instrument_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'ResaleHub | Institutional Franchise Resale Brokerage Platform',
@@ -24,9 +47,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="font-sans antialiased bg-atrium-mist text-folio-ink flex flex-col min-h-screen selection:bg-folio-clearance selection:text-white">
+    <html
+      lang="en"
+      className={`${sora.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="antialiased font-body bg-stone-50 text-slate-900 flex flex-col min-h-screen selection:bg-amber-500 selection:text-slate-950">
         <AuthProvider>
+          <ShuffleMotionEffect />
           <Navbar />
           <main className="flex-grow">{children}</main>
           <Footer />

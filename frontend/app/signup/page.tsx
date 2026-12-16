@@ -68,19 +68,19 @@ function SignUpFormContent() {
       maxWidthClass="max-w-[490px]"
     >
       {isAuthenticated && user && (
-        <div className="mb-5 p-4 rounded-sm bg-folio-clearanceSoft border border-folio-clearance/25 space-y-3">
+        <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-folio-clearance">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-800">
               Already Signed In
             </p>
-            <p className="text-xs text-folio-inkSoft mt-1">
-              Signed in as <strong className="text-folio-ink">{user.name}</strong> ({user.role}).
+            <p className="text-xs text-slate-600 mt-1">
+              Signed in as <strong className="text-slate-900">{user.name}</strong> ({user.role}).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               href={explicitRedirect || getWorkspaceHomeForRole(user.role)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors"
+              className="rh-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
             >
               <span>Open {getWorkspaceLabelForRole(user.role)}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -88,7 +88,7 @@ function SignUpFormContent() {
             <button
               type="button"
               onClick={() => logout()}
-              className="px-3.5 py-2 rounded-sm border border-folio-rule bg-white hover:bg-folio-stone text-folio-inkSoft font-bold text-xs uppercase tracking-wider transition-colors"
+              className="px-4 py-2 rounded-full border border-slate-300 bg-white hover:bg-stone-50 text-slate-700 font-semibold text-xs transition-colors"
             >
               Switch Account
             </button>
@@ -245,15 +245,15 @@ function SignUpFormContent() {
           </button>
         </div>
 
-        <div className="pt-4 border-t border-folio-ruleMuted flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-folio-inkMuted">Already have an account?</span>
+        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-medium text-slate-500">Already have an account?</span>
           <Link
             href={
               explicitRedirect
                 ? `/login?redirect=${encodeURIComponent(explicitRedirect)}`
                 : '/login'
             }
-            className="inline-flex items-center min-h-[38px] px-4 py-1.5 rounded-sm border border-folio-ink bg-white hover:bg-folio-stone text-folio-ink font-bold text-xs uppercase tracking-wider transition-colors"
+            className="rh-press inline-flex items-center min-h-[38px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-900 text-slate-900 font-semibold text-xs transition-colors"
           >
             Login
           </Link>
