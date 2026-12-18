@@ -208,6 +208,23 @@ export const getMe = async (req, res) => {
   });
 };
 
+export const getSession = async (req, res) => {
+  try {
+    const user = await verifyRequestSession(req);
+    return res.json({
+      success: true,
+      isAuthenticated: Boolean(user),
+      user: user ? formatUserResponse(user) : null,
+    });
+  } catch {
+    return res.json({
+      success: true,
+      isAuthenticated: false,
+      user: null,
+    });
+  }
+};
+
 export const updateLiquidity = async (req, res) => {
   try {
     const parsed = liquiditySchema.safeParse(req.body);

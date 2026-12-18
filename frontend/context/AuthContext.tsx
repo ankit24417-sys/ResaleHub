@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           localStorage.removeItem('resalehub_user');
         }
 
-        const res = await fetch(`${API_BASE}/auth/me`, {
+        const res = await fetch(`${API_BASE}/auth/session`, {
           method: 'GET',
           credentials: 'include',
           cache: 'no-store',
@@ -90,7 +90,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         if (res.ok) {
           const data = await res.json();
-          if (data?.success && data.user) {
+          if (data?.success && data.isAuthenticated && data.user) {
             setUser(data.user);
           } else {
             setUser(null);

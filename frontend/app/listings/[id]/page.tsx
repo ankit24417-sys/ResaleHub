@@ -109,6 +109,7 @@ export default function ListingDetailPage() {
   const [signingNda, setSigningNda] = useState(false);
   const [ndaError, setNdaError] = useState<string | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
+  const [clientHost, setClientHost] = useState('client-verified');
 
   // Proof of Funds Update Modal State
   const [proofModalOpen, setProofModalOpen] = useState(false);
@@ -174,6 +175,9 @@ export default function ListingDetailPage() {
   }, [isLoading, isAuthenticated, fetchListingData]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname) {
+      setClientHost(window.location.hostname);
+    }
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setProofModalOpen(false);
@@ -1071,7 +1075,7 @@ export default function ListingDetailPage() {
                       className="w-full min-h-[44px] px-3.5 py-2.5 rounded-sm border-2 border-folio-clearance/45 bg-folio-bone font-serif italic text-base text-folio-ink focus:border-folio-clearance focus-visible:outline-2 focus-visible:outline-folio-clearance focus-visible:outline-offset-2"
                     />
                     <span className="text-[11px] font-mono text-folio-inkMuted mt-1 block">
-                      Timestamp &amp; host binding enabled ({typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1'})
+                      Timestamp &amp; host binding enabled ({clientHost})
                     </span>
                   </div>
 

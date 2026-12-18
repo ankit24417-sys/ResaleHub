@@ -3,6 +3,7 @@ import {
   registerUser,
   loginUser,
   getMe,
+  getSession,
   updateLiquidity,
   logoutUser,
   requestPasswordReset,
@@ -17,6 +18,7 @@ router.post('/register', authLimiter, registerUser);
 router.post('/login', authLimiter, loginUser);
 router.post('/forgot-password', authLimiter, requestPasswordReset);
 router.post('/reset-password', authLimiter, resetPassword);
+router.get('/session', getSession);
 router.get('/me', protect, getMe);
 router.patch('/liquidity', protect, updateLiquidity);
 router.post('/logout', logoutUser);

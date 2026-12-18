@@ -84,9 +84,9 @@ const cspDirectives = [
   "object-src 'none'",
   "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : ''),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://images.unsplash.com",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin}`,
+  `connect-src 'self' ${apiOrigin}` + (process.env.NODE_ENV !== 'production' ? ' ws: wss:' : ''),
 ].join('; ');
 
 /** @type {import('next').NextConfig} */

@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   title: 'ResaleHub | Institutional Franchise Resale Brokerage Platform',
   description:
     'A high-trust, confidential Franchise Resale Brokerage Platform connecting qualified buyers, sellers, and corporate franchisors through structured Data Rooms and digital NDAs.',
+  other: {
+    'darkreader-lock': 'true',
+  },
   keywords: [
     'franchise resale',
     'buy a franchise',
@@ -49,9 +52,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${sora.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="antialiased font-body bg-stone-50 text-slate-900 flex flex-col min-h-screen selection:bg-amber-500 selection:text-slate-950">
+      <body
+        suppressHydrationWarning
+        className="antialiased font-body bg-stone-50 text-slate-900 flex flex-col min-h-screen selection:bg-amber-500 selection:text-slate-950"
+      >
         <AuthProvider>
           <ShuffleMotionEffect />
           <Navbar />
