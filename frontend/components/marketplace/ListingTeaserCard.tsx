@@ -29,7 +29,8 @@ interface ListingTeaserCardProps {
 
 export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
   const { isAuthenticated } = useAuth();
-  const isGated = listing.isGated || !isAuthenticated;
+  const isGated =
+    Boolean(listing.isGated) || !isAuthenticated || listing.askingPrice === null;
 
   const formatCurrency = (val: number | null | undefined) => {
     if (val === null || val === undefined) return '—';

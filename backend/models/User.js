@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 120,
     },
     email: {
       type: String,
@@ -14,11 +15,13 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      maxlength: 160,
     },
     password: {
       type: String,
       required: true,
       minlength: 6,
+      select: false,
     },
     role: {
       type: String,
@@ -28,45 +31,91 @@ const userSchema = new mongoose.Schema(
     company: {
       type: String,
       default: '',
+      trim: true,
+      maxlength: 160,
     },
     phone: {
       type: String,
       default: '',
+      trim: true,
+      maxlength: 40,
     },
     netWorth: {
       type: Number,
       default: 0,
+      min: 0,
+      max: 1_000_000_000,
     },
     liquidCapital: {
       type: Number,
       default: 0,
+      min: 0,
+      max: 1_000_000_000,
     },
     isVerified: {
       type: Boolean,
       default: false,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+    },
+    resetPasswordTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(_doc, ret) {
+        delete ret.password;
+        delete ret.resetPasswordTokenHash;
+        delete ret.resetPasswordExpiresAt;
+        delete ret.__v;
+        return ret;
+      },
+    },
+    toObject: {
+      transform(_doc, ret) {
+        delete ret.password;
+        delete ret.resetPasswordTokenHash;
+        delete ret.resetPasswordExpiresAt;
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 
-// Hash password prior to saving
-userSchema.pre('save', async function (next) {
+// Hash password prior to saving (Mongoose 9 async middleware — resolve without next callback)
+userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
-    return next();
+    return;
   }
-  const salt = await bcrypt.genSalt(10);
+  const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
-// Instance method to compare password
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password || typeof enteredPassword !== 'string') return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.models.User || mongoose.model('User', userSchema);
 
 export default User;
-

@@ -27,6 +27,15 @@ next-env.d.ts.bak
 *.key
 *.cert
 *.crt
+*.jks
+*.keystore
+!mobile/android/app/debug.keystore
+*.apk
+frontend/public/downloads/*.apk
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/.cxx/
+mobile/android/build/
 
 # ==============================================================================
 # Logs & Process Outputs
@@ -92,3 +101,5 @@ temp/
 # ==============================================================================
 .agent/
 .agents/hooks.json
+
+vulnerabilities.md    

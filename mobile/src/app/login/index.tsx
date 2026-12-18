@@ -14,12 +14,13 @@ import { useAuth } from '@/context/AuthContext';
 import { SitePage } from '@/components/SitePage';
 import { AuthCardShellMobile } from '@/components/AuthCardShellMobile';
 import { getWorkspaceHomeForRole, getWorkspaceLabelForRole } from '@/components/WebNavbar';
+import { sanitizeInternalRedirect } from '@/lib/redirect';
 import { COLORS, RADII } from '@/theme/theme';
 
 export default function LoginPage() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
-  const explicitRedirect =
-    redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : null;
+  const sanitizedRedirect = sanitizeInternalRedirect(redirect, '');
+  const explicitRedirect = sanitizedRedirect || null;
 
   const { user, isAuthenticated, login, logout } = useAuth();
   const [email, setEmail] = useState('');

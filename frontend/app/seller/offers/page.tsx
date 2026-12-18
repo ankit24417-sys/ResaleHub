@@ -32,7 +32,7 @@ interface OfferItem {
 type OfferFilter = 'all' | 'pending' | 'accepted' | 'rejected';
 
 export default function SellerOffersPage() {
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const [offers, setOffers] = useState<OfferItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export default function SellerOffersPage() {
 
   useEffect(() => {
     const fetchOffers = async () => {
-      if (!token || !user || !['seller', 'admin'].includes(user.role)) {
+      if (!isAuthenticated || !user || !['seller', 'admin'].includes(user.role)) {
         setLoading(false);
         return;
       }
@@ -49,7 +49,8 @@ export default function SellerOffersPage() {
         setLoading(true);
         setError(null);
         const res = await fetch('/api/offers/seller', {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          cache: 'no-store',
         });
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -68,15 +69,15 @@ export default function SellerOffersPage() {
     if (!isLoading) {
       fetchOffers();
     }
-  }, [token, user, isLoading]);
+  }, [isAuthenticated, user, isLoading]);
 
   const handleUpdateStatus = async (id: string, newStatus: 'accepted' | 'rejected') => {
     try {
       const res = await fetch(`/api/offers/${id}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status: newStatus }),
       });

@@ -3,18 +3,23 @@ import mongoose from 'mongoose';
 import PDFDocument from 'pdfkit';
 import NdaAgreement from '../models/NdaAgreement.js';
 import Listing from '../models/Listing.js';
+import User from '../models/User.js';
+import { ndaSignSchema, formatZodError } from '../utils/validation.js';
+import { findValidNda, hashNdaAccessToken } from '../utils/ndaService.js';
+import { getTrustedClientIp, recordAuditEvent } from '../utils/auditLogger.js';
 
 export const signNda = async (req, res) => {
   try {
-    const { listingId, signature, fullName, company, phone } = req.body;
-    const userId = req.user._id;
-
-    if (!listingId || !signature || !fullName) {
+    const parsed = ndaSignSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Listing ID, full legal name, and signature are required to execute the NDA.',
+        message: formatZodError(parsed.error),
       });
     }
+
+    const { listingId, signature, fullName, company, phone, confirmPassword } = parsed.data;
+    const userId = req.user._id;
 
     if (!mongoose.Types.ObjectId.isValid(listingId)) {
       return res.status(404).json({
@@ -23,30 +28,87 @@ export const signNda = async (req, res) => {
       });
     }
 
-    const listingExists = await Listing.exists({ _id: listingId });
-    if (!listingExists) {
+    const listing = await Listing.findById(listingId).select('seller status publicTitle');
+    if (!listing || (listing.status === 'pending_review' && req.user.role !== 'admin')) {
       return res.status(404).json({
         success: false,
         message: 'Target franchise listing not found.',
       });
     }
 
-    const ipAddress =
-      req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
-    const accessToken = crypto.randomBytes(32).toString('hex');
-    const signedAt = new Date();
+    if (listing.seller && listing.seller.toString() === userId.toString()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Listing owners already have direct access and cannot sign a buyer NDA.',
+      });
+    }
 
-    let agreement = await NdaAgreement.findOne({
+    if (confirmPassword !== undefined) {
+      const userWithPw = await User.findById(userId).select('+password');
+      if (!userWithPw || !(await userWithPw.matchPassword(confirmPassword))) {
+        return res.status(401).json({
+          success: false,
+          message: 'Password confirmation failed prior to NDA execution.',
+        });
+      }
+    }
+
+    const existing = await NdaAgreement.findOne({
       buyer: userId,
       listing: listingId,
     });
 
-    if (agreement) {
-      agreement.status = 'active';
-      agreement.signature = signature;
-      agreement.signedAt = signedAt;
-      agreement.accessToken = accessToken;
-      await agreement.save();
+    if (existing) {
+      const now = new Date();
+      const isExpired =
+        existing.status === 'expired' ||
+        (existing.expiresAt && new Date(existing.expiresAt) <= now);
+
+      if (existing.status === 'revoked') {
+        await recordAuditEvent({
+          req,
+          action: 'nda.self_reactivate_blocked',
+          targetType: 'nda',
+          targetId: existing._id,
+          metadata: { listingId, reason: 'revoked' },
+        });
+        return res.status(403).json({
+          success: false,
+          message:
+            'Your NDA access for this listing was revoked by an administrator. Reinstatement requires admin approval.',
+        });
+      }
+
+      if (isExpired) {
+        if (existing.status !== 'expired') {
+          await NdaAgreement.updateOne({ _id: existing._id }, { $set: { status: 'expired' } });
+        }
+        return res.status(403).json({
+          success: false,
+          message:
+            'Your prior NDA agreement has expired. Please contact support or an administrator for renewal.',
+        });
+      }
+    }
+
+    const ipAddress = getTrustedClientIp(req);
+    const rawAccessToken = crypto.randomBytes(32).toString('hex');
+    const accessTokenHash = hashNdaAccessToken(rawAccessToken);
+    const signedAt = new Date();
+    const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+
+    let agreement;
+    if (existing) {
+      existing.signature = signature;
+      existing.buyerName = fullName;
+      existing.company = company || req.user.company || '';
+      existing.buyerPhone = phone || req.user.phone || '';
+      existing.ipAddress = ipAddress;
+      existing.signedAt = signedAt;
+      existing.expiresAt = expiresAt;
+      existing.accessTokenHash = accessTokenHash;
+      await existing.save();
+      agreement = existing;
     } else {
       agreement = await NdaAgreement.create({
         buyer: userId,
@@ -58,20 +120,30 @@ export const signNda = async (req, res) => {
         signature,
         ipAddress,
         signedAt,
-        accessToken,
+        expiresAt,
+        accessTokenHash,
         status: 'active',
       });
     }
 
+    await recordAuditEvent({
+      req,
+      action: 'nda.signed',
+      targetType: 'nda',
+      targetId: agreement._id,
+      metadata: { listingId, termsVersion: agreement.termsVersion },
+    });
+
     return res.status(201).json({
       success: true,
       message: 'Non-Disclosure Agreement executed successfully. Virtual Data Room unlocked.',
-      accessToken,
+      accessToken: rawAccessToken,
       signedAt: agreement.signedAt,
+      expiresAt: agreement.expiresAt,
       downloadUrl: `/api/nda/download/${listingId}`,
     });
   } catch (error) {
-    console.error('Error signing NDA:', error);
+    console.error('Error signing NDA:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to process NDA execution.',
@@ -96,26 +168,23 @@ export const checkNdaStatus = async (req, res) => {
       return res.json({ success: true, hasSigned: true, roleBypass: true });
     }
 
-    const agreement = await NdaAgreement.findOne({
-      buyer: userId,
-      listing: listingId,
-      status: 'active',
-    });
+    const ndaCheck = await findValidNda({ buyerId: userId, listingId });
 
     return res.json({
       success: true,
-      hasSigned: !!agreement,
-      agreement: agreement
+      hasSigned: ndaCheck.valid,
+      ndaStatus: ndaCheck.reason,
+      agreement: ndaCheck.valid
         ? {
-            signedAt: agreement.signedAt,
-            accessToken: agreement.accessToken,
-            termsVersion: agreement.termsVersion,
+            signedAt: ndaCheck.agreement.signedAt,
+            expiresAt: ndaCheck.agreement.expiresAt,
+            termsVersion: ndaCheck.agreement.termsVersion,
             downloadUrl: `/api/nda/download/${listingId}`,
           }
         : null,
     });
   } catch (error) {
-    console.error('Error checking NDA status:', error);
+    console.error('Error checking NDA status:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to check NDA status.',
@@ -132,28 +201,32 @@ export const downloadNdaPdf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Listing not found.' });
     }
 
-    const agreement = await NdaAgreement.findOne({
-      buyer: userId,
-      listing: listingId,
-      status: 'active',
+    const ndaCheck = await findValidNda({
+      buyerId: userId,
+      listingId,
+      includeHash: true,
     });
 
-    if (!agreement && req.user.role !== 'admin') {
+    if (!ndaCheck.valid && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
-        message: 'No active NDA found for this listing. Please sign the agreement first.',
+        message: 'No active, non-expired NDA found for this listing.',
       });
     }
 
-    const listing = await Listing.findById(listingId);
+    const agreement = ndaCheck.agreement;
+    const listing = await Listing.findById(listingId).select('publicTitle');
 
     const title = listing ? listing.publicTitle : 'Confidential Franchise Resale';
     const signerName = agreement ? agreement.buyerName : req.user.name;
     const signerEmail = agreement ? agreement.buyerEmail : req.user.email;
-    const signerCompany = agreement ? (agreement.company || 'Private Investor') : 'Private Investor';
-    const signedDate = agreement ? new Date(agreement.signedAt).toUTCString() : new Date().toUTCString();
-    const token = agreement ? agreement.accessToken : 'AUDIT_TOKEN_VERIFIED';
-    const ip = agreement ? agreement.ipAddress : '127.0.0.1';
+    const signerCompany = agreement ? agreement.company || 'Private Investor' : 'Private Investor';
+    const signedDate = agreement
+      ? new Date(agreement.signedAt).toUTCString()
+      : new Date().toUTCString();
+    const certRef = agreement?.accessTokenHash
+      ? agreement.accessTokenHash.slice(0, 12).toUpperCase()
+      : 'ADMIN-AUDIT';
 
     const doc = new PDFDocument({ margin: 45, size: 'A4' });
 
@@ -181,18 +254,20 @@ export const downloadNdaPdf = async (req, res) => {
       .fillColor('#0f172a')
       .fontSize(14)
       .font('Helvetica-Bold')
-      .text('CONFIDENTIAL DIGITAL NON-DISCLOSURE & NON-CIRCUMVENTION AGREEMENT', { align: 'center' })
+      .text('CONFIDENTIAL DIGITAL NON-DISCLOSURE & NON-CIRCUMVENTION AGREEMENT', {
+        align: 'center',
+      })
       .moveDown(0.4)
       .fontSize(9)
       .font('Helvetica')
       .fillColor('#64748b')
-      .text('Governed under Form NDA-2026-FRANCHISE • Standard Brokerage Terms v2.4', { align: 'center' });
+      .text('Governed under Form NDA-2026-FRANCHISE • Standard Brokerage Terms v2.4', {
+        align: 'center',
+      });
 
     doc.moveDown(1.2);
     const boxTop = doc.y;
-    doc
-      .rect(45, boxTop, 505, 75)
-      .fillAndStroke('#f8fafc', '#cbd5e1');
+    doc.rect(45, boxTop, 505, 75).fillAndStroke('#f8fafc', '#cbd5e1');
 
     doc
       .fontSize(9)
@@ -210,9 +285,9 @@ export const downloadNdaPdf = async (req, res) => {
       .font('Helvetica')
       .text(`${signedDate}`, 130, boxTop + 40)
       .font('Helvetica-Bold')
-      .text('Digital Fingerprint:', 55, boxTop + 55)
+      .text('Audit Reference:', 55, boxTop + 55)
       .font('Helvetica')
-      .text(`IP: ${ip} | Token: ${token.slice(0, 24)}...`, 130, boxTop + 55);
+      .text(`Cert Ref: ${certRef} | Spec: v2.4`, 130, boxTop + 55);
 
     doc.y = boxTop + 90;
 
@@ -259,37 +334,31 @@ export const downloadNdaPdf = async (req, res) => {
       .font('Helvetica-Bold')
       .fontSize(10)
       .fillColor('#0f172a')
-      .text('4. Liquidated Damages & Enforcement')
+      .text('4. Liquidated Damages & Remedies')
       .font('Helvetica')
       .fontSize(8.5)
       .fillColor('#334155')
       .text(
-        'In the event of an unauthorized disclosure or intentional circumvention that compromises the franchise business operations, the violating party shall be liable for liquidated damages of up to $100,000 USD plus reasonable attorney fees and transaction broker commissions.'
+        'Unauthorized breach resulting in operational disruption, store employee solicitation, or commercial lease conflict shall entitle the Seller and ResaleHub to immediate injunctive relief plus liquidated damages of up to $100,000 per violation alongside attorney fees.'
       )
-      .moveDown(1.2);
-
-    const sigBoxTop = doc.y;
-    doc
-      .rect(45, sigBoxTop, 505, 60)
-      .fillAndStroke('#ecfdf5', '#10b981');
+      .moveDown(1.5);
 
     doc
-      .fontSize(9)
       .font('Helvetica-Bold')
+      .fontSize(9.5)
       .fillColor('#064e3b')
-      .text('ELECTRONIC SIGNATURE CERTIFICATION', 55, sigBoxTop + 10)
-      .font('Times-Italic')
-      .fontSize(14)
-      .fillColor('#0f172a')
-      .text(`/s/ ${agreement ? agreement.signature : signerName}`, 55, sigBoxTop + 26)
+      .text(`DIGITALLY EXECUTED BY: ${agreement ? agreement.signature : signerName}`)
       .font('Helvetica')
-      .fontSize(8)
-      .fillColor('#059669')
-      .text(`Digitally stamped & verified by ResaleHub Security Engine on ${signedDate}`, 55, sigBoxTop + 45);
+      .fontSize(8.5)
+      .fillColor('#64748b')
+      .text(`Recorded Agreement Timestamp: ${signedDate}`);
 
     doc.end();
-  } catch (err) {
-    console.error('Error generating NDA PDF:', err);
-    res.status(500).json({ success: false, message: 'Failed to generate PDF document.' });
+  } catch (error) {
+    console.error('Error generating NDA PDF:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to generate executed NDA document.',
+    });
   }
 };

@@ -8,6 +8,7 @@ export const USER_STORAGE_KEY = 'resalehub_user';
 
 function resolveApiBaseUrl(): string {
   const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
+  const isRelease = typeof __DEV__ !== 'undefined' && !__DEV__;
   const metroHost = Constants.expoConfig?.hostUri?.split(':')[0];
 
   if (configured) {
@@ -18,10 +19,17 @@ function resolveApiBaseUrl(): string {
     if (normalized.startsWith('https://')) {
       return normalized;
     }
+    if (isRelease) {
+      throw new Error('EXPO_PUBLIC_API_URL must use https:// in release builds.');
+    }
     if (metroHost && (normalized.includes('localhost') || normalized.includes('127.0.0.1'))) {
       return `http://${metroHost}:5000/api`;
     }
     return normalized;
+  }
+
+  if (isRelease) {
+    throw new Error('EXPO_PUBLIC_API_URL must be configured with https:// in release builds.');
   }
 
   if (metroHost) {
@@ -36,7 +44,20 @@ export const ASSET_BASE_URL = API_BASE_URL.replace(/\/api$/, '');
 export function resolveAssetUrl(rawPath?: string): string | null {
   if (!rawPath) return null;
   if (rawPath.startsWith('http://') || rawPath.startsWith('https://')) {
-    return rawPath;
+    try {
+      const parsed = new URL(rawPath);
+      const isRelease = typeof __DEV__ !== 'undefined' && !__DEV__;
+      if (isRelease && parsed.protocol !== 'https:') {
+        return null;
+      }
+      const assetOrigin = new URL(ASSET_BASE_URL).origin;
+      if (parsed.origin === assetOrigin || parsed.hostname === 'images.unsplash.com') {
+        return parsed.toString();
+      }
+      return null;
+    } catch {
+      return null;
+    }
   }
   const normalized = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
   return `${ASSET_BASE_URL}${normalized}`;
@@ -67,6 +88,7 @@ export async function apiFetch<T>(
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
+  headers.set('x-client-type', 'mobile');
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }

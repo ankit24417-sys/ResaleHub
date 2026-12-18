@@ -14,25 +14,24 @@ import { UserRole } from '@/types';
 import { SitePage } from '@/components/SitePage';
 import { AuthCardShellMobile } from '@/components/AuthCardShellMobile';
 import { getWorkspaceHomeForRole, getWorkspaceLabelForRole } from '@/components/WebNavbar';
+import { sanitizeInternalRedirect } from '@/lib/redirect';
 import { COLORS, RADII } from '@/theme/theme';
 
-const ROLE_OPTIONS: { id: 'buyer' | 'seller' | 'franchisor' | 'consultant'; label: string }[] = [
+const ROLE_OPTIONS: { id: 'buyer' | 'seller'; label: string }[] = [
   { id: 'buyer', label: 'Prospective Buyer' },
   { id: 'seller', label: 'Franchise Seller' },
-  { id: 'franchisor', label: 'Franchisor Admin' },
-  { id: 'consultant', label: 'M&A Broker / Advisor' },
 ];
 
 export default function SignUpPage() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
-  const explicitRedirect =
-    redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : null;
+  const sanitizedRedirect = sanitizeInternalRedirect(redirect, '');
+  const explicitRedirect = sanitizedRedirect || null;
 
   const { user, isAuthenticated, register, logout } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'buyer' | 'seller' | 'franchisor' | 'consultant'>('buyer');
+  const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const [company, setCompany] = useState('');
   const [liquidCapital, setLiquidCapital] = useState('250000');
   const [netWorth, setNetWorth] = useState('1000000');
@@ -125,7 +124,7 @@ export default function SignUpPage() {
             <TextInput
               value={password}
               onChangeText={setPassword}
-              placeholder="Create a password (min 6 characters)"
+              placeholder="Min 12 chars (upper, lower, number, symbol)"
               placeholderTextColor={COLORS.inkMuted}
               secureTextEntry
               style={styles.input}

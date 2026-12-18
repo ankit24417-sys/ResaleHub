@@ -138,7 +138,7 @@ const listingSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['active', 'under_contract', 'sold'],
+      enum: ['pending_review', 'active', 'under_contract', 'sold'],
       default: 'active',
     },
     teaserSummary: {

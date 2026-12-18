@@ -84,15 +84,18 @@ export interface Listing {
 }
 
 export interface QualificationCheck {
-  requiredLiquidCapital: number;
+  requiredLiquidCapital?: number | null;
   userLiquidCapital: number;
   isQualifiedBuyer: boolean;
+  isAccountVerified?: boolean;
   thresholdPercentage: number;
+  ndaGated?: boolean;
 }
 
 export interface NdaAgreementInfo {
   signedAt: string;
-  accessToken: string;
+  expiresAt?: string;
+  accessToken?: string;
   termsVersion?: string;
   downloadUrl?: string;
 }

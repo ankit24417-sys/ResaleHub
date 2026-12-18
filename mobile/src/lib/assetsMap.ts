@@ -42,9 +42,6 @@ export function resolveMobileImageSource(
     if (matchingKey) {
       return LOCAL_ASSETS[matchingKey];
     }
-    if (cleanPath.startsWith('http://') || cleanPath.startsWith('https://')) {
-      return { uri: rawPath };
-    }
     const resolvedRemote = resolveAssetUrl(rawPath);
     if (resolvedRemote) {
       return { uri: resolvedRemote };

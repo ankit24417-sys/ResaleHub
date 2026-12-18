@@ -74,7 +74,7 @@ function buildGeoJsonPolygonFromCenter(
 
 export default function SellerCreatePage() {
   const router = useRouter();
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -276,9 +276,9 @@ export default function SellerCreatePage() {
     try {
       const res = await fetch('/api/listings', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });

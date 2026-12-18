@@ -50,7 +50,7 @@ const STAGES = [
 type StageFilter = 'all' | 'In Review' | 'Approved';
 
 export default function FranchisorDashboardPage() {
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const [candidates, setCandidates] = useState<TransferCandidate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export default function FranchisorDashboardPage() {
 
   useEffect(() => {
     const fetchTransfers = async () => {
-      if (!token || !user || !['franchisor', 'admin'].includes(user.role)) {
+      if (!isAuthenticated || !user || !['franchisor', 'admin'].includes(user.role)) {
         setLoading(false);
         return;
       }
@@ -67,7 +67,8 @@ export default function FranchisorDashboardPage() {
         setLoading(true);
         setError(null);
         const res = await fetch('/api/transfers', {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          cache: 'no-store',
         });
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -86,15 +87,13 @@ export default function FranchisorDashboardPage() {
     if (!isLoading) {
       fetchTransfers();
     }
-  }, [token, user, isLoading]);
+  }, [isAuthenticated, user, isLoading]);
 
   const handleAdvanceStage = async (id: string) => {
     try {
       const res = await fetch(`/api/transfers/${id}/advance`, {
         method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (!res.ok) {

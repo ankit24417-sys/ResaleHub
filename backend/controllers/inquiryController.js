@@ -1,36 +1,47 @@
 import mongoose from 'mongoose';
 import Inquiry from '../models/Inquiry.js';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  inquiryDemoSchema,
+  inquiryAdvisorSchema,
+  formatZodError,
+} from '../utils/validation.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
 
 export const submitFranchisorDemo = async (req, res) => {
   try {
-    const { name, corporateEmail, franchiseBrand, unitCount = '', phone = '', notes = '' } = req.body;
-
-    if (!name || !corporateEmail || !franchiseBrand || !EMAIL_RE.test(corporateEmail)) {
+    const parsed = inquiryDemoSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Name, valid corporate email, and franchise brand name are required.',
+        message: formatZodError(parsed.error),
       });
     }
 
+    const { name, corporateEmail, franchiseBrand, unitCount, phone, notes } = parsed.data;
     const inquiry = await Inquiry.create({
       type: 'franchisor_demo',
-      name: String(name).trim(),
-      email: String(corporateEmail).trim().toLowerCase(),
-      phone: String(phone).trim(),
-      organization: String(franchiseBrand).trim(),
-      category: String(unitCount).trim(),
-      message: String(notes).trim(),
+      name,
+      email: corporateEmail,
+      phone,
+      organization: franchiseBrand,
+      category: unitCount,
+      message: notes,
+    });
+
+    await recordAuditEvent({
+      req,
+      action: 'inquiry.demo_submitted',
+      targetType: 'inquiry',
+      targetId: inquiry._id,
+      metadata: { organization: franchiseBrand },
     });
 
     return res.status(201).json({
       success: true,
       message: 'Enterprise portal demo request persisted.',
-      inquiry,
     });
   } catch (err) {
-    console.error('Error saving demo request:', err);
+    console.error('Error saving demo request:', err.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to submit corporate demo request.',
@@ -40,32 +51,39 @@ export const submitFranchisorDemo = async (req, res) => {
 
 export const submitAdvisorRegistration = async (req, res) => {
   try {
-    const { name, firm, email, phone, experienceYears = '', specialty = '' } = req.body;
-
-    if (!name || !firm || !email || !phone || !EMAIL_RE.test(email)) {
+    const parsed = inquiryAdvisorSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Name, brokerage firm, valid email, and phone number are required.',
+        message: formatZodError(parsed.error),
       });
     }
 
+    const { name, firm, email, phone, experienceYears, specialty } = parsed.data;
     const inquiry = await Inquiry.create({
       type: 'advisor_registration',
-      name: String(name).trim(),
-      email: String(email).trim().toLowerCase(),
-      phone: String(phone).trim(),
-      organization: String(firm).trim(),
-      category: String(specialty).trim(),
-      experienceYears: String(experienceYears).trim(),
+      name,
+      email,
+      phone,
+      organization: firm,
+      category: specialty,
+      experienceYears,
+    });
+
+    await recordAuditEvent({
+      req,
+      action: 'inquiry.advisor_submitted',
+      targetType: 'inquiry',
+      targetId: inquiry._id,
+      metadata: { organization: firm },
     });
 
     return res.status(201).json({
       success: true,
       message: 'Advisor co-brokerage application saved.',
-      inquiry,
     });
   } catch (err) {
-    console.error('Error saving advisor registration:', err);
+    console.error('Error saving advisor registration:', err.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to register advisor application.',
@@ -73,16 +91,18 @@ export const submitAdvisorRegistration = async (req, res) => {
   }
 };
 
-export const getInquiries = async (_req, res) => {
+export const getInquiries = async (req, res) => {
   try {
-    const inquiries = await Inquiry.find({}).sort({ createdAt: -1 }).limit(100);
+    // Non-admin consultants only see advisor co-op records (never global corporate franchisor demo leads)
+    const filter = req.user.role === 'admin' ? {} : { type: 'advisor_registration' };
+    const inquiries = await Inquiry.find(filter).sort({ createdAt: -1 }).limit(100);
     return res.json({
       success: true,
       count: inquiries.length,
       inquiries,
     });
   } catch (err) {
-    console.error('Error loading inquiries:', err);
+    console.error('Error loading inquiries:', err.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to load inquiries.',
@@ -103,10 +123,23 @@ export const updateInquiryStatus = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid inquiry status.' });
     }
 
-    const inquiry = await Inquiry.findByIdAndUpdate(id, { status }, { new: true });
+    const filter =
+      req.user.role === 'admin'
+        ? { _id: id }
+        : { _id: id, type: 'advisor_registration' };
+
+    const inquiry = await Inquiry.findOneAndUpdate(filter, { status }, { new: true });
     if (!inquiry) {
       return res.status(404).json({ success: false, message: 'Inquiry not found.' });
     }
+
+    await recordAuditEvent({
+      req,
+      action: 'inquiry.status_updated',
+      targetType: 'inquiry',
+      targetId: inquiry._id,
+      metadata: { status },
+    });
 
     return res.json({
       success: true,
@@ -114,7 +147,7 @@ export const updateInquiryStatus = async (req, res) => {
       inquiry,
     });
   } catch (err) {
-    console.error('Error updating inquiry status:', err);
+    console.error('Error updating inquiry status:', err.message);
     return res.status(500).json({ success: false, message: 'Failed to update inquiry status.' });
   }
 };

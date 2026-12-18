@@ -15,7 +15,8 @@ export function ListingTeaserCardMobile({
   listing,
   isAuthenticated,
 }: ListingTeaserCardMobileProps) {
-  const isGated = listing.isGated || !isAuthenticated;
+  const isGated =
+    Boolean(listing.isGated) || !isAuthenticated || listing.askingPrice === null;
   const docketCode = `#${(listing._id || '1301').slice(-4).toUpperCase()}`;
 
   const targetHref = isAuthenticated

@@ -16,21 +16,20 @@ import {
   AUTH_INPUT_CLASS,
   AUTH_SUBMIT_BTN_CLASS,
 } from '@/components/auth/AuthCardShell';
+import { sanitizeInternalRedirect } from '@/lib/redirect';
 
 function SignUpFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect');
-  const explicitRedirect =
-    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-      ? rawRedirect
-      : null;
+  const sanitized = sanitizeInternalRedirect(rawRedirect, '');
+  const explicitRedirect = sanitized || null;
 
   const { user, isAuthenticated, register, logout } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'buyer' | 'seller' | 'franchisor' | 'consultant'>('buyer');
+  const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const [company, setCompany] = useState('');
   const [liquidCapital, setLiquidCapital] = useState('250000');
   const [netWorth, setNetWorth] = useState('1000000');
@@ -145,9 +144,9 @@ function SignUpFormContent() {
               id="signup-password"
               type="password"
               required
-              minLength={6}
+              minLength={12}
               autoComplete="new-password"
-              placeholder="Create a password (min 6 characters)"
+              placeholder="Min 12 chars (upper, lower, number, symbol)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={AUTH_INPUT_CLASS}
@@ -165,17 +164,24 @@ function SignUpFormContent() {
               <select
                 id="signup-role"
                 value={role}
-                onChange={(e) =>
-                  setRole(e.target.value as 'buyer' | 'seller' | 'franchisor' | 'consultant')
-                }
+                onChange={(e) => setRole(e.target.value as 'buyer' | 'seller')}
                 className={`${AUTH_INPUT_CLASS} cursor-pointer`}
               >
                 <option value="buyer">Prospective Buyer</option>
                 <option value="seller">Franchise Seller</option>
-                <option value="franchisor">Franchisor Brand Admin</option>
-                <option value="consultant">M&amp;A Broker / Advisor</option>
               </select>
             </div>
+            <p className="mt-1.5 text-[11px] text-slate-500">
+              Franchisor or advisor?{' '}
+              <Link href="/franchisors" className="font-semibold text-amber-700 hover:underline">
+                Brand inquiry
+              </Link>{' '}
+              or{' '}
+              <Link href="/consultants" className="font-semibold text-amber-700 hover:underline">
+                advisor application
+              </Link>
+              .
+            </p>
           </div>
 
           <div>

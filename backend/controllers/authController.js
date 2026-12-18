@@ -1,20 +1,62 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { JWT_SECRET } from '../middlewares/authMiddleware.js';
+import {
+  getJWT_SECRET,
+  verifyRequestSession,
+} from '../middlewares/authMiddleware.js';
+import {
+  registerSchema,
+  loginSchema,
+  liquiditySchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  formatZodError,
+} from '../utils/validation.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
+
+const TOKEN_TTL = '12h';
+const COOKIE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_WINDOW_MS = 15 * 60 * 1000;
 
 const generateToken = (user) => {
   return jwt.sign(
     {
-      id: user._id,
-      name: user.name,
-      email: user.email,
+      id: user._id.toString(),
       role: user.role,
-      company: user.company,
+      tv: user.tokenVersion || 0,
     },
-    JWT_SECRET,
-    { expiresIn: '7d' }
+    getJWT_SECRET(),
+    {
+      algorithm: 'HS256',
+      expiresIn: TOKEN_TTL,
+    }
   );
 };
+
+function isHttpsRequest(req) {
+  return (
+    process.env.NODE_ENV === 'production' ||
+    process.env.FORCE_SECURE_COOKIE === 'true' ||
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https'
+  );
+}
+
+function setSessionCookie(req, res, token) {
+  res.cookie('token', token, {
+    httpOnly: true,
+    secure: isHttpsRequest(req),
+    sameSite: 'lax',
+    maxAge: COOKIE_MAX_AGE_MS,
+    path: '/',
+  });
+}
+
+function isMobileClientRequest(req) {
+  return req.headers['x-client-type'] === 'mobile';
+}
 
 const formatUserResponse = (user) => ({
   id: user._id,
@@ -25,47 +67,23 @@ const formatUserResponse = (user) => ({
   phone: user.phone,
   netWorth: user.netWorth,
   liquidCapital: user.liquidCapital,
-  isVerified: user.isVerified,
+  isVerified: Boolean(user.isVerified),
 });
 
 export const registerUser = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      password,
-      role = 'buyer',
-      company = '',
-      phone = '',
-      netWorth = 0,
-      liquidCapital = 0,
-    } = req.body;
-
-    if (!name || !email || !password) {
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Name, email, and password are required.',
+        message: formatZodError(parsed.error),
       });
     }
 
-    if (String(password).length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: 'Password must be at least 6 characters long.',
-      });
-    }
+    const { name, email, password, role, company, phone, netWorth, liquidCapital } =
+      parsed.data;
 
-    const allowedPublicRoles = ['buyer', 'seller', 'franchisor', 'consultant'];
-    if (!allowedPublicRoles.includes(role)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid account role specified.',
-      });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-    const userExists = await User.findOne({ email: normalizedEmail });
-
+    const userExists = await User.exists({ email });
     if (userExists) {
       return res.status(400).json({
         success: false,
@@ -73,83 +91,112 @@ export const registerUser = async (req, res) => {
       });
     }
 
+    // Never auto-verify public self-registrations or permit privileged roles via signup
     const user = await User.create({
       name,
-      email: normalizedEmail,
+      email,
       password,
       role,
       company,
       phone,
-      netWorth: Number(netWorth) || 0,
-      liquidCapital: Number(liquidCapital) || 0,
-      isVerified: true,
+      netWorth,
+      liquidCapital,
+      isVerified: false,
+      tokenVersion: 0,
     });
 
     const token = generateToken(user);
+    setSessionCookie(req, res, token);
 
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+    await recordAuditEvent({
+      req,
+      actor: user,
+      action: 'auth.register',
+      targetType: 'user',
+      targetId: user._id,
+      metadata: { role: user.role },
     });
 
     return res.status(201).json({
       success: true,
-      message: 'Account registered successfully.',
-      token,
+      message: 'Account registered cleanly. Identity verification is pending review.',
+      ...(isMobileClientRequest(req) ? { token } : {}),
       user: formatUserResponse(user),
     });
   } catch (error) {
-    console.error('Registration error:', error);
+    console.error('Registration error:', error.message);
     return res.status(500).json({
       success: false,
-      message: 'Server error during user registration.',
+      message: 'Unable to complete registration.',
     });
   }
 };
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide both email and password.',
+        message: formatZodError(parsed.error),
       });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const user = await User.findOne({ email: normalizedEmail });
+    const { email, password } = parsed.data;
+    const user = await User.findOne({ email }).select('+password');
+
+    if (user && user.lockUntil && user.lockUntil.getTime() > Date.now()) {
+      return res.status(429).json({
+        success: false,
+        message: 'Account temporarily locked due to repeated failed attempts. Try again later.',
+      });
+    }
 
     if (!user || !(await user.matchPassword(password))) {
+      if (user) {
+        const attempts = (user.failedLoginAttempts || 0) + 1;
+        const updates = { failedLoginAttempts: attempts };
+        if (attempts >= MAX_FAILED_ATTEMPTS) {
+          updates.lockUntil = new Date(Date.now() + LOCK_WINDOW_MS);
+        }
+        await User.updateOne({ _id: user._id }, { $set: updates });
+      }
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials. Please verify your email and password.',
       });
     }
 
-    const token = generateToken(user);
+    if (user.failedLoginAttempts > 0 || user.lockUntil) {
+      await User.updateOne(
+        { _id: user._id },
+        { $set: { failedLoginAttempts: 0, lockUntil: null } }
+      );
+    }
 
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+    const token = generateToken(user);
+    setSessionCookie(req, res, token);
+
+    await recordAuditEvent({
+      req,
+      actor: user,
+      action: 'auth.login',
+      targetType: 'user',
+      targetId: user._id,
+      metadata: { client: isMobileClientRequest(req) ? 'mobile' : 'web' },
     });
 
     return res.json({
       success: true,
       message: 'Logged in successfully.',
-      token,
+      ...(isMobileClientRequest(req) ? { token } : {}),
       user: formatUserResponse(user),
     });
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('Login error:', error.message);
     return res.status(500).json({
       success: false,
-      message: 'Server error during login.',
+      message: 'Unable to authenticate right now.',
     });
   }
 };
@@ -163,40 +210,187 @@ export const getMe = async (req, res) => {
 
 export const updateLiquidity = async (req, res) => {
   try {
-    const { liquidCapital } = req.body;
-    const numericVal = Number(liquidCapital);
-
-    if (Number.isNaN(numericVal) || numericVal < 0) {
+    const parsed = liquiditySchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Valid liquid capital amount is required.',
+        message: formatZodError(parsed.error),
       });
     }
 
+    const { liquidCapital } = parsed.data;
+    const isAdmin = req.user.role === 'admin';
+
     const user = await User.findByIdAndUpdate(
       req.user._id,
-      { liquidCapital: numericVal },
+      {
+        $set: {
+          liquidCapital,
+          ...(isAdmin ? {} : { isVerified: false }),
+        },
+      },
       { new: true }
     ).select('-password');
 
+    await recordAuditEvent({
+      req,
+      actor: req.user,
+      action: 'auth.liquidity_declared',
+      targetType: 'user',
+      targetId: req.user._id,
+      metadata: { liquidCapital },
+    });
+
     return res.json({
       success: true,
-      message: 'Verified liquid capital updated in database.',
+      message: isAdmin
+        ? 'Liquid capital updated.'
+        : 'Self-reported liquid capital saved and queued for proof-of-funds verification.',
       user: formatUserResponse(user),
     });
   } catch (error) {
-    console.error('Error updating liquidity:', error);
+    console.error('Error updating liquidity:', error.message);
     return res.status(500).json({
       success: false,
-      message: 'Failed to update liquid capital.',
+      message: 'Failed to update declared liquid capital.',
     });
   }
 };
 
 export const logoutUser = async (req, res) => {
-  res.clearCookie('token');
+  try {
+    const user = await verifyRequestSession(req).catch(() => null);
+    if (user) {
+      await User.updateOne({ _id: user._id }, { $inc: { tokenVersion: 1 } });
+      await recordAuditEvent({
+        req,
+        actor: user,
+        action: 'auth.logout',
+        targetType: 'user',
+        targetId: user._id,
+      });
+    }
+  } catch {
+    // Always clear cookie even if session invalid
+  }
+
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: isHttpsRequest(req),
+    sameSite: 'lax',
+    path: '/',
+  });
   return res.json({
     success: true,
-    message: 'Signed out successfully.',
+    message: 'Signed out and session invalidated.',
   });
+};
+
+export const requestPasswordReset = async (req, res) => {
+  try {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: formatZodError(parsed.error),
+      });
+    }
+
+    const { email } = parsed.data;
+    const user = await User.findOne({ email });
+
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+      await User.updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            resetPasswordTokenHash: tokenHash,
+            resetPasswordExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
+          },
+        }
+      );
+
+      await recordAuditEvent({
+        req,
+        actor: user,
+        action: 'auth.password_reset_requested',
+        targetType: 'user',
+        targetId: user._id,
+      });
+
+      // Deliver via configured mail provider in production; never return raw token in HTTP body
+      if (process.env.NODE_ENV !== 'production') {
+        console.info(`[Auth Dev] Password reset issued for ${email}.`);
+      }
+    }
+
+    return res.json({
+      success: true,
+      message:
+        'If an account matches that email, password reset instructions have been issued.',
+    });
+  } catch (error) {
+    console.error('Password reset request error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to process password reset request.',
+    });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const parsed = resetPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: formatZodError(parsed.error),
+      });
+    }
+
+    const { token, password } = parsed.data;
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+    const user = await User.findOne({
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpiresAt: { $gt: new Date() },
+    }).select('+password +resetPasswordTokenHash +resetPasswordExpiresAt');
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired password reset token.',
+      });
+    }
+
+    user.password = password;
+    user.resetPasswordTokenHash = null;
+    user.resetPasswordExpiresAt = null;
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+
+    await recordAuditEvent({
+      req,
+      actor: user,
+      action: 'auth.password_reset_completed',
+      targetType: 'user',
+      targetId: user._id,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Password updated cleanly. Please log in with your new credentials.',
+    });
+  } catch (error) {
+    console.error('Password reset error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to reset password.',
+    });
+  }
 };

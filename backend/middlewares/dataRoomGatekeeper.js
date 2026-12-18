@@ -1,9 +1,10 @@
-import NdaAgreement from '../models/NdaAgreement.js';
+import mongoose from 'mongoose';
 import Listing from '../models/Listing.js';
+import { findValidNda, hashNdaAccessToken } from '../utils/ndaService.js';
 
 export const dataRoomGatekeeper = async (req, res, next) => {
   try {
-    const listingId = req.params.id || req.params.listingId || req.body.listingId;
+    const listingId = req.params.id || req.params.listingId || req.body?.listingId;
     const userId = req.user?._id || req.user?.id;
 
     if (!userId) {
@@ -14,64 +15,72 @@ export const dataRoomGatekeeper = async (req, res, next) => {
       });
     }
 
-    // Role-based bypass: Sellers can inspect their own listings, admins can inspect all
+    if (!listingId || !mongoose.Types.ObjectId.isValid(listingId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Listing not found.',
+      });
+    }
+
     if (req.user.role === 'admin') {
       return next();
     }
 
-    // Check if the user is the listing owner
-    try {
-      const listing = await Listing.findById(listingId);
-      if (listing && listing.seller && listing.seller.toString() === userId.toString()) {
-        return next();
-      }
-    } catch {
-      // Continue to NDA check
-    }
-
-    // Check NDA agreement
-    let agreement = null;
-    try {
-      agreement = await NdaAgreement.findOne({
-        buyer: userId,
-        listing: listingId,
-        status: 'active',
+    const listing = await Listing.findById(listingId).select('seller status');
+    if (!listing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Listing not found.',
       });
-    } catch {
-      agreement = null;
     }
 
-    // Also check header token if provided
-    const ndaAccessToken = req.headers['x-nda-access-token'];
-    if (ndaAccessToken && (!agreement || agreement.accessToken !== ndaAccessToken)) {
-      try {
-        agreement = await NdaAgreement.findOne({
-          listing: listingId,
-          accessToken: ndaAccessToken,
-          status: 'active',
-        });
-      } catch {
-        // ignore
-      }
+    if (listing.seller && listing.seller.toString() === userId.toString()) {
+      return next();
     }
 
-    if (!agreement) {
+    const ndaCheck = await findValidNda({
+      buyerId: userId,
+      listingId,
+      includeHash: true,
+    });
+
+    if (!ndaCheck.valid || !ndaCheck.agreement) {
+      const reasonMsg =
+        ndaCheck.reason === 'revoked'
+          ? 'Your NDA access for this listing has been revoked.'
+          : ndaCheck.reason === 'expired'
+          ? 'Your NDA access for this listing has expired and requires renewal.'
+          : 'A digitally executed Non-Disclosure Agreement (NDA) is required before accessing the Virtual Data Room.';
       return res.status(403).json({
         success: false,
         requiresNda: true,
-        message: 'A digitally executed Non-Disclosure Agreement (NDA) is required before accessing the Virtual Data Room.',
+        ndaReason: ndaCheck.reason,
+        message: reasonMsg,
         listingId,
       });
     }
 
-    req.ndaAgreement = agreement;
-    next();
+    // If client optionally supplies x-nda-access-token, verify it matches THIS buyer's own stored token hash
+    const rawHeaderToken = req.headers['x-nda-access-token'];
+    if (
+      rawHeaderToken &&
+      ndaCheck.agreement.accessTokenHash &&
+      hashNdaAccessToken(rawHeaderToken) !== ndaCheck.agreement.accessTokenHash
+    ) {
+      return res.status(403).json({
+        success: false,
+        requiresNda: true,
+        message: 'Invalid NDA access token for this account.',
+      });
+    }
+
+    req.ndaAgreement = ndaCheck.agreement;
+    return next();
   } catch (error) {
-    console.error('Data Room Gatekeeper error:', error);
+    console.error('Data Room Gatekeeper error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to verify NDA credentials.',
     });
   }
 };
-

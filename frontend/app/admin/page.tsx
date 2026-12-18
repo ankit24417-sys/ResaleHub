@@ -40,7 +40,7 @@ interface AdminListingRecord {
   category: string;
   region: string;
   state: string;
-  status: 'active' | 'under_contract' | 'sold';
+  status: 'pending_review' | 'active' | 'under_contract' | 'sold';
   askingPrice: number;
   cashFlow: number;
   grossRevenue: number;
@@ -152,9 +152,10 @@ interface AdminKpis {
 }
 
 type AdminTab = 'listings' | 'offers' | 'ndas' | 'transfers' | 'users';
-type ListingStatusFilter = 'all' | 'active' | 'under_contract' | 'sold';
+type ListingStatusFilter = 'all' | 'pending_review' | 'active' | 'under_contract' | 'sold';
 
 const LISTING_STATUS_BADGE: Record<string, string> = {
+  pending_review: 'bg-sky-50 text-sky-800 border-sky-200',
   active: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   under_contract: 'bg-amber-50 text-amber-800 border-amber-300',
   sold: 'bg-slate-900 text-amber-300 border-slate-900',
@@ -185,7 +186,7 @@ const formatDate = (val?: string | null) => {
 };
 
 export default function AdminDashboardPage() {
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   const [kpis, setKpis] = useState<AdminKpis | null>(null);
   const [listings, setListings] = useState<AdminListingRecord[]>([]);
@@ -206,7 +207,7 @@ export default function AdminDashboardPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadOverview = useCallback(async () => {
-    if (!token || !user || user.role !== 'admin') {
+    if (!isAuthenticated || !user || user.role !== 'admin') {
       setLoading(false);
       return;
     }
@@ -215,7 +216,7 @@ export default function AdminDashboardPage() {
       setLoading(true);
       setError(null);
       const res = await fetch('/api/admin/overview', {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         cache: 'no-store',
       });
       const data = await res.json();
@@ -235,7 +236,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, user]);
+  }, [isAuthenticated, user]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -250,15 +251,15 @@ export default function AdminDashboardPage() {
 
   const handleListingStatusChange = async (
     listingId: string,
-    nextStatus: 'active' | 'under_contract' | 'sold'
+    nextStatus: 'pending_review' | 'active' | 'under_contract' | 'sold'
   ) => {
     try {
       setBusyKey(`listing-${listingId}`);
       const res = await fetch(`/api/admin/listings/${listingId}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status: nextStatus }),
       });
@@ -278,7 +279,7 @@ export default function AdminDashboardPage() {
       setBusyKey(`delete-${listingId}`);
       const res = await fetch(`/api/admin/listings/${listingId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Delete failed.');
@@ -300,9 +301,9 @@ export default function AdminDashboardPage() {
       setBusyKey(`offer-${offerId}`);
       const res = await fetch(`/api/offers/${offerId}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status }),
       });
@@ -325,9 +326,9 @@ export default function AdminDashboardPage() {
       setBusyKey(`nda-${ndaId}`);
       const res = await fetch(`/api/admin/ndas/${ndaId}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status }),
       });
@@ -347,7 +348,7 @@ export default function AdminDashboardPage() {
       setBusyKey(`transfer-${transferId}`);
       const res = await fetch(`/api/transfers/${transferId}/advance`, {
         method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Transfer advance failed.');
@@ -365,9 +366,9 @@ export default function AdminDashboardPage() {
       setBusyKey(`user-${targetUser._id}`);
       const res = await fetch(`/api/admin/users/${targetUser._id}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isVerified: !targetUser.isVerified }),
       });
@@ -389,9 +390,9 @@ export default function AdminDashboardPage() {
       setBusyKey(`inq-${inquiryId}`);
       const res = await fetch(`/api/inquiries/${inquiryId}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status }),
       });
@@ -682,6 +683,10 @@ export default function AdminDashboardPage() {
                     {(
                       [
                         { id: 'all', label: `All (${listings.length})` },
+                        {
+                          id: 'pending_review',
+                          label: `Pending Review (${listings.filter((l) => l.status === 'pending_review').length})`,
+                        },
                         { id: 'active', label: `Active (${kpis?.activeCount ?? 0})` },
                         { id: 'under_contract', label: `Under Contract (${kpis?.underContractCount ?? 0})` },
                         { id: 'sold', label: `Sold (${kpis?.soldCount ?? 0})` },
@@ -744,7 +749,7 @@ export default function AdminDashboardPage() {
                               </div>
 
                               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                {(['active', 'under_contract', 'sold'] as const).map((statusOpt) => (
+                                {(['pending_review', 'active', 'under_contract', 'sold'] as const).map((statusOpt) => (
                                   <button
                                     key={statusOpt}
                                     type="button"
@@ -756,7 +761,9 @@ export default function AdminDashboardPage() {
                                         : 'bg-white border-slate-200 text-slate-700 hover:border-slate-900'
                                     } disabled:opacity-60`}
                                   >
-                                    {statusOpt === 'active'
+                                    {statusOpt === 'pending_review'
+                                      ? 'Pending Review'
+                                      : statusOpt === 'active'
                                       ? 'Mark Active'
                                       : statusOpt === 'under_contract'
                                       ? 'Under Contract'

@@ -91,6 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify({ email, password }),
         }
       );
+      if (!data.token) {
+        return { success: false, message: 'Server did not issue a mobile session token.' };
+      }
       await persistSession(data.token, data.user);
       return { success: true, user: data.user };
     } catch (err) {
@@ -110,6 +113,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify(payload),
         }
       );
+      if (!data.token) {
+        return { success: false, message: 'Server did not issue a mobile session token.' };
+      }
       await persistSession(data.token, data.user);
       return { success: true, user: data.user };
     } catch (err) {

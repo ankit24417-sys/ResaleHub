@@ -33,7 +33,9 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const configuredApkUrl = (process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL || '').trim();
+  const rawApkUrl = (process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL || '').trim();
+  const configuredApkUrl =
+    rawApkUrl.startsWith('https://') ? rawApkUrl : '';
   const [apkStatus, setApkStatus] = useState<ApkStatus>(
     configuredApkUrl ? 'ready' : 'checking'
   );
@@ -172,15 +174,11 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                     APK File Not Attached Yet
                   </p>
                   <p className="mt-1 text-slate-700">
-                    Place your compiled APK at{' '}
-                    <code className="font-mono text-[11px] bg-amber-100 px-1.5 py-0.5 rounded">
-                      frontend/public/downloads/ResaleHub.apk
-                    </code>{' '}
-                    or configure{' '}
+                    Configure{' '}
                     <code className="font-mono text-[11px] bg-amber-100 px-1.5 py-0.5 rounded">
                       NEXT_PUBLIC_APK_DOWNLOAD_URL
-                    </code>
-                    .
+                    </code>{' '}
+                    pointing to a release-key-signed APK distribution with SHA-256 verification.
                   </p>
                 </div>
               </div>

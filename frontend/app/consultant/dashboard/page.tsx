@@ -37,7 +37,7 @@ const TYPE_LABELS: Record<string, string> = {
 type LeadFilter = 'all' | 'new' | 'in_review' | 'contacted';
 
 export default function ConsultantDashboardPage() {
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [listingCount, setListingCount] = useState<number>(0);
@@ -47,7 +47,7 @@ export default function ConsultantDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<LeadFilter>('all');
 
   const loadDashboardData = useCallback(async () => {
-    if (!token || !user || !['consultant', 'admin'].includes(user.role)) {
+    if (!isAuthenticated || !user || !['consultant', 'admin'].includes(user.role)) {
       setLoading(false);
       return;
     }
@@ -55,11 +55,9 @@ export default function ConsultantDashboardPage() {
       setLoading(true);
       setError(null);
 
-      const headers: HeadersInit = { Authorization: `Bearer ${token}` };
-
       const [inqRes, listRes] = await Promise.all([
-        fetch('/api/inquiries', { headers, cache: 'no-store' }),
-        fetch('/api/listings', { headers, cache: 'no-store' }),
+        fetch('/api/inquiries', { credentials: 'include', cache: 'no-store' }),
+        fetch('/api/listings', { credentials: 'include', cache: 'no-store' }),
       ]);
 
       const inqData = await inqRes.json();
@@ -77,7 +75,7 @@ export default function ConsultantDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, user]);
+  }, [isAuthenticated, user]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -89,9 +87,9 @@ export default function ConsultantDashboardPage() {
     try {
       const res = await fetch(`/api/inquiries/${id}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status }),
       });

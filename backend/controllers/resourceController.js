@@ -89,14 +89,13 @@ const GUIDES = {
 
 export const downloadResourceGuide = (req, res) => {
   const { guideId } = req.params;
-  const guide = GUIDES[guideId];
-
-  if (!guide) {
+  if (typeof guideId !== 'string' || !Object.hasOwn(GUIDES, guideId)) {
     return res.status(404).json({
       success: false,
       message: 'Requested research guide was not found.',
     });
   }
+  const guide = GUIDES[guideId];
 
   try {
     const doc = new PDFDocument({ margin: 45, size: 'A4' });

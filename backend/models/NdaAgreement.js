@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import crypto from 'crypto';
 
 const ndaAgreementSchema = new mongoose.Schema(
   {
@@ -17,29 +16,35 @@ const ndaAgreementSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 120,
     },
     buyerEmail: {
       type: String,
       required: true,
       lowercase: true,
       trim: true,
+      maxlength: 160,
     },
     buyerPhone: {
       type: String,
       default: '',
+      maxlength: 40,
     },
     company: {
       type: String,
       default: '',
+      maxlength: 160,
     },
     signature: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 120,
     },
     ipAddress: {
       type: String,
       default: '127.0.0.1',
+      maxlength: 64,
     },
     signedAt: {
       type: Date,
@@ -50,9 +55,10 @@ const ndaAgreementSchema = new mongoose.Schema(
       enum: ['active', 'revoked', 'expired'],
       default: 'active',
     },
-    accessToken: {
+    accessTokenHash: {
       type: String,
-      default: () => crypto.randomBytes(32).toString('hex'),
+      select: false,
+      default: '',
     },
     termsVersion: {
       type: String,
@@ -60,19 +66,29 @@ const ndaAgreementSchema = new mongoose.Schema(
     },
     expiresAt: {
       type: Date,
-      default: () => new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1-year NDA validity
+      default: () => new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    },
+    revokedAt: {
+      type: Date,
+      default: null,
     },
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(_doc, ret) {
+        delete ret.accessToken;
+        delete ret.accessTokenHash;
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 
-// Compound index to quickly check if a user signed an NDA for a listing
 ndaAgreementSchema.index({ buyer: 1, listing: 1 }, { unique: true });
 
 const NdaAgreement =
   mongoose.models.NdaAgreement || mongoose.model('NdaAgreement', ndaAgreementSchema);
 
 export default NdaAgreement;
-

@@ -48,7 +48,6 @@ export function getWorkspaceLabelForRole(role?: User['role'] | string): string {
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; user?: User; message?: string }>;
@@ -72,57 +71,36 @@ const API_BASE = '/api';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Helper to sync cookie for Next.js middleware and SSR
-  const setCookie = (name: string, value: string, days = 7) => {
-    if (typeof document === 'undefined') return;
-    const expires = new Date(Date.now() + days * 864e5).toUTCString();
-    document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
-  };
-
-  const removeCookie = (name: string) => {
-    if (typeof document === 'undefined') return;
-    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-  };
 
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        const storedToken = typeof window !== 'undefined' ? localStorage.getItem('resalehub_token') : null;
-        const storedUser = typeof window !== 'undefined' ? localStorage.getItem('resalehub_user') : null;
+        // Purge any legacy client-stored session artifacts from earlier versions.
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('resalehub_token');
+          localStorage.removeItem('resalehub_user');
+        }
 
-        if (storedToken && storedUser) {
-          setToken(storedToken);
-          setUser(JSON.parse(storedUser));
-          setCookie('token', storedToken);
+        const res = await fetch(`${API_BASE}/auth/me`, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+        });
 
-          // Verify token with backend
-          try {
-            const res = await fetch(`${API_BASE}/auth/me`, {
-              headers: { Authorization: `Bearer ${storedToken}` },
-            });
-            if (res.ok) {
-              const data = await res.json();
-              if (data.user) {
-                setUser(data.user);
-                localStorage.setItem('resalehub_user', JSON.stringify(data.user));
-              }
-            } else if (res.status === 401) {
-              // Token expired
-              localStorage.removeItem('resalehub_token');
-              localStorage.removeItem('resalehub_user');
-              removeCookie('token');
-              setUser(null);
-              setToken(null);
-            }
-          } catch {
-            // Keep local session if backend temporarily unreachable
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.success && data.user) {
+            setUser(data.user);
+          } else {
+            setUser(null);
           }
+        } else {
+          setUser(null);
         }
       } catch (err) {
         console.error('Failed to restore auth state:', err);
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -135,6 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
@@ -146,11 +125,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       setUser(data.user);
-      setToken(data.token);
-      localStorage.setItem('resalehub_token', data.token);
-      localStorage.setItem('resalehub_user', JSON.stringify(data.user));
-      setCookie('token', data.token);
-
       return { success: true, user: data.user };
     } catch (err) {
       console.error('Login error:', err);
@@ -171,6 +145,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const res = await fetch(`${API_BASE}/auth/register`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
@@ -182,11 +157,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       setUser(data.user);
-      setToken(data.token);
-      localStorage.setItem('resalehub_token', data.token);
-      localStorage.setItem('resalehub_user', JSON.stringify(data.user));
-      setCookie('token', data.token);
-
       return { success: true, user: data.user };
     } catch (err) {
       console.error('Registration error:', err);
@@ -197,28 +167,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateUser = (partial: Partial<User>) => {
     setUser((prev) => {
       if (!prev) return prev;
-      const updated = { ...prev, ...partial };
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('resalehub_user', JSON.stringify(updated));
-      }
-      return updated;
+      return { ...prev, ...partial };
     });
   };
 
   const logout = async () => {
     try {
-      if (token) {
-        fetch(`${API_BASE}/auth/logout`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        }).catch(() => {});
-      }
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // Ignore network failures during logout cleanup; local state still clears.
     } finally {
       setUser(null);
-      setToken(null);
-      localStorage.removeItem('resalehub_token');
-      localStorage.removeItem('resalehub_user');
-      removeCookie('token');
     }
   };
 
@@ -226,7 +188,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     <AuthContext.Provider
       value={{
         user,
-        token,
         isAuthenticated: !!user,
         isLoading,
         login,
@@ -247,4 +208,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

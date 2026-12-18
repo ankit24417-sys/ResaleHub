@@ -56,6 +56,8 @@ export default function ListingDealRoomPage() {
   const [legalName, setLegalName] = useState(user?.name || '');
   const [ndaCompany, setNdaCompany] = useState(user?.company || '');
   const [signature, setSignature] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [requirePasswordConfirm, setRequirePasswordConfirm] = useState(false);
   const [signingNda, setSigningNda] = useState(false);
 
   const [liquidityInput, setLiquidityInput] = useState('');
@@ -107,12 +109,33 @@ export default function ListingDealRoomPage() {
       return;
     }
 
-    const biometric = await promptBiometricVerification(
-      'Authenticate with FaceID / Fingerprint to bind NDA-2026-FRANCHISE'
-    );
-    if (!biometric.verified) {
-      Alert.alert('Verification Canceled', biometric.message || 'Biometric check canceled.');
-      return;
+    let confirmedPasswordPayload: { confirmPassword: string } | Record<string, never> = {};
+    if (requirePasswordConfirm) {
+      if (!confirmPassword.trim()) {
+        Alert.alert(
+          'Password Required',
+          'Biometric verification is unavailable on this device. Enter your account password to execute the NDA.'
+        );
+        return;
+      }
+      confirmedPasswordPayload = { confirmPassword };
+    } else {
+      const biometric = await promptBiometricVerification(
+        'Authenticate with FaceID / Fingerprint to bind NDA-2026-FRANCHISE'
+      );
+      if (!biometric.verified) {
+        if (biometric.hardwareUnavailable) {
+          setRequirePasswordConfirm(true);
+          Alert.alert(
+            'Password Confirmation Required',
+            biometric.message ||
+              'Biometric verification is not configured on this device. Enter your account password below to sign.'
+          );
+          return;
+        }
+        Alert.alert('Verification Canceled', biometric.message || 'Biometric check canceled.');
+        return;
+      }
     }
 
     setSigningNda(true);
@@ -127,10 +150,13 @@ export default function ListingDealRoomPage() {
             company: ndaCompany.trim(),
             phone: user?.phone || '',
             signature: signature.trim(),
+            ...confirmedPasswordPayload,
           }),
         }
       );
       setNdaAccessToken(res.accessToken);
+      setConfirmPassword('');
+      setRequirePasswordConfirm(false);
       setShowNdaModal(false);
       await loadDealRoom();
       Alert.alert('Data Room Unlocked', res.message || 'NDA executed cleanly.');
@@ -288,17 +314,24 @@ export default function ListingDealRoomPage() {
               </Text>
 
               <View style={styles.qualCard}>
-                <Text style={styles.qualLabel}>30% LIQUIDITY PRE-VETTING CHECK</Text>
+                <Text style={styles.qualLabel}>LIQUIDITY &amp; VERIFICATION CHECK</Text>
                 <Text style={styles.qualStats}>
-                  Required: {formatCurrency(qualification.requiredLiquidCapital)} • Yours:{' '}
-                  {formatCurrency(qualification.userLiquidCapital)}
+                  {qualification.requiredLiquidCapital != null
+                    ? `Required: ${formatCurrency(qualification.requiredLiquidCapital)} • Declared: ${formatCurrency(qualification.userLiquidCapital)}`
+                    : `Threshold: ${qualification.thresholdPercentage ?? 30}% Liquid Capital • Declared: ${formatCurrency(qualification.userLiquidCapital)}`}
                 </Text>
-                {!qualification.isQualifiedBuyer ? (
+                <Text style={[styles.qualStats, { marginTop: 4 }]}>
+                  Account Status:{' '}
+                  {qualification.isAccountVerified
+                    ? 'Verified by Admin'
+                    : 'Pending Admin Verification (Required for LOI)'}
+                </Text>
+                {!qualification.isAccountVerified || qualification.requiredLiquidCapital == null || !qualification.isQualifiedBuyer ? (
                   <View style={styles.liqUpdateRow}>
                     <TextInput
                       value={liquidityInput}
                       onChangeText={setLiquidityInput}
-                      placeholder="Declare verified liquid $"
+                      placeholder="Self-reported liquid capital $"
                       placeholderTextColor={COLORS.inkMuted}
                       keyboardType="numeric"
                       style={styles.liqInput}
@@ -309,14 +342,14 @@ export default function ListingDealRoomPage() {
                       style={styles.liqSaveBtn}
                     >
                       <Text style={styles.liqSaveText}>
-                        {updatingLiquidity ? '...' : 'Verify'}
+                        {updatingLiquidity ? '...' : 'Update'}
                       </Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
                   <View style={styles.qualPassRow}>
                     <CheckCircle2 size={14} color={COLORS.emeraldBright} />
-                    <Text style={styles.qualPassText}>Liquidity Requirement Verified</Text>
+                    <Text style={styles.qualPassText}>Liquidity &amp; Account Verified</Text>
                   </View>
                 )}
               </View>
@@ -483,9 +516,22 @@ export default function ListingDealRoomPage() {
             <TextInput
               value={signature}
               onChangeText={setSignature}
-              placeholder="/s/ David Reynolds"
+              placeholder="/s/ Full Legal Signature"
               style={styles.input}
             />
+
+            {requirePasswordConfirm && (
+              <>
+                <Text style={styles.inputLabel}>CONFIRM ACCOUNT PASSWORD</Text>
+                <TextInput
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Enter your account password"
+                  secureTextEntry
+                  style={styles.input}
+                />
+              </>
+            )}
 
             <TouchableOpacity
               disabled={signingNda}

@@ -1,10 +1,18 @@
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import PDFDocument from 'pdfkit';
 import Listing from '../models/Listing.js';
 import NdaAgreement from '../models/NdaAgreement.js';
-import User from '../models/User.js';
-import { JWT_SECRET } from '../middlewares/authMiddleware.js';
+import { verifyRequestSession } from '../middlewares/authMiddleware.js';
+import { findValidNda } from '../utils/ndaService.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
+import {
+  ALLOWED_LISTING_CATEGORIES,
+  escapeRegex,
+  normalizeScalarQuery,
+  validateSafeImageUrl,
+  listingCreateSchema,
+  formatZodError,
+} from '../utils/validation.js';
 
 const BROKEN_LISTING_IMAGE_URL = 'photo-1486006920555-c77dce18193b';
 const DEFAULT_GENERIC_RESTAURANT_URLS = new Set([
@@ -33,11 +41,13 @@ const DEFAULT_CATEGORY_IMAGES = {
   'Retail & Specialized': '/assets/images/hero-landing.jpg',
 };
 
+const MAX_LISTINGS_PER_NON_ADMIN = 20;
+
 const resolveListingImageUrl = (rawUrl, category) => {
   const categoryFallback =
     DEFAULT_CATEGORY_IMAGES[category] || '/assets/images/hero-boardroom-default.jpg';
 
-  if (!rawUrl || rawUrl.includes(BROKEN_LISTING_IMAGE_URL)) {
+  if (!rawUrl || typeof rawUrl !== 'string' || rawUrl.includes(BROKEN_LISTING_IMAGE_URL)) {
     return categoryFallback;
   }
   if (DEFAULT_GENERIC_RESTAURANT_URLS.has(rawUrl) && category && category !== 'Food & Beverage') {
@@ -48,22 +58,13 @@ const resolveListingImageUrl = (rawUrl, category) => {
       return localPath;
     }
   }
-  return rawUrl;
+  const safe = validateSafeImageUrl(rawUrl);
+  return safe || categoryFallback;
 };
 
-// Helper to resolve authenticated user from token against MongoDB
 const getUserFromRequest = async (req) => {
   try {
-    let token = null;
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      token = req.headers.authorization.split(' ')[1];
-    } else if (req.cookies && req.cookies.token) {
-      token = req.cookies.token;
-    }
-    if (!token) return null;
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.id).select('-password');
-    return user || null;
+    return await verifyRequestSession(req);
   } catch {
     return null;
   }
@@ -71,43 +72,60 @@ const getUserFromRequest = async (req) => {
 
 export const getPublicTeasers = async (req, res) => {
   try {
-    const { category, state, minPrice, maxPrice, search, brand } = req.query;
+    const category = normalizeScalarQuery(req.query.category, 64);
+    const state = normalizeScalarQuery(req.query.state, 16);
+    const search = normalizeScalarQuery(req.query.search, 64);
+    const brand = normalizeScalarQuery(req.query.brand, 64);
+    const rawMinPrice = normalizeScalarQuery(req.query.minPrice, 20);
+    const rawMaxPrice = normalizeScalarQuery(req.query.maxPrice, 20);
+
     const currentUser = await getUserFromRequest(req);
-    const isAuthenticated = !!currentUser;
+    const isAuthenticated = Boolean(currentUser);
 
     const filter = { status: 'active' };
     const andConditions = [];
 
     if (category && category !== 'All Categories') {
+      if (!ALLOWED_LISTING_CATEGORIES.includes(category)) {
+        return res.json({
+          success: true,
+          isAuthenticated,
+          count: 0,
+          listings: [],
+        });
+      }
       filter.category = category;
     }
+
+    // Never query confidential privateData.brandName without NDA (prevents brand-name oracle)
     if (brand && brand !== 'All Brands') {
-      if (isAuthenticated) {
-        andConditions.push({
-          $or: [
-            { 'privateData.brandName': { $regex: brand, $options: 'i' } },
-            { publicTitle: { $regex: brand, $options: 'i' } },
-          ],
-        });
-      } else {
-        // Prevent unauthenticated visitors from deanonymizing confidential brandName via filter
-        andConditions.push({ publicTitle: { $regex: brand, $options: 'i' } });
-      }
-    }
-    if (state && state !== 'All States') {
-      filter.state = state.toUpperCase();
-    }
-    if (isAuthenticated && (minPrice || maxPrice)) {
-      filter.askingPrice = {};
-      if (minPrice) filter.askingPrice.$gte = Number(minPrice);
-      if (maxPrice) filter.askingPrice.$lte = Number(maxPrice);
-    }
-    if (search) {
+      const safeBrandRegex = new RegExp(escapeRegex(brand), 'i');
       andConditions.push({
         $or: [
-          { publicTitle: { $regex: search, $options: 'i' } },
-          { region: { $regex: search, $options: 'i' } },
-          { teaserSummary: { $regex: search, $options: 'i' } },
+          { publicTitle: safeBrandRegex },
+          { category: safeBrandRegex },
+          { highlights: safeBrandRegex },
+        ],
+      });
+    }
+
+    if (state && state !== 'All States') {
+      if (!/^[A-Za-z]{2,16}$/.test(state)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid state filter format.',
+        });
+      }
+      filter.state = state.toUpperCase();
+    }
+
+    if (search) {
+      const safeSearchRegex = new RegExp(escapeRegex(search), 'i');
+      andConditions.push({
+        $or: [
+          { publicTitle: safeSearchRegex },
+          { region: safeSearchRegex },
+          { teaserSummary: safeSearchRegex },
         ],
       });
     }
@@ -117,17 +135,58 @@ export const getPublicTeasers = async (req, res) => {
     }
 
     const listings = await Listing.find(filter)
-      .select('-privateData')
-      .sort({ createdAt: -1 });
+      .select('-privateData -territory')
+      .sort({ createdAt: -1 })
+      .limit(100);
 
-    // Format teasers based on authentication tier
-    const formattedTeasers = listings.map((l) => {
+    const clearedListingIds = new Set();
+    if (currentUser && currentUser.role !== 'admin') {
+      const now = new Date();
+      const activeNdas = await NdaAgreement.find({
+        buyer: currentUser._id,
+        status: 'active',
+        $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+      }).select('listing');
+
+      for (const item of activeNdas) {
+        if (item.listing) {
+          clearedListingIds.add(item.listing.toString());
+        }
+      }
+    }
+
+    const minPrice = rawMinPrice ? Number(rawMinPrice) : null;
+    const maxPrice = rawMaxPrice ? Number(rawMaxPrice) : null;
+    const hasPriceFilter =
+      (minPrice !== null && Number.isFinite(minPrice)) ||
+      (maxPrice !== null && Number.isFinite(maxPrice));
+
+    const formattedTeasers = [];
+    for (const l of listings) {
       const listingObj = l.toObject();
-      delete listingObj.privateData;
+      const idStr = listingObj._id.toString();
+      const isOwner =
+        Boolean(currentUser) &&
+        Boolean(listingObj.seller) &&
+        listingObj.seller.toString() === currentUser._id.toString();
+      const hasClearance =
+        Boolean(currentUser) &&
+        (currentUser.role === 'admin' || isOwner || clearedListingIds.has(idStr));
+
+      if (hasPriceFilter) {
+        if (!hasClearance) continue;
+        if (minPrice !== null && Number.isFinite(minPrice) && listingObj.askingPrice < minPrice) {
+          continue;
+        }
+        if (maxPrice !== null && Number.isFinite(maxPrice) && listingObj.askingPrice > maxPrice) {
+          continue;
+        }
+      }
+
       const safeImageUrl = resolveListingImageUrl(listingObj.imageUrl, listingObj.category);
 
-      if (!isAuthenticated) {
-        return {
+      if (!hasClearance) {
+        formattedTeasers.push({
           _id: listingObj._id,
           publicTitle: listingObj.publicTitle,
           category: listingObj.category,
@@ -135,6 +194,7 @@ export const getPublicTeasers = async (req, res) => {
           state: listingObj.state,
           establishedYear: listingObj.establishedYear,
           employeeCount: listingObj.employeeCount,
+          status: listingObj.status,
           teaserSummary: listingObj.teaserSummary,
           imageUrl: safeImageUrl,
           highlights: listingObj.highlights,
@@ -142,15 +202,27 @@ export const getPublicTeasers = async (req, res) => {
           askingPrice: null,
           cashFlow: null,
           grossRevenue: null,
-        };
+        });
+      } else {
+        formattedTeasers.push({
+          _id: listingObj._id,
+          publicTitle: listingObj.publicTitle,
+          category: listingObj.category,
+          region: listingObj.region,
+          state: listingObj.state,
+          establishedYear: listingObj.establishedYear,
+          employeeCount: listingObj.employeeCount,
+          status: listingObj.status,
+          teaserSummary: listingObj.teaserSummary,
+          imageUrl: safeImageUrl,
+          highlights: listingObj.highlights,
+          askingPrice: listingObj.askingPrice,
+          cashFlow: listingObj.cashFlow,
+          grossRevenue: listingObj.grossRevenue,
+          isGated: false,
+        });
       }
-
-      return {
-        ...listingObj,
-        imageUrl: safeImageUrl,
-        isGated: false,
-      };
-    });
+    }
 
     res.setHeader('Cache-Control', 'no-store');
     return res.json({
@@ -160,7 +232,10 @@ export const getPublicTeasers = async (req, res) => {
       listings: formattedTeasers,
     });
   } catch (error) {
-    console.error('Error fetching teasers:', error);
+    if (error.status === 400) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    console.error('Error fetching teasers:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to retrieve listings from database.',
@@ -180,10 +255,9 @@ export const getListingById = async (req, res) => {
     }
 
     const currentUser = req.user || (await getUserFromRequest(req));
-    const isAuthenticated = !!currentUser;
+    const isAuthenticated = Boolean(currentUser);
 
     const listing = await Listing.findById(id).populate('seller', 'name email company');
-
     if (!listing) {
       return res.status(404).json({
         success: false,
@@ -192,57 +266,81 @@ export const getListingById = async (req, res) => {
     }
 
     const listingObj = listing.toObject();
+    const isOwner =
+      Boolean(currentUser) &&
+      Boolean(listingObj.seller) &&
+      (listingObj.seller._id?.toString() === currentUser._id.toString() ||
+        listingObj.seller.toString() === currentUser._id.toString());
+
+    if (
+      listingObj.status === 'pending_review' &&
+      !isOwner &&
+      currentUser?.role !== 'admin'
+    ) {
+      return res.status(404).json({
+        success: false,
+        message: 'Franchise listing not found.',
+      });
+    }
+
     listingObj.imageUrl = resolveListingImageUrl(listingObj.imageUrl, listingObj.category);
 
-    // Check if user has executed NDA in MongoDB
     let ndaSigned = false;
     let ndaAgreement = null;
+    let ndaStatusReason = 'not_signed';
 
     if (currentUser) {
-      if (currentUser.role === 'admin') {
+      if (currentUser.role === 'admin' || isOwner) {
         ndaSigned = true;
-      } else if (
-        listingObj.seller &&
-        (listingObj.seller._id?.toString() === currentUser._id.toString() ||
-          listingObj.seller.toString() === currentUser._id.toString())
-      ) {
-        ndaSigned = true;
+        ndaStatusReason = currentUser.role === 'admin' ? 'admin' : 'owner';
       } else {
-        ndaAgreement = await NdaAgreement.findOne({
-          buyer: currentUser._id,
-          listing: id,
-          status: 'active',
-        });
-        ndaSigned = !!ndaAgreement;
+        const ndaCheck = await findValidNda({ buyerId: currentUser._id, listingId: id });
+        ndaSigned = ndaCheck.valid;
+        ndaAgreement = ndaCheck.agreement;
+        ndaStatusReason = ndaCheck.reason;
       }
     }
 
-    // 30% Liquid Capital Financial Vetting Rule (FR-BUY-01)
     const askingPrice = listingObj.askingPrice || 0;
     const requiredLiquidCapital = Math.round(0.3 * askingPrice);
     const userLiquidCapital = currentUser?.liquidCapital || 0;
-    const isQualifiedBuyer = userLiquidCapital >= requiredLiquidCapital;
-    const qualification = {
-      requiredLiquidCapital,
-      userLiquidCapital,
-      isQualifiedBuyer,
-      thresholdPercentage: 30,
-    };
+    const isQualifiedBuyer = Boolean(currentUser && userLiquidCapital >= requiredLiquidCapital);
 
     if (!ndaSigned) {
       delete listingObj.privateData;
+      delete listingObj.seller;
+      delete listingObj.territory;
 
+      // Never return askingPrice, cashFlow, grossRevenue, seller PII, or exact 30% dollar threshold before NDA
       return res.json({
         success: true,
         isAuthenticated,
         ndaSigned: false,
-        qualification,
+        ndaStatus: ndaStatusReason,
+        qualification: {
+          thresholdPercentage: 30,
+          userLiquidCapital,
+          isQualifiedBuyer,
+          isAccountVerified: Boolean(currentUser?.isVerified),
+          ndaGated: true,
+        },
         listing: {
-          ...listingObj,
-          askingPrice: isAuthenticated ? listingObj.askingPrice : null,
-          cashFlow: isAuthenticated ? listingObj.cashFlow : null,
-          grossRevenue: isAuthenticated ? listingObj.grossRevenue : null,
-          isGated: !isAuthenticated,
+          _id: listingObj._id,
+          publicTitle: listingObj.publicTitle,
+          category: listingObj.category,
+          region: listingObj.region,
+          state: listingObj.state,
+          establishedYear: listingObj.establishedYear,
+          employeeCount: listingObj.employeeCount,
+          status: listingObj.status,
+          teaserSummary: listingObj.teaserSummary,
+          imageUrl: listingObj.imageUrl,
+          highlights: listingObj.highlights,
+          askingPrice: null,
+          cashFlow: null,
+          grossRevenue: null,
+          inventory: null,
+          isGated: true,
         },
       });
     }
@@ -251,18 +349,29 @@ export const getListingById = async (req, res) => {
       success: true,
       isAuthenticated: true,
       ndaSigned: true,
-      qualification,
+      ndaStatus: ndaStatusReason,
+      qualification: {
+        requiredLiquidCapital,
+        userLiquidCapital,
+        isQualifiedBuyer,
+        isAccountVerified: Boolean(currentUser?.isVerified),
+        thresholdPercentage: 30,
+        ndaGated: false,
+      },
       ndaAgreement: ndaAgreement
         ? {
             signedAt: ndaAgreement.signedAt,
-            accessToken: ndaAgreement.accessToken,
+            expiresAt: ndaAgreement.expiresAt,
             termsVersion: ndaAgreement.termsVersion,
           }
         : null,
-      listing: listingObj,
+      listing: {
+        ...listingObj,
+        isGated: false,
+      },
     });
   } catch (error) {
-    console.error('Error fetching listing details:', error);
+    console.error('Error fetching listing details:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to retrieve listing details from database.',
@@ -272,100 +381,106 @@ export const getListingById = async (req, res) => {
 
 export const createListing = async (req, res) => {
   try {
-    const {
-      publicTitle,
-      category,
-      region,
-      state,
-      askingPrice,
-      cashFlow,
-      grossRevenue,
-      inventory = 0,
-      establishedYear = new Date().getFullYear(),
-      employeeCount = 5,
-      teaserSummary,
-      imageUrl,
-      highlights = [],
-      territoryCoordinates,
-      privateData,
-    } = req.body;
-
-    if (!publicTitle || !category || !region || !state || !askingPrice || !cashFlow || !teaserSummary) {
+    const parsed = listingCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: 'Please complete all required listing fields.',
+        message: formatZodError(parsed.error),
       });
     }
 
-    const numericAskingPrice = Number(askingPrice);
-    const numericCashFlow = Number(cashFlow);
-    if (!Number.isFinite(numericAskingPrice) || numericAskingPrice <= 0 || !Number.isFinite(numericCashFlow) || numericCashFlow < 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Asking price and cash flow must be valid positive numbers.',
-      });
+    if (req.user.role !== 'admin') {
+      const existingCount = await Listing.countDocuments({ seller: req.user._id });
+      if (existingCount >= MAX_LISTINGS_PER_NON_ADMIN) {
+        return res.status(400).json({
+          success: false,
+          message: `Account listing limit reached (${MAX_LISTINGS_PER_NON_ADMIN} max). Contact an administrator.`,
+        });
+      }
     }
 
-    const territory = territoryCoordinates
+    const data = parsed.data;
+    const numericGrossRevenue = data.grossRevenue ?? Math.round(data.askingPrice * 1.5);
+    const territory = data.territoryCoordinates
       ? {
           type: 'Polygon',
-          coordinates: territoryCoordinates,
+          coordinates: data.territoryCoordinates,
         }
       : undefined;
 
+    const initialStatus =
+      req.user.role === 'admin' || req.user.isVerified ? 'active' : 'pending_review';
+
+    const pd = data.privateData || {};
     const listingPayload = {
-      publicTitle,
-      category,
-      region,
-      state: state.toUpperCase(),
-      askingPrice: numericAskingPrice,
-      cashFlow: numericCashFlow,
-      grossRevenue: Number(grossRevenue || numericAskingPrice * 1.5),
-      inventory: Number(inventory),
-      establishedYear: Number(establishedYear),
-      employeeCount: Number(employeeCount),
-      status: 'active',
-      teaserSummary,
-      imageUrl: resolveListingImageUrl(imageUrl, category),
-      highlights: highlights.length > 0 ? highlights : ['High-traffic commercial location', 'Turnkey management team'],
+      publicTitle: data.publicTitle,
+      category: data.category,
+      region: data.region,
+      state: data.state,
+      askingPrice: data.askingPrice,
+      cashFlow: data.cashFlow,
+      grossRevenue: numericGrossRevenue,
+      inventory: data.inventory,
+      establishedYear: data.establishedYear || new Date().getFullYear(),
+      employeeCount: data.employeeCount,
+      status: initialStatus,
+      teaserSummary: data.teaserSummary,
+      imageUrl: resolveListingImageUrl(data.imageUrl, data.category),
+      highlights:
+        data.highlights.length > 0
+          ? data.highlights
+          : ['High-traffic commercial location', 'Turnkey management team'],
       territory,
-      privateData: privateData || {
-        brandName: publicTitle,
-        legalEntity: 'Commercial Operating Co. LLC',
-        exactAddress: '100 Business Parkway',
-        city: region.split(',')[0] || 'Metro',
-        zipCode: '10001',
-        pnlBreakdown: {
-          annualGrossRevenue: Number(grossRevenue || askingPrice * 1.5),
-          costOfGoodsSold: Number(grossRevenue * 0.3 || 200000),
-          grossProfit: Number(grossRevenue * 0.7 || 500000),
-          operatingExpenses: Number(cashFlow * 0.8 || 150000),
-          payroll: Number(cashFlow * 0.9 || 180000),
-          royalties: Number(grossRevenue * 0.06 || 45000),
-          marketingFund: Number(grossRevenue * 0.02 || 15000),
+      privateData: {
+        brandName: pd.brandName || data.publicTitle,
+        legalEntity: pd.legalEntity || 'Commercial Operating Co. LLC',
+        exactAddress: pd.exactAddress || '100 Business Parkway',
+        city: pd.city || data.region.split(',')[0] || 'Metro',
+        zipCode: pd.zipCode || '10001',
+        pnlBreakdown: pd.pnlBreakdown || {
+          annualGrossRevenue: numericGrossRevenue,
+          costOfGoodsSold: Math.round(numericGrossRevenue * 0.3),
+          grossProfit: Math.round(numericGrossRevenue * 0.7),
+          operatingExpenses: Math.round(data.cashFlow * 0.8),
+          payroll: Math.round(data.cashFlow * 0.9),
+          royalties: Math.round(numericGrossRevenue * 0.06),
+          marketingFund: Math.round(numericGrossRevenue * 0.02),
           rentAndLease: 60000,
-          ebitda: Number(cashFlow),
-          netDiscretionaryEarnings: Number(cashFlow),
+          ebitda: data.cashFlow,
+          netDiscretionaryEarnings: data.cashFlow,
         },
-        franchisorApprovalDetails: {
+        franchisorApprovalDetails: pd.franchisorApprovalDetails || {
           franchiseFee: 40000,
           transferFee: 10000,
           minimumNetWorthRequirement: 400000,
           minimumLiquidCapitalRequirement: 120000,
           trainingDurationWeeks: 3,
         },
+        leaseDetails: pd.leaseDetails || undefined,
       },
       seller: req.user._id,
     };
 
     const newListing = await Listing.create(listingPayload);
+
+    await recordAuditEvent({
+      req,
+      action: 'listing.created',
+      targetType: 'listing',
+      targetId: newListing._id,
+      metadata: { status: initialStatus, category: newListing.category },
+    });
+
     return res.status(201).json({
       success: true,
-      message: 'Resale listing published successfully to MongoDB.',
+      message:
+        initialStatus === 'active'
+          ? 'Resale listing published successfully to marketplace.'
+          : 'Resale listing submitted for administrator moderation before public listing.',
       listing: newListing,
     });
   } catch (error) {
-    console.error('Error creating listing:', error);
+    console.error('Error creating listing:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to create listing in database.',
@@ -389,19 +504,21 @@ export const downloadListingDossier = async (req, res) => {
       req.user.role === 'admin' ||
       (listing.seller && listing.seller.toString() === req.user._id.toString());
 
-    let agreement = null;
+    let agreement = req.ndaAgreement || null;
     if (!isOwnerOrAdmin) {
-      agreement = await NdaAgreement.findOne({
-        buyer: req.user._id,
-        listing: id,
-        status: 'active',
+      const ndaCheck = await findValidNda({
+        buyerId: req.user._id,
+        listingId: id,
+        includeHash: true,
       });
-      if (!agreement) {
+      if (!ndaCheck.valid) {
         return res.status(403).json({
           success: false,
-          message: 'Active NDA execution is required before downloading Virtual Data Room dossiers.',
+          message:
+            'Active, non-expired NDA execution is required before downloading Virtual Data Room dossiers.',
         });
       }
+      agreement = ndaCheck.agreement;
     }
 
     const docs = listing.privateData?.documents || [];
@@ -421,6 +538,14 @@ export const downloadListingDossier = async (req, res) => {
     const pnl = listing.privateData?.pnlBreakdown || {};
     const lease = listing.privateData?.leaseDetails || {};
     const approval = listing.privateData?.franchisorApprovalDetails || {};
+
+    await recordAuditEvent({
+      req,
+      action: 'vdr.document_downloaded',
+      targetType: 'listing',
+      targetId: id,
+      metadata: { docIndex: idx, docType: selectedDoc.type },
+    });
 
     const doc = new PDFDocument({ margin: 45, size: 'A4' });
     res.setHeader('Content-Type', 'application/pdf');
@@ -450,7 +575,9 @@ export const downloadListingDossier = async (req, res) => {
       .fontSize(9.5)
       .font('Helvetica')
       .fillColor('#475569')
-      .text(`${selectedDoc.type} • ${listing.privateData?.brandName || listing.publicTitle} (${listing.state})`)
+      .text(
+        `${selectedDoc.type} • ${listing.privateData?.brandName || listing.publicTitle} (${listing.state})`
+      )
       .moveDown(1);
 
     doc
@@ -472,9 +599,9 @@ export const downloadListingDossier = async (req, res) => {
         }, ${listing.state} ${listing.privateData?.zipCode || ''}`
       )
       .text(
-        `Monthly Rent (NNN): ${fmt(lease.monthlyRent)} | Sq Ft: ${(lease.squareFootage || 0).toLocaleString()} | Expiration: ${
-          lease.expirationDate || 'N/A'
-        }`
+        `Monthly Rent (NNN): ${fmt(lease.monthlyRent)} | Sq Ft: ${(
+          lease.squareFootage || 0
+        ).toLocaleString()} | Expiration: ${lease.expirationDate || 'N/A'}`
       )
       .moveDown(1);
 
@@ -517,18 +644,20 @@ export const downloadListingDossier = async (req, res) => {
       )
       .moveDown(1.5);
 
+    const auditRef = agreement?.accessTokenHash
+      ? agreement.accessTokenHash.slice(0, 12).toUpperCase()
+      : 'OWNER_OR_ADMIN';
+
     doc
       .fontSize(8)
       .fillColor('#64748b')
       .text(
-        `NDA Audit Ref: ${
-          agreement ? agreement.accessToken.slice(0, 20) : 'OWNER_OR_ADMIN'
-        } • Downloaded ${new Date().toUTCString()} • Unauthorized redistribution strictly prohibited.`
+        `NDA Audit Ref: ${auditRef} • Downloaded ${new Date().toUTCString()} • Unauthorized redistribution strictly prohibited.`
       );
 
     doc.end();
   } catch (error) {
-    console.error('Error generating VDR dossier PDF:', error);
+    console.error('Error generating VDR dossier PDF:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to generate VDR dossier PDF.',

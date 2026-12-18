@@ -1,42 +1,73 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'resalehub_super_secret_jwt_key_2026';
+const MIN_SECRET_LENGTH = 32;
 
-export const protect = async (req, res, next) => {
-  let token = null;
+export function getJWT_SECRET() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim().length < MIN_SECRET_LENGTH) {
+    throw new Error(
+      `FATAL: JWT_SECRET environment variable must be set and at least ${MIN_SECRET_LENGTH} characters long.`
+    );
+  }
+  return secret;
+}
 
+export function extractTokenFromRequest(req) {
   if (
     req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer')
+    req.headers.authorization.startsWith('Bearer ')
   ) {
-    token = req.headers.authorization.split(' ')[1];
-  } else if (req.cookies && req.cookies.token) {
-    token = req.cookies.token;
+    return req.headers.authorization.slice(7).trim();
   }
+  if (req.cookies && typeof req.cookies.token === 'string' && req.cookies.token) {
+    return req.cookies.token;
+  }
+  return null;
+}
+
+export async function verifyRequestSession(req) {
+  const token = extractTokenFromRequest(req);
+  if (!token) return null;
+
+  const decoded = jwt.verify(token, getJWT_SECRET(), {
+    algorithms: ['HS256'],
+  });
+  if (!decoded?.id) return null;
+
+  const user = await User.findById(decoded.id).select('-password');
+  if (!user) return null;
+
+  const tokenVersion = Number.isInteger(decoded.tv) ? decoded.tv : 0;
+  if (tokenVersion !== (user.tokenVersion || 0)) {
+    return null;
+  }
+
+  return user;
+}
+
+export const protect = async (req, res, next) => {
+  const token = extractTokenFromRequest(req);
 
   if (!token) {
     return res.status(401).json({
       success: false,
-      message: 'Unauthorized: Access token missing. Please sign in.',
+      message: 'Unauthorized: Please sign in.',
     });
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.id).select('-password');
-
+    const user = await verifyRequestSession(req);
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Unauthorized: User account no longer exists.',
+        message: 'Invalid or expired authentication session. Please sign in again.',
       });
     }
 
     req.user = user;
     next();
-  } catch (err) {
-    console.error('JWT verification error:', err.message);
+  } catch {
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired authentication session. Please sign in again.',
@@ -49,11 +80,27 @@ export const requireRole = (...roles) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: `Forbidden: Access requires one of [${roles.join(', ')}] permissions. Current role: ${req.user?.role || 'Guest'}`,
+        message: 'Forbidden: Insufficient permissions for this resource.',
       });
     }
     next();
   };
 };
 
-export { JWT_SECRET };
+export const requireVerifiedAccount = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: 'Unauthorized: Please sign in.',
+    });
+  }
+  if (req.user.role === 'admin' || req.user.isVerified === true) {
+    return next();
+  }
+  return res.status(403).json({
+    success: false,
+    requiresVerification: true,
+    message:
+      'Account verification is required before using this workspace. An administrator will verify your credentials.',
+  });
+};

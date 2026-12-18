@@ -7,21 +7,25 @@ const MIME_TYPES: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
   '.gif': 'image/gif',
   '.avif': 'image/avif',
 };
 
 const ASSETS_ROOT = path.resolve(process.cwd(), 'assets');
 
-/** Serves static images stored inside frontend/assets at /assets/* paths. */
+/** Serves static raster images stored inside frontend/assets at /assets/* paths. */
 export async function GET(
   _req: Request,
-  context: { params: { slug?: string[] } }
+  context: { params: Promise<{ slug?: string[] }> }
 ) {
-  const segments = context.params?.slug || [];
+  const resolvedParams = await context.params;
+  const segments = resolvedParams?.slug || [];
   if (segments.length === 0) {
     return NextResponse.json({ error: 'Asset path required' }, { status: 400 });
+  }
+
+  if (segments.some((seg) => !seg || seg === '.' || seg === '..' || seg.includes('\0'))) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const targetPath = path.resolve(ASSETS_ROOT, ...segments);
@@ -29,15 +33,29 @@ export async function GET(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
+  const ext = path.extname(targetPath).toLowerCase();
+  const contentType = MIME_TYPES[ext];
+  if (!contentType) {
+    return NextResponse.json({ error: 'Unsupported asset type' }, { status: 403 });
+  }
+
   try {
-    const fileBuffer = await fs.readFile(targetPath);
-    const ext = path.extname(targetPath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const [realRoot, realTarget] = await Promise.all([
+      fs.realpath(ASSETS_ROOT),
+      fs.realpath(targetPath),
+    ]);
+    if (!realTarget.startsWith(realRoot + path.sep)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const fileBuffer = await fs.readFile(realTarget);
 
     return new NextResponse(fileBuffer, {
       status: 200,
       headers: {
         'Content-Type': contentType,
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'",
         'Cache-Control':
           process.env.NODE_ENV === 'production'
             ? 'public, max-age=3600, must-revalidate'

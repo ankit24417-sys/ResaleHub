@@ -5,10 +5,17 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load unified root .env file so frontend and backend share one configuration source
-function loadRootEnv() {
+const ALLOWED_FRONTEND_ENV_KEYS = new Set([
+  'NEXT_PUBLIC_API_URL',
+  'NEXT_PUBLIC_APK_DOWNLOAD_URL',
+  'BACKEND_INTERNAL_URL',
+]);
+
+// Load only explicitly allowlisted frontend variables from root .env (never backend DB/JWT/admin secrets)
+function readAllowlistedFrontendEnv() {
+  const result = {};
   const rootEnvPath = path.resolve(__dirname, '../.env');
-  if (!fs.existsSync(rootEnvPath)) return;
+  if (!fs.existsSync(rootEnvPath)) return result;
 
   const lines = fs.readFileSync(rootEnvPath, 'utf8').split(/\r?\n/);
   for (const line of lines) {
@@ -19,8 +26,9 @@ function loadRootEnv() {
     if (eqIndex === -1) continue;
 
     const key = trimmed.slice(0, eqIndex).trim();
-    let val = trimmed.slice(eqIndex + 1).trim();
+    if (!ALLOWED_FRONTEND_ENV_KEYS.has(key)) continue;
 
+    let val = trimmed.slice(eqIndex + 1).trim();
     if (
       (val.startsWith('"') && val.endsWith('"')) ||
       (val.startsWith("'") && val.endsWith("'"))
@@ -28,50 +36,96 @@ function loadRootEnv() {
       val = val.slice(1, -1);
     }
 
-    if (process.env[key] === undefined) {
-      process.env[key] = val;
-    }
+    result[key] = val;
   }
+  return result;
 }
 
-loadRootEnv();
-
-// Normalize API URL so trailing slashes or omitted "/api" suffixes resolve cleanly
-const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api')
+const fileEnv = readAllowlistedFrontendEnv();
+const rawApiUrl = (
+  process.env.BACKEND_INTERNAL_URL ||
+  fileEnv.BACKEND_INTERNAL_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  fileEnv.NEXT_PUBLIC_API_URL ||
+  'http://localhost:5000/api'
+)
   .trim()
   .replace(/\/+$/, '');
-const apiUrl = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
+
+let normalizedApiUrl = 'http://localhost:5000/api';
+try {
+  const parsed = new URL(rawApiUrl);
+  if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    const clean = `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
+    normalizedApiUrl = clean.endsWith('/api') ? clean : `${clean}/api`;
+  }
+} catch {
+  // Keep safe local fallback if malformed
+}
+
+const publicApiUrl = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  fileEnv.NEXT_PUBLIC_API_URL ||
+  '/api'
+).trim();
+
+const apkDownloadUrl = (
+  process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL ||
+  fileEnv.NEXT_PUBLIC_APK_DOWNLOAD_URL ||
+  ''
+).trim();
+
+const apiOrigin = new URL(normalizedApiUrl).origin;
+const cspDirectives = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : ''),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${apiOrigin}`,
+].join('; ');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   env: {
-    NEXT_PUBLIC_API_URL: apiUrl,
+    NEXT_PUBLIC_API_URL: publicApiUrl,
+    ...(apkDownloadUrl.startsWith('https://')
+      ? { NEXT_PUBLIC_APK_DOWNLOAD_URL: apkDownloadUrl }
+      : {}),
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-    ],
+    remotePatterns: [],
   },
   async headers() {
     return [
       {
-        source: '/downloads/:file*.apk',
+        source: '/:path*',
         headers: [
           {
-            key: 'Content-Type',
-            value: 'application/vnd.android.package-archive',
+            key: 'Content-Security-Policy',
+            value: cspDirectives,
           },
           {
-            key: 'Content-Disposition',
-            value: 'attachment; filename="ResaleHub.apk"',
+            key: 'X-Frame-Options',
+            value: 'DENY',
           },
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
           },
         ],
       },
@@ -81,7 +135,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: `${apiUrl}/:path*`,
+        destination: `${normalizedApiUrl}/:path*`,
       },
     ];
   },

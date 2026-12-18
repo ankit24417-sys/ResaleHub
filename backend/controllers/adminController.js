@@ -5,24 +5,59 @@ import NdaAgreement from '../models/NdaAgreement.js';
 import TransferApplication from '../models/TransferApplication.js';
 import User from '../models/User.js';
 import Inquiry from '../models/Inquiry.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
 
-export const getAdminOverview = async (_req, res) => {
+const MAX_ADMIN_PAGE_SIZE = 100;
+
+export const getAdminOverview = async (req, res) => {
   try {
     res.setHeader('Cache-Control', 'no-store');
 
-    const [listings, offers, ndas, transfers, users, inquiries] = await Promise.all([
+    const rawLimit = Number(req.query?.limit);
+    const limit =
+      Number.isInteger(rawLimit) && rawLimit > 0
+        ? Math.min(rawLimit, MAX_ADMIN_PAGE_SIZE)
+        : MAX_ADMIN_PAGE_SIZE;
+
+    const [
+      listings,
+      offers,
+      ndas,
+      transfers,
+      users,
+      inquiries,
+      totalListingsCount,
+      totalOffersCount,
+      totalNdasCount,
+      totalTransfersCount,
+      totalUsersCount,
+      totalInquiriesCount,
+    ] = await Promise.all([
       Listing.find({})
         .populate('seller', 'name email company')
-        .sort({ updatedAt: -1, createdAt: -1 }),
-      Offer.find({}).sort({ createdAt: -1 }),
+        .sort({ updatedAt: -1, createdAt: -1 })
+        .limit(limit),
+      Offer.find({}).sort({ createdAt: -1 }).limit(limit),
       NdaAgreement.find({})
+        .select('-accessToken -accessTokenHash -ipAddress -buyerPhone')
         .populate('listing', 'publicTitle state region privateData.brandName')
-        .sort({ signedAt: -1, createdAt: -1 }),
+        .sort({ signedAt: -1, createdAt: -1 })
+        .limit(limit),
       TransferApplication.find({})
         .populate('listing', 'publicTitle privateData.brandName')
-        .sort({ createdAt: -1 }),
-      User.find({}).select('-password').sort({ createdAt: -1 }),
-      Inquiry.find({}).sort({ createdAt: -1 }),
+        .sort({ createdAt: -1 })
+        .limit(limit),
+      User.find({})
+        .select('-password -phone -resetPasswordTokenHash -resetPasswordExpiresAt')
+        .sort({ createdAt: -1 })
+        .limit(limit),
+      Inquiry.find({}).sort({ createdAt: -1 }).limit(limit),
+      Listing.countDocuments({}),
+      Offer.countDocuments({}),
+      NdaAgreement.countDocuments({}),
+      TransferApplication.countDocuments({}),
+      User.countDocuments({}),
+      Inquiry.countDocuments({}),
     ]);
 
     const ndaCountMap = new Map();
@@ -60,7 +95,8 @@ export const getAdminOverview = async (_req, res) => {
         acceptedOffer: null,
         highestOffer: null,
       };
-      const winningOffer = oStats.acceptedOffer || (obj.status === 'sold' ? oStats.highestOffer : null);
+      const winningOffer =
+        oStats.acceptedOffer || (obj.status === 'sold' ? oStats.highestOffer : null);
 
       return {
         _id: obj._id,
@@ -100,6 +136,7 @@ export const getAdminOverview = async (_req, res) => {
     const activeListings = enrichedListings.filter((l) => l.status === 'active');
     const underContractListings = enrichedListings.filter((l) => l.status === 'under_contract');
     const soldListings = enrichedListings.filter((l) => l.status === 'sold');
+    const pendingReviewListings = enrichedListings.filter((l) => l.status === 'pending_review');
 
     const soldVolume = soldListings.reduce(
       (sum, item) => sum + (item.winningOffer?.offerAmount || item.askingPrice || 0),
@@ -115,24 +152,32 @@ export const getAdminOverview = async (_req, res) => {
     );
 
     const kpis = {
-      totalListings: enrichedListings.length,
+      totalListings: totalListingsCount,
       activeCount: activeListings.length,
+      pendingReviewCount: pendingReviewListings.length,
       underContractCount: underContractListings.length,
       soldCount: soldListings.length,
       totalInventoryVolume,
       soldVolume,
       underContractVolume,
-      totalOffers: offers.length,
+      totalOffers: totalOffersCount,
       acceptedOffers: offers.filter((o) => o.status === 'accepted').length,
       activeNdas: ndas.filter((n) => n.status === 'active').length,
-      totalNdas: ndas.length,
-      totalUsers: users.length,
+      totalNdas: totalNdasCount,
+      totalUsers: totalUsersCount,
       verifiedUsers: users.filter((u) => u.isVerified).length,
       pendingTransfers: transfers.filter((t) => t.status !== 'Approved').length,
-      totalTransfers: transfers.length,
+      totalTransfers: totalTransfersCount,
       openInquiries: inquiries.filter((i) => i.status !== 'contacted').length,
-      totalInquiries: inquiries.length,
+      totalInquiries: totalInquiriesCount,
     };
+
+    await recordAuditEvent({
+      req,
+      action: 'admin.overview_viewed',
+      targetType: 'admin',
+      metadata: { limit },
+    });
 
     return res.json({
       success: true,
@@ -145,7 +190,7 @@ export const getAdminOverview = async (_req, res) => {
       inquiries,
     });
   } catch (error) {
-    console.error('Admin overview error:', error);
+    console.error('Admin overview error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to load administrative telemetry.',
@@ -162,10 +207,10 @@ export const updateListingStatusAdmin = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Listing not found.' });
     }
 
-    if (!['active', 'under_contract', 'sold'].includes(status)) {
+    if (!['pending_review', 'active', 'under_contract', 'sold'].includes(status)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid listing status. Expected active, under_contract, or sold.',
+        message: 'Invalid listing status. Expected pending_review, active, under_contract, or sold.',
       });
     }
 
@@ -179,13 +224,21 @@ export const updateListingStatusAdmin = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Listing not found.' });
     }
 
+    await recordAuditEvent({
+      req,
+      action: 'admin.listing_status_updated',
+      targetType: 'listing',
+      targetId: id,
+      metadata: { status },
+    });
+
     return res.json({
       success: true,
       message: `Listing status updated to ${status.replace('_', ' ')}.`,
       listing,
     });
   } catch (error) {
-    console.error('Admin listing status error:', error);
+    console.error('Admin listing status error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to update listing status.',
@@ -209,6 +262,13 @@ export const deleteListingAdmin = async (req, res) => {
       NdaAgreement.deleteMany({ listing: id }),
       Offer.deleteMany({ listing: id }),
       TransferApplication.updateMany({ listing: id }, { $unset: { listing: '' } }),
+      recordAuditEvent({
+        req,
+        action: 'admin.listing_deleted',
+        targetType: 'listing',
+        targetId: id,
+        metadata: { publicTitle: deleted.publicTitle },
+      }),
     ]);
 
     return res.json({
@@ -216,7 +276,7 @@ export const deleteListingAdmin = async (req, res) => {
       message: 'Franchise listing and linked offer/NDA records removed.',
     });
   } catch (error) {
-    console.error('Admin delete listing error:', error);
+    console.error('Admin delete listing error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to delete listing.',
@@ -238,6 +298,9 @@ export const updateUserAdmin = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found.' });
     }
 
+    const prevRole = user.role;
+    const prevVerified = user.isVerified;
+
     if (typeof isVerified === 'boolean') {
       user.isVerified = isVerified;
     }
@@ -256,14 +319,33 @@ export const updateUserAdmin = async (req, res) => {
       user.role = role;
     }
 
+    // Invalidate prior JWTs whenever role or verification is downgraded/altered
+    if (prevRole !== user.role || (prevVerified && !user.isVerified)) {
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+    }
+
     await user.save();
+
+    await recordAuditEvent({
+      req,
+      action: 'admin.user_updated',
+      targetType: 'user',
+      targetId: id,
+      metadata: {
+        targetEmail: user.email,
+        prevRole,
+        nextRole: user.role,
+        isVerified: user.isVerified,
+      },
+    });
+
     return res.json({
       success: true,
       message: `Updated account ${user.email}.`,
       user,
     });
   } catch (error) {
-    console.error('Admin update user error:', error);
+    console.error('Admin update user error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to update user account.',
@@ -284,10 +366,29 @@ export const revokeNdaAdmin = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid NDA status.' });
     }
 
-    const nda = await NdaAgreement.findByIdAndUpdate(id, { status }, { new: true });
+    const update =
+      status === 'revoked'
+        ? { status, revokedAt: new Date() }
+        : status === 'active'
+        ? {
+            status,
+            revokedAt: null,
+            expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          }
+        : { status };
+
+    const nda = await NdaAgreement.findByIdAndUpdate(id, update, { new: true });
     if (!nda) {
       return res.status(404).json({ success: false, message: 'NDA record not found.' });
     }
+
+    await recordAuditEvent({
+      req,
+      action: 'admin.nda_status_updated',
+      targetType: 'nda',
+      targetId: id,
+      metadata: { status, listing: nda.listing?.toString() },
+    });
 
     return res.json({
       success: true,
@@ -295,7 +396,7 @@ export const revokeNdaAdmin = async (req, res) => {
       nda,
     });
   } catch (error) {
-    console.error('Admin NDA update error:', error);
+    console.error('Admin NDA update error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Failed to update NDA record status.',

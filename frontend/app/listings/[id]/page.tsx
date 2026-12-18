@@ -90,7 +90,7 @@ type VdrTab = 'overview' | 'financials' | 'transfer' | 'dossiers';
 
 export default function ListingDetailPage() {
   const params = useParams();
-  const { user, token, isAuthenticated, isLoading, updateUser } = useAuth();
+  const { user, isAuthenticated, isLoading, updateUser } = useAuth();
   const listingId = params?.id as string;
 
   const [listing, setListing] = useState<ListingDetail | null>(null);
@@ -132,11 +132,9 @@ export default function ListingDetailPage() {
   const fetchListingData = useCallback(async () => {
     try {
       setLoading(true);
-      const headers: HeadersInit = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const res = await fetch(`/api/listings/${listingId}`, {
-        headers,
+        credentials: 'include',
         cache: 'no-store',
       });
       if (!res.ok) {
@@ -155,7 +153,7 @@ export default function ListingDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [listingId, token]);
+  }, [listingId]);
 
   useEffect(() => {
     if (user) {
@@ -208,9 +206,9 @@ export default function ListingDetailPage() {
     try {
       const res = await fetch('/api/nda/sign', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           listingId,
@@ -238,10 +236,9 @@ export default function ListingDetailPage() {
 
   const handleDownloadNda = async () => {
     try {
-      const headers: HeadersInit = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`/api/nda/download/${listingId}`, { headers });
+      const res = await fetch(`/api/nda/download/${listingId}`, {
+        credentials: 'include',
+      });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.message || 'Unable to download executed NDA PDF.');
@@ -274,9 +271,9 @@ export default function ListingDetailPage() {
     try {
       const res = await fetch('/api/auth/liquidity', {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ liquidCapital: numericVal }),
       });
@@ -284,10 +281,16 @@ export default function ListingDetailPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.message || 'Failed to update liquid capital.');
       }
-      setUserLiquidOverride(numericVal);
-      updateUser({ liquidCapital: numericVal });
+      const nextLiquid = data?.user?.liquidCapital ?? numericVal;
+      const nextVerified = Boolean(data?.user?.isVerified);
+      setUserLiquidOverride(nextLiquid);
+      updateUser({ liquidCapital: nextLiquid, isVerified: nextVerified });
       setProofModalOpen(false);
-      showToast(`Proof of funds updated. Liquid capital verified at $${numericVal.toLocaleString()}.`);
+      showToast(
+        nextVerified
+          ? `Proof of funds updated and verified at $${nextLiquid.toLocaleString()}.`
+          : `Declared liquid capital updated to $${nextLiquid.toLocaleString()} (pending admin verification).`
+      );
     } catch (err: any) {
       setProofError(err.message || 'Error updating proof of funds.');
     } finally {
@@ -303,9 +306,9 @@ export default function ListingDetailPage() {
     try {
       const res = await fetch('/api/offers', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           listingId,
@@ -338,11 +341,8 @@ export default function ListingDetailPage() {
 
   const handleDownloadDoc = async (docIndex: number, docTitle: string) => {
     try {
-      const headers: HeadersInit = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
       const res = await fetch(`/api/listings/${listingId}/documents/${docIndex}/download`, {
-        headers,
+        credentials: 'include',
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
@@ -374,11 +374,13 @@ export default function ListingDetailPage() {
     }).format(val);
   };
 
-  const askingPrice = listing?.askingPrice || 0;
-  const requiredLiquidCapital = Math.round(0.3 * askingPrice);
+  const askingPrice = listing?.askingPrice ?? 0;
+  const requiredLiquidCapital = listing?.askingPrice ? Math.round(0.3 * listing.askingPrice) : 0;
   const activeLiquidCapital =
     userLiquidOverride !== null ? userLiquidOverride : user?.liquidCapital ?? 0;
-  const isQualifiedBuyer = activeLiquidCapital >= requiredLiquidCapital;
+  const isAccountVerified = Boolean(user?.isVerified);
+  const isQualifiedBuyer =
+    requiredLiquidCapital > 0 && activeLiquidCapital >= requiredLiquidCapital;
   const sdeMultiple =
     listing?.askingPrice && listing?.cashFlow && listing.cashFlow > 0
       ? (listing.askingPrice / listing.cashFlow).toFixed(2)
@@ -506,7 +508,7 @@ export default function ListingDetailPage() {
                   Asking Price
                 </span>
                 <span className="block font-display font-extrabold text-xl sm:text-2xl text-white mt-0.5 whitespace-nowrap">
-                  {formatCurrency(listing.askingPrice)}
+                  {ndaSigned ? formatCurrency(listing.askingPrice) : 'NDA Gated'}
                 </span>
               </div>
               <div className="px-4 sm:px-5 py-3.5">
@@ -514,7 +516,7 @@ export default function ListingDetailPage() {
                   Annual SDE
                 </span>
                 <span className="block font-display font-extrabold text-xl sm:text-2xl text-folio-clearanceInk mt-0.5 whitespace-nowrap">
-                  {formatCurrency(listing.cashFlow)}
+                  {ndaSigned ? formatCurrency(listing.cashFlow) : 'NDA Gated'}
                 </span>
               </div>
             </div>
@@ -557,20 +559,22 @@ export default function ListingDetailPage() {
               </div>
               <div className="tabular-nums">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-folio-ink">
-                  {isQualifiedBuyer
+                  {isQualifiedBuyer && isAccountVerified
                     ? 'Verified Buyer Liquidity Status'
+                    : isQualifiedBuyer
+                    ? 'Declared Liquidity Meets 30% Rule (Pending Admin Verification)'
                     : 'Franchisor Liquidity Threshold Notice (30% Equity Rule)'}
                 </h2>
                 <p className="text-xs text-folio-inkSoft mt-0.5">
                   {isQualifiedBuyer
-                    ? `Your declared liquid capital (${formatCurrency(
+                    ? `Your ${isAccountVerified ? 'verified' : 'self-reported'} liquid capital (${formatCurrency(
                         activeLiquidCapital
                       )}) meets the franchisor's 30% equity requirement (${formatCurrency(
                         requiredLiquidCapital
-                      )}).`
+                      )}).${!isAccountVerified ? ' Admin verification is required prior to submitting a binding LOI.' : ''}`
                     : `Minimum 30% liquid capital required is ${formatCurrency(
                         requiredLiquidCapital
-                      )}. Your current verified capital is ${formatCurrency(activeLiquidCapital)}.`}
+                      )}. Your current ${isAccountVerified ? 'verified' : 'self-reported'} capital is ${formatCurrency(activeLiquidCapital)}.`}
                 </p>
               </div>
             </div>
@@ -1092,7 +1096,11 @@ export default function ListingDetailPage() {
                         className="mt-0.5 rounded-sm border-folio-rule text-folio-clearance focus:ring-folio-clearance"
                       />
                       <span className="text-xs text-folio-inkSoft leading-snug tabular-nums">
-                        I certify that I meet the minimum liquidity threshold of {formatCurrency(requiredLiquidCapital)}.
+                        {requiredLiquidCapital > 0
+                          ? `I certify that I meet the minimum liquidity threshold of ${formatCurrency(
+                              requiredLiquidCapital
+                            )}.`
+                          : 'I certify that I meet the franchisor’s 30% liquid capital qualification threshold.'}
                       </span>
                     </label>
                   </div>
@@ -1213,7 +1221,7 @@ export default function ListingDetailPage() {
               )}
               <div>
                 <label htmlFor="proof-amount-input" className={labelClass}>
-                  Verified Liquid Capital ($ USD)
+                  Self-Reported Liquid Capital ($ USD)
                 </label>
                 <input
                   id="proof-amount-input"
@@ -1224,6 +1232,9 @@ export default function ListingDetailPage() {
                   onChange={(e) => setProofAmountInput(e.target.value)}
                   className={`${inputClass} font-mono font-bold tabular-nums`}
                 />
+                <p className="text-[11px] text-folio-inkMuted mt-1">
+                  Updating this amount resets account verification until reviewed by a platform administrator.
+                </p>
               </div>
 
               <div>
@@ -1259,7 +1270,7 @@ export default function ListingDetailPage() {
                   disabled={uploadingProof}
                   className="flex-1 min-h-[42px] py-2.5 rounded-sm bg-atrium-cta text-white font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-50"
                 >
-                  {uploadingProof ? 'Verifying...' : 'Save Proof'}
+                  {uploadingProof ? 'Submitting...' : 'Save Declaration'}
                 </button>
               </div>
             </form>

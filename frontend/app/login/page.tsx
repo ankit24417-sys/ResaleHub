@@ -16,15 +16,14 @@ import {
   AUTH_INPUT_CLASS,
   AUTH_SUBMIT_BTN_CLASS,
 } from '@/components/auth/AuthCardShell';
+import { sanitizeInternalRedirect } from '@/lib/redirect';
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect');
-  const explicitRedirect =
-    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-      ? rawRedirect
-      : null;
+  const sanitized = sanitizeInternalRedirect(rawRedirect, '');
+  const explicitRedirect = sanitized || null;
   const tabParam = searchParams.get('tab');
 
   const { user, isAuthenticated, login, logout } = useAuth();

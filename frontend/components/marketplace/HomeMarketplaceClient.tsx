@@ -48,7 +48,7 @@ const HOMEPAGE_FAQS = [
 ];
 
 export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceClientProps) {
-  const { user, isAuthenticated, token } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [listings, setListings] = useState<ListingTeaser[]>(initialListings);
   const [loading, setLoading] = useState(initialListings.length === 0);
   const [myOffers, setMyOffers] = useState<MyOfferSummary[]>([]);
@@ -59,7 +59,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
   const [sector, setSector] = useState('All Categories');
 
   useEffect(() => {
-    if (skipInitialGuestFetchRef.current && !isAuthenticated && !token) {
+    if (skipInitialGuestFetchRef.current && !isAuthenticated) {
       skipInitialGuestFetchRef.current = false;
       return;
     }
@@ -68,10 +68,11 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
     const fetchListings = async () => {
       try {
         if (listings.length === 0) setLoading(true);
-        const headers: HeadersInit = {};
-        if (token) headers['Authorization'] = `Bearer ${token}`;
 
-        const res = await fetch('/api/listings', { headers, cache: 'no-store' });
+        const res = await fetch('/api/listings', {
+          credentials: 'include',
+          cache: 'no-store',
+        });
         if (!res.ok) throw new Error('Failed to load listings');
         const data = await res.json();
         setListings(Array.isArray(data.listings) ? data.listings : []);
@@ -84,17 +85,17 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
 
     fetchListings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, isAuthenticated]);
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       setMyOffers([]);
       setOffersExpanded(false);
       return;
     }
 
     fetch('/api/offers/my', {
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
       cache: 'no-store',
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -104,7 +105,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
         }
       })
       .catch(() => {});
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated]);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(listings.map((item) => item.category).filter(Boolean)));
@@ -145,7 +146,7 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                 <span className="font-medium text-slate-200">Signed in as {user.name}</span>
                 {user.role === 'buyer' && typeof user.liquidCapital === 'number' && (
                   <span className="text-emerald-300 font-mono tabular-nums">
-                    · Verified Liquidity: ${user.liquidCapital.toLocaleString()}
+                    · {user.isVerified ? 'Verified Liquidity' : 'Declared Liquidity'}: ${user.liquidCapital.toLocaleString()}
                   </span>
                 )}
               </div>
