@@ -449,35 +449,33 @@ export default function AdminDashboardPage() {
 
         <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-6 space-y-5">
           {/* Compact Top Command Bar & Live Telemetry Strip */}
-          <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Admin Oversight</span>
-                </span>
-                <h1 className="font-heading text-lg font-bold tracking-tight text-slate-950">
+          <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
+                <h1 className="font-heading text-base font-bold tracking-tight text-slate-950">
                   Platform Operations
                 </h1>
               </div>
 
               {kpis && (
-                <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-                  <span className="rounded-full bg-stone-100 px-2.5 py-1 font-medium text-slate-700">
-                    <strong className="text-slate-950">
+                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-slate-600">
+                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-medium text-slate-700">
+                    <strong className="font-semibold text-slate-950">
                       {kpis.activeCount}/{kpis.totalListings}
                     </strong>{' '}
                     Active · {formatCurrency(kpis.totalInventoryVolume)}
                   </span>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
-                    <strong>{kpis.soldCount}</strong> Sold · {kpis.underContractCount} Escrow
+                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
+                    <strong className="font-semibold">{kpis.soldCount}</strong> Sold ·{' '}
+                    {kpis.underContractCount} Escrow
                   </span>
-                  <span className="rounded-full bg-stone-100 px-2.5 py-1 font-medium text-slate-700">
-                    <strong className="text-slate-950">{kpis.totalOffers}</strong> LOIs ·{' '}
-                    <strong className="text-slate-950">{kpis.activeNdas}</strong> NDAs
+                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-medium text-slate-700">
+                    <strong className="font-semibold text-slate-950">{kpis.totalOffers}</strong> LOIs ·{' '}
+                    <strong className="font-semibold text-slate-950">{kpis.activeNdas}</strong> NDAs
                   </span>
-                  <span className="rounded-full bg-stone-100 px-2.5 py-1 font-medium text-slate-700">
-                    <strong className="text-slate-950">{kpis.totalUsers}</strong> Users ·{' '}
+                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-medium text-slate-700">
+                    <strong className="font-semibold text-slate-950">{kpis.totalUsers}</strong> Users ·{' '}
                     {kpis.pendingTransfers} Transfers
                   </span>
                 </div>
@@ -487,7 +485,7 @@ export default function AdminDashboardPage() {
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
                 href="/seller/create"
-                className="rh-press inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                className="rh-press inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Publish Franchise</span>
@@ -496,16 +494,16 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={handleManualRefresh}
                 disabled={loading}
-                className="rh-press inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-slate-900 transition-colors disabled:opacity-50"
+                className="rh-press inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-slate-400 hover:text-slate-950 transition-colors disabled:opacity-50"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-amber-600 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 text-slate-600 ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
             </div>
           </header>
 
           {error && (
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center justify-between gap-3">
               <span>{error}</span>
               <button
                 type="button"
@@ -529,16 +527,16 @@ export default function AdminDashboardPage() {
 
             <div className="flex-1 min-w-0 w-full space-y-5">
               {/* Active Section Header & Filter Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-slate-700">
                     <activeSectionMeta.icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-heading text-base font-bold text-slate-950 truncate">
+                    <h2 className="font-heading text-sm font-semibold text-slate-950 truncate">
                       {activeSectionMeta.label}
                     </h2>
-                    <p className="text-xs text-slate-500 truncate">
+                    <p className="text-xs text-slate-600 truncate">
                       {activeSectionMeta.description}
                     </p>
                   </div>
@@ -546,9 +544,9 @@ export default function AdminDashboardPage() {
 
                 <label
                   htmlFor="admin-search"
-                  className="flex items-center gap-2 rounded-2xl bg-stone-50 px-3.5 py-2 sm:w-72 shrink-0 border border-slate-200/70 focus-within:border-amber-500 transition-colors"
+                  className="flex items-center gap-2 rounded-lg bg-stone-50 px-3 py-1.5 sm:w-72 shrink-0 border border-slate-200 focus-within:border-amber-500 transition-colors"
                 >
-                  <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                  <Search className="w-4 h-4 text-slate-500 shrink-0" />
                   <input
                     id="admin-search"
                     name="adminSearch"
@@ -557,14 +555,14 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Filter brand, buyer, error..."
                     aria-label="Filter admin records"
-                    className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 outline-none"
+                    className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-500 outline-none"
                   />
                   {searchTerm && (
                     <button
                       type="button"
                       onClick={() => setSearchTerm('')}
                       aria-label="Clear filter"
-                      className="text-slate-400 hover:text-slate-700 shrink-0"
+                      className="text-slate-500 hover:text-slate-800 shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -577,7 +575,7 @@ export default function AdminDashboardPage() {
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="h-28 rounded-3xl border border-slate-200 bg-white animate-pulse"
+                      className="h-28 rounded-xl border border-slate-200 bg-white animate-pulse"
                     />
                   ))}
                 </div>
