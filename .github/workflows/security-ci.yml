@@ -1,0 +1,81 @@
+name: Security & Quality Gates
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  hygiene-and-audits:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Secret scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify no sensitive artifacts tracked or unsafe Android permissions/signing
+        run: |
+          if git ls-files | grep -E '(^\.env$|\.apk$|\.jks$|(?<!debug)\.keystore$)'; then
+            echo "ERROR: Tracked secret env, APK, or release keystore found in git."
+            exit 1
+          fi
+          if grep -E 'SYSTEM_ALERT_WINDOW|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|allowBackup="true"' mobile/android/app/src/main/AndroidManifest.xml; then
+            echo "ERROR: Disallowed permission or allowBackup=\"true\" in release AndroidManifest.xml."
+            exit 1
+          fi
+          if grep -A5 "release {" mobile/android/app/build.gradle | grep -q "signingConfigs\.debug"; then
+            echo "ERROR: Debug signingConfig found in Android release build."
+            exit 1
+          fi
+
+      - name: Backend dependency audit (fail on moderate+)
+        working-directory: backend
+        run: npm ci --ignore-scripts && npm audit --audit-level=moderate
+
+      - name: Frontend dependency audit (fail on moderate+)
+        working-directory: frontend
+        run: npm ci --ignore-scripts && npm audit --audit-level=moderate
+
+      - name: Mobile dependency audit (fail on high+, report upstream moderate)
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm audit || true
+
+  typecheck-build-and-security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Backend syntax & security regression tests
+        working-directory: backend
+        run: npm ci --ignore-scripts && npm run security:check
+
+      - name: Frontend TypeScript & production build
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: /api
+        run: npm ci --ignore-scripts && npx tsc --noEmit && npm run build
+
+      - name: Mobile TypeScript check
+        working-directory: mobile
+        run: npm ci --ignore-scripts && npx tsc --noEmit

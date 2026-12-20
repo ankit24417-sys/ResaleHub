@@ -10,6 +10,7 @@ export interface User {
   company?: string;
   phone?: string;
   isVerified?: boolean;
+  emailVerified?: boolean;
   netWorth?: number;
   liquidCapital?: number;
 }

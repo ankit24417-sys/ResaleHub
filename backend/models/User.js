@@ -56,6 +56,20 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerificationTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    emailVerificationExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
     tokenVersion: {
       type: Number,
       default: 0,
@@ -86,6 +100,8 @@ const userSchema = new mongoose.Schema(
         delete ret.password;
         delete ret.resetPasswordTokenHash;
         delete ret.resetPasswordExpiresAt;
+        delete ret.emailVerificationTokenHash;
+        delete ret.emailVerificationExpiresAt;
         delete ret.__v;
         return ret;
       },
@@ -95,6 +111,8 @@ const userSchema = new mongoose.Schema(
         delete ret.password;
         delete ret.resetPasswordTokenHash;
         delete ret.resetPasswordExpiresAt;
+        delete ret.emailVerificationTokenHash;
+        delete ret.emailVerificationExpiresAt;
         delete ret.__v;
         return ret;
       },

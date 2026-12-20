@@ -154,7 +154,24 @@ export const ndaSignSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   company: z.string().trim().max(160).optional().default(''),
   phone: z.string().trim().max(40).optional().default(''),
-  confirmPassword: z.string().min(1).max(128).optional(),
+  confirmPassword: z
+    .string({ required_error: 'Account password confirmation is required to execute a legal NDA.' })
+    .min(1, 'Account password confirmation is required to execute a legal NDA.')
+    .max(128),
+});
+
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(16, 'Invalid verification token.').max(256),
+});
+
+export const resendVerificationSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(160)
+    .transform((v) => v.toLowerCase())
+    .optional(),
 });
 
 export const offerCreateSchema = z

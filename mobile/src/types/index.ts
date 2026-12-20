@@ -10,6 +10,7 @@ export interface User {
   netWorth?: number;
   liquidCapital?: number;
   isVerified?: boolean;
+  emailVerified?: boolean;
 }
 
 export interface ListingDocument {
@@ -88,6 +89,10 @@ export interface QualificationCheck {
   userLiquidCapital: number;
   isQualifiedBuyer: boolean;
   isAccountVerified?: boolean;
+  isEmailVerified?: boolean;
+  canExecuteNda?: boolean;
+  qualificationCode?: string | null;
+  qualificationMessage?: string | null;
   thresholdPercentage: number;
   ndaGated?: boolean;
 }

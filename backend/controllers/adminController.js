@@ -217,7 +217,7 @@ export const updateListingStatusAdmin = async (req, res) => {
     const listing = await Listing.findByIdAndUpdate(
       id,
       { status },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-privateData.documents');
 
     if (!listing) {
@@ -377,7 +377,9 @@ export const revokeNdaAdmin = async (req, res) => {
           }
         : { status };
 
-    const nda = await NdaAgreement.findByIdAndUpdate(id, update, { new: true });
+    const nda = await NdaAgreement.findByIdAndUpdate(id, update, {
+      returnDocument: 'after',
+    });
     if (!nda) {
       return res.status(404).json({ success: false, message: 'NDA record not found.' });
     }

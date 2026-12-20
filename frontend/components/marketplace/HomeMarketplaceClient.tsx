@@ -149,6 +149,14 @@ export function HomeMarketplaceClient({ initialListings = [] }: HomeMarketplaceC
                     · {user.isVerified ? 'Verified Liquidity' : 'Declared Liquidity'}: ${user.liquidCapital.toLocaleString()}
                   </span>
                 )}
+                {!user.emailVerified && user.role !== 'admin' && (
+                  <Link
+                    href="/verify-email"
+                    className="rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/30"
+                  >
+                    Verify Email Required
+                  </Link>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">

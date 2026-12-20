@@ -7,6 +7,7 @@ import User from '../models/User.js';
 import { ndaSignSchema, formatZodError } from '../utils/validation.js';
 import { findValidNda, hashNdaAccessToken } from '../utils/ndaService.js';
 import { getTrustedClientIp, recordAuditEvent } from '../utils/auditLogger.js';
+import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
 
 export const signNda = async (req, res) => {
   try {
@@ -28,7 +29,7 @@ export const signNda = async (req, res) => {
       });
     }
 
-    const listing = await Listing.findById(listingId).select('seller status publicTitle');
+    const listing = await Listing.findById(listingId).select('seller status publicTitle askingPrice');
     if (!listing || (listing.status === 'pending_review' && req.user.role !== 'admin')) {
       return res.status(404).json({
         success: false,
@@ -43,14 +44,42 @@ export const signNda = async (req, res) => {
       });
     }
 
-    if (confirmPassword !== undefined) {
-      const userWithPw = await User.findById(userId).select('+password');
-      if (!userWithPw || !(await userWithPw.matchPassword(confirmPassword))) {
-        return res.status(401).json({
-          success: false,
-          message: 'Password confirmation failed prior to NDA execution.',
-        });
-      }
+    const qual = evaluateBuyerQualification({
+      user: req.user,
+      listing,
+      allowedStatuses: ['active'],
+    });
+    if (!qual.qualified) {
+      await recordAuditEvent({
+        req,
+        action: 'nda.sign_denied_unqualified',
+        targetType: 'listing',
+        targetId: listingId,
+        metadata: { code: qual.code },
+      });
+      return res.status(qual.statusCode || 403).json({
+        success: false,
+        code: qual.code,
+        requiresVerification: Boolean(qual.requiresVerification),
+        requiresEmailVerification: Boolean(qual.requiresEmailVerification),
+        insufficientLiquidity: Boolean(qual.insufficientLiquidity),
+        message: qual.message,
+      });
+    }
+
+    const userWithPw = await User.findById(userId).select('+password');
+    if (!userWithPw || !(await userWithPw.matchPassword(confirmPassword))) {
+      await recordAuditEvent({
+        req,
+        action: 'nda.stepup_failed',
+        targetType: 'listing',
+        targetId: listingId,
+        metadata: { method: 'password_reauth' },
+      });
+      return res.status(401).json({
+        success: false,
+        message: 'Password re-authentication failed prior to NDA execution.',
+      });
     }
 
     const existing = await NdaAgreement.findOne({
@@ -92,18 +121,25 @@ export const signNda = async (req, res) => {
     }
 
     const ipAddress = getTrustedClientIp(req);
+    const userAgent = String(req.headers['user-agent'] || '').slice(0, 512);
     const rawAccessToken = crypto.randomBytes(32).toString('hex');
     const accessTokenHash = hashNdaAccessToken(rawAccessToken);
     const signedAt = new Date();
     const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+    const stepUpMethod = 'password_reauth';
 
     let agreement;
     if (existing) {
       existing.signature = signature;
       existing.buyerName = fullName;
+      existing.buyerEmail = req.user.email;
+      existing.accountLegalName = req.user.name;
       existing.company = company || req.user.company || '';
       existing.buyerPhone = phone || req.user.phone || '';
       existing.ipAddress = ipAddress;
+      existing.userAgent = userAgent;
+      existing.stepUpMethod = stepUpMethod;
+      existing.stepUpVerifiedAt = signedAt;
       existing.signedAt = signedAt;
       existing.expiresAt = expiresAt;
       existing.accessTokenHash = accessTokenHash;
@@ -114,11 +150,15 @@ export const signNda = async (req, res) => {
         buyer: userId,
         listing: listingId,
         buyerName: fullName,
+        accountLegalName: req.user.name,
         buyerEmail: req.user.email,
         buyerPhone: phone || req.user.phone || '',
         company: company || req.user.company || '',
         signature,
         ipAddress,
+        userAgent,
+        stepUpMethod,
+        stepUpVerifiedAt: signedAt,
         signedAt,
         expiresAt,
         accessTokenHash,
@@ -131,7 +171,13 @@ export const signNda = async (req, res) => {
       action: 'nda.signed',
       targetType: 'nda',
       targetId: agreement._id,
-      metadata: { listingId, termsVersion: agreement.termsVersion },
+      metadata: {
+        listingId,
+        termsVersion: agreement.termsVersion,
+        stepUpMethod,
+        stepUpVerifiedAt: signedAt.toISOString(),
+        userAgent,
+      },
     });
 
     return res.status(201).json({
@@ -168,13 +214,26 @@ export const checkNdaStatus = async (req, res) => {
       return res.json({ success: true, hasSigned: true, roleBypass: true });
     }
 
-    const ndaCheck = await findValidNda({ buyerId: userId, listingId });
+    const listing = await Listing.findById(listingId).select('seller status askingPrice');
+    if (!listing) {
+      return res.status(404).json({ success: false, message: 'Listing not found.' });
+    }
 
+    const [ndaCheck, qual] = [
+      await findValidNda({ buyerId: userId, listingId }),
+      evaluateBuyerQualification({
+        user: req.user,
+        listing,
+        allowedStatuses: ['active', 'under_contract'],
+      }),
+    ];
+
+    const hasSigned = Boolean(ndaCheck.valid && qual.qualified);
     return res.json({
       success: true,
-      hasSigned: ndaCheck.valid,
-      ndaStatus: ndaCheck.reason,
-      agreement: ndaCheck.valid
+      hasSigned,
+      ndaStatus: ndaCheck.valid && !qual.qualified ? qual.code : ndaCheck.reason,
+      agreement: hasSigned
         ? {
             signedAt: ndaCheck.agreement.signedAt,
             expiresAt: ndaCheck.agreement.expiresAt,
@@ -201,13 +260,31 @@ export const downloadNdaPdf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Listing not found.' });
     }
 
+    const listing = await Listing.findById(listingId).select('publicTitle seller status askingPrice');
+    if (!listing) {
+      return res.status(404).json({ success: false, message: 'Listing not found.' });
+    }
+
+    const qual = evaluateBuyerQualification({
+      user: req.user,
+      listing,
+      allowedStatuses: ['active', 'under_contract'],
+    });
+
     const ndaCheck = await findValidNda({
       buyerId: userId,
       listingId,
       includeHash: true,
     });
 
-    if (!ndaCheck.valid && req.user.role !== 'admin') {
+    if (!qual.qualified) {
+      return res.status(qual.statusCode || 403).json({
+        success: false,
+        message: qual.message,
+      });
+    }
+
+    if (!ndaCheck.valid && !qual.isOwnerOrAdmin) {
       return res.status(403).json({
         success: false,
         message: 'No active, non-expired NDA found for this listing.',
@@ -215,7 +292,6 @@ export const downloadNdaPdf = async (req, res) => {
     }
 
     const agreement = ndaCheck.agreement;
-    const listing = await Listing.findById(listingId).select('publicTitle');
 
     const title = listing ? listing.publicTitle : 'Confidential Franchise Resale';
     const signerName = agreement ? agreement.buyerName : req.user.name;

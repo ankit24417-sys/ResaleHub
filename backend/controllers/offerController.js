@@ -4,6 +4,7 @@ import Listing from '../models/Listing.js';
 import { offerCreateSchema, formatZodError } from '../utils/validation.js';
 import { findValidNda } from '../utils/ndaService.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
+import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
 
 const MAX_ACTIVE_OFFERS_PER_LISTING = 3;
 
@@ -58,16 +59,23 @@ export const createOffer = async (req, res) => {
     }
 
     const isAdmin = req.user.role === 'admin';
-    if (!isAdmin && !req.user.isVerified) {
-      return res.status(403).json({
-        success: false,
-        requiresVerification: true,
-        message:
-          'Proof-of-funds account verification by an administrator is required before submitting a binding LOI.',
-      });
-    }
-
     if (!isAdmin) {
+      const qual = evaluateBuyerQualification({
+        user: req.user,
+        listing,
+        allowedStatuses: ['active'],
+      });
+      if (!qual.qualified) {
+        return res.status(qual.statusCode || 403).json({
+          success: false,
+          code: qual.code,
+          requiresVerification: Boolean(qual.requiresVerification),
+          requiresEmailVerification: Boolean(qual.requiresEmailVerification),
+          insufficientLiquidity: Boolean(qual.insufficientLiquidity),
+          message: qual.message,
+        });
+      }
+
       const ndaCheck = await findValidNda({ buyerId: userId, listingId });
       if (!ndaCheck.valid) {
         return res.status(403).json({
@@ -75,15 +83,6 @@ export const createOffer = async (req, res) => {
           requiresNda: true,
           message:
             'An active, non-expired Non-Disclosure Agreement (NDA) is required before submitting a purchase offer.',
-        });
-      }
-
-      const requiredLiquidity = Math.round(0.3 * (listing.askingPrice || 0));
-      const buyerLiquidity = Number(req.user.liquidCapital || 0);
-      if (buyerLiquidity < requiredLiquidity) {
-        return res.status(403).json({
-          success: false,
-          message: `Buyer liquid capital ($${buyerLiquidity.toLocaleString()}) is below the 30% minimum vetting requirement.`,
         });
       }
 
@@ -229,7 +228,7 @@ export const updateOfferStatus = async (req, res) => {
       const transitioned = await Listing.findOneAndUpdate(
         { _id: offer.listing, status: 'active' },
         { $set: { status: 'under_contract' } },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!transitioned) {
         return res.status(400).json({

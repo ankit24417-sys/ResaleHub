@@ -11,7 +11,10 @@ async function seedAdmin() {
   const name = (process.env.ADMIN_NAME || 'ResaleHub Administrator').trim();
 
   if (!email || !password) {
-    console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be provided via environment.');
+    console.error(
+      'Usage: ADMIN_EMAIL=you@company.com ADMIN_PASSWORD=... npm run seed:admin\n' +
+        'Do not store ADMIN_PASSWORD in plaintext .env files.'
+    );
     process.exit(1);
   }
 
@@ -29,6 +32,7 @@ async function seedAdmin() {
     user.role = 'admin';
     user.password = password;
     user.isVerified = true;
+    user.emailVerified = true;
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     user.failedLoginAttempts = 0;
     user.lockUntil = null;
@@ -43,6 +47,7 @@ async function seedAdmin() {
       role: 'admin',
       company: 'ResaleHub Operations',
       isVerified: true,
+      emailVerified: true,
     });
     console.log(`[Admin Seed] Created new admin user: ${email}`);
   }

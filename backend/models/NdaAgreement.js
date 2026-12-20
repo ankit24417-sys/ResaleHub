@@ -46,6 +46,28 @@ const ndaAgreementSchema = new mongoose.Schema(
       default: '127.0.0.1',
       maxlength: 64,
     },
+    userAgent: {
+      type: String,
+      default: '',
+      maxlength: 512,
+    },
+    accountLegalName: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 120,
+    },
+    stepUpMethod: {
+      type: String,
+      enum: ['password_reauth'],
+      required: true,
+      default: 'password_reauth',
+    },
+    stepUpVerifiedAt: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    },
     signedAt: {
       type: Date,
       default: Date.now,

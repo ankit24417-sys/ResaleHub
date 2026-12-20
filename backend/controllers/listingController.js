@@ -5,6 +5,7 @@ import NdaAgreement from '../models/NdaAgreement.js';
 import { verifyRequestSession } from '../middlewares/authMiddleware.js';
 import { findValidNda } from '../utils/ndaService.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
+import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
 import {
   ALLOWED_LISTING_CATEGORIES,
   escapeRegex,
@@ -169,9 +170,20 @@ export const getPublicTeasers = async (req, res) => {
         Boolean(currentUser) &&
         Boolean(listingObj.seller) &&
         listingObj.seller.toString() === currentUser._id.toString();
+      const ndaActiveForBuyer = clearedListingIds.has(idStr);
+      const buyerQual =
+        currentUser && !isOwner && currentUser.role !== 'admin' && ndaActiveForBuyer
+          ? evaluateBuyerQualification({
+              user: currentUser,
+              listing: listingObj,
+              allowedStatuses: ['active', 'under_contract'],
+            })
+          : { qualified: false };
       const hasClearance =
         Boolean(currentUser) &&
-        (currentUser.role === 'admin' || isOwner || clearedListingIds.has(idStr));
+        (currentUser.role === 'admin' ||
+          isOwner ||
+          (ndaActiveForBuyer && buyerQual.qualified));
 
       if (hasPriceFilter) {
         if (!hasClearance) continue;
@@ -289,22 +301,44 @@ export const getListingById = async (req, res) => {
     let ndaAgreement = null;
     let ndaStatusReason = 'not_signed';
 
+    const qual = evaluateBuyerQualification({
+      user: currentUser,
+      listing: listingObj,
+      allowedStatuses: ['active', 'under_contract'],
+    });
+    const signQual = evaluateBuyerQualification({
+      user: currentUser,
+      listing: listingObj,
+      allowedStatuses: ['active'],
+    });
+
     if (currentUser) {
-      if (currentUser.role === 'admin' || isOwner) {
+      if (qual.isOwnerOrAdmin) {
         ndaSigned = true;
         ndaStatusReason = currentUser.role === 'admin' ? 'admin' : 'owner';
       } else {
         const ndaCheck = await findValidNda({ buyerId: currentUser._id, listingId: id });
-        ndaSigned = ndaCheck.valid;
         ndaAgreement = ndaCheck.agreement;
-        ndaStatusReason = ndaCheck.reason;
+        if (ndaCheck.valid && qual.qualified) {
+          ndaSigned = true;
+          ndaStatusReason = 'active';
+        } else if (ndaCheck.valid && !qual.qualified) {
+          ndaSigned = false;
+          ndaStatusReason = qual.code || 'suspended_qualification';
+        } else {
+          ndaSigned = false;
+          ndaStatusReason = ndaCheck.reason;
+        }
       }
     }
 
     const askingPrice = listingObj.askingPrice || 0;
     const requiredLiquidCapital = Math.round(0.3 * askingPrice);
     const userLiquidCapital = currentUser?.liquidCapital || 0;
-    const isQualifiedBuyer = Boolean(currentUser && userLiquidCapital >= requiredLiquidCapital);
+    const isVerifiedBuyer = Boolean(currentUser?.isVerified && currentUser?.emailVerified);
+    const isQualifiedBuyer = Boolean(
+      qual.isOwnerOrAdmin || (isVerifiedBuyer && userLiquidCapital >= requiredLiquidCapital)
+    );
 
     if (!ndaSigned) {
       delete listingObj.privateData;
@@ -322,6 +356,10 @@ export const getListingById = async (req, res) => {
           userLiquidCapital,
           isQualifiedBuyer,
           isAccountVerified: Boolean(currentUser?.isVerified),
+          isEmailVerified: Boolean(currentUser?.emailVerified),
+          canExecuteNda: Boolean(signQual.qualified),
+          qualificationCode: signQual.code || null,
+          qualificationMessage: signQual.qualified ? null : signQual.message,
           ndaGated: true,
         },
         listing: {
@@ -355,6 +393,7 @@ export const getListingById = async (req, res) => {
         userLiquidCapital,
         isQualifiedBuyer,
         isAccountVerified: Boolean(currentUser?.isVerified),
+        isEmailVerified: Boolean(currentUser?.emailVerified),
         thresholdPercentage: 30,
         ndaGated: false,
       },
@@ -506,6 +545,18 @@ export const downloadListingDossier = async (req, res) => {
 
     let agreement = req.ndaAgreement || null;
     if (!isOwnerOrAdmin) {
+      const qual = evaluateBuyerQualification({
+        user: req.user,
+        listing,
+        allowedStatuses: ['active', 'under_contract'],
+      });
+      if (!qual.qualified) {
+        return res.status(qual.statusCode || 403).json({
+          success: false,
+          code: qual.code,
+          message: qual.message,
+        });
+      }
       const ndaCheck = await findValidNda({
         buyerId: req.user._id,
         listingId: id,

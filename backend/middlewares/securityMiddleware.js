@@ -1,4 +1,5 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
+import { MongoRateLimitStore } from '../utils/mongoRateLimitStore.js';
 
 export function getAllowedOrigins() {
   const envOrigins = (process.env.FRONTEND_URL || '')
@@ -96,46 +97,69 @@ export function csrfOriginCheck(req, res, next) {
   return next();
 }
 
-const makeLimiter = (windowMs, max, message) =>
+const getSafeClientIpKey = (req) => ipKeyGenerator(req.ip || '127.0.0.1');
+
+const makeLimiter = (prefix, windowMs, max, message, keyGenerator = getSafeClientIpKey) =>
   rateLimit({
     windowMs,
     max,
     standardHeaders: true,
     legacyHeaders: false,
+    store: new MongoRateLimitStore(prefix),
+    keyGenerator,
     message: { success: false, message },
   });
 
 export const authLimiter = makeLimiter(
+  'rl_auth_ip',
   15 * 60 * 1000,
   20,
   'Too many authentication attempts. Please try again in 15 minutes.'
 );
 
+export const authAccountLimiter = makeLimiter(
+  'rl_auth_acct',
+  15 * 60 * 1000,
+  12,
+  'Too many authentication attempts for this account. Please try again in 15 minutes.',
+  (req) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    return email ? `email:${email}` : getSafeClientIpKey(req);
+  }
+);
+
 export const publicFormLimiter = makeLimiter(
+  'rl_public_form',
   60 * 60 * 1000,
   15,
   'Too many inquiry submissions from this IP. Please try again later.'
 );
 
 export const searchLimiter = makeLimiter(
+  'rl_search',
   60 * 1000,
   90,
   'Search rate limit exceeded. Please wait briefly before retrying.'
 );
 
 export const ndaLimiter = makeLimiter(
+  'rl_nda',
   15 * 60 * 1000,
   30,
-  'NDA operation rate limit exceeded. Please try again shortly.'
+  'NDA operation rate limit exceeded. Please try again shortly.',
+  (req) => (req.user?._id ? `user:${req.user._id.toString()}` : getSafeClientIpKey(req))
 );
 
 export const pdfLimiter = makeLimiter(
+  'rl_pdf',
   5 * 60 * 1000,
   40,
-  'Document download rate limit exceeded. Please try again shortly.'
+  'Document download rate limit exceeded. Please try again shortly.',
+  (req) => (req.user?._id ? `user:${req.user._id.toString()}` : getSafeClientIpKey(req))
 );
 
 export const healthLimiter = makeLimiter(
+  'rl_health',
   60 * 1000,
   60,
   'Health check rate limit exceeded.'

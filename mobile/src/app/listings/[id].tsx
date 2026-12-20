@@ -57,7 +57,6 @@ export default function ListingDealRoomPage() {
   const [ndaCompany, setNdaCompany] = useState(user?.company || '');
   const [signature, setSignature] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [requirePasswordConfirm, setRequirePasswordConfirm] = useState(false);
   const [signingNda, setSigningNda] = useState(false);
 
   const [liquidityInput, setLiquidityInput] = useState('');
@@ -109,33 +108,20 @@ export default function ListingDealRoomPage() {
       return;
     }
 
-    let confirmedPasswordPayload: { confirmPassword: string } | Record<string, never> = {};
-    if (requirePasswordConfirm) {
-      if (!confirmPassword.trim()) {
-        Alert.alert(
-          'Password Required',
-          'Biometric verification is unavailable on this device. Enter your account password to execute the NDA.'
-        );
-        return;
-      }
-      confirmedPasswordPayload = { confirmPassword };
-    } else {
-      const biometric = await promptBiometricVerification(
-        'Authenticate with FaceID / Fingerprint to bind NDA-2026-FRANCHISE'
+    if (!confirmPassword) {
+      Alert.alert(
+        'Password Required',
+        'Enter your account password to complete mandatory server step-up authentication.'
       );
-      if (!biometric.verified) {
-        if (biometric.hardwareUnavailable) {
-          setRequirePasswordConfirm(true);
-          Alert.alert(
-            'Password Confirmation Required',
-            biometric.message ||
-              'Biometric verification is not configured on this device. Enter your account password below to sign.'
-          );
-          return;
-        }
-        Alert.alert('Verification Canceled', biometric.message || 'Biometric check canceled.');
-        return;
-      }
+      return;
+    }
+
+    const biometric = await promptBiometricVerification(
+      'Authenticate with FaceID / Fingerprint to bind NDA-2026-FRANCHISE'
+    );
+    if (!biometric.verified && !biometric.hardwareUnavailable) {
+      Alert.alert('Verification Canceled', biometric.message || 'Biometric check canceled.');
+      return;
     }
 
     setSigningNda(true);
@@ -150,13 +136,12 @@ export default function ListingDealRoomPage() {
             company: ndaCompany.trim(),
             phone: user?.phone || '',
             signature: signature.trim(),
-            ...confirmedPasswordPayload,
+            confirmPassword,
           }),
         }
       );
       setNdaAccessToken(res.accessToken);
       setConfirmPassword('');
-      setRequirePasswordConfirm(false);
       setShowNdaModal(false);
       await loadDealRoom();
       Alert.alert('Data Room Unlocked', res.message || 'NDA executed cleanly.');
@@ -321,11 +306,20 @@ export default function ListingDealRoomPage() {
                     : `Threshold: ${qualification.thresholdPercentage ?? 30}% Liquid Capital • Declared: ${formatCurrency(qualification.userLiquidCapital)}`}
                 </Text>
                 <Text style={[styles.qualStats, { marginTop: 4 }]}>
+                  Email Verified:{' '}
+                  {qualification.isEmailVerified ? 'Verified' : 'Pending Email Verification'}
+                </Text>
+                <Text style={[styles.qualStats, { marginTop: 2 }]}>
                   Account Status:{' '}
                   {qualification.isAccountVerified
                     ? 'Verified by Admin'
-                    : 'Pending Admin Verification (Required for LOI)'}
+                    : 'Pending Admin Verification (Required for NDA & LOI)'}
                 </Text>
+                {qualification.qualificationMessage ? (
+                  <Text style={[styles.qualStats, { marginTop: 6, color: COLORS.gold }]}>
+                    {qualification.qualificationMessage}
+                  </Text>
+                ) : null}
                 {!qualification.isAccountVerified || qualification.requiredLiquidCapital == null || !qualification.isQualifiedBuyer ? (
                   <View style={styles.liqUpdateRow}>
                     <TextInput
@@ -355,10 +349,15 @@ export default function ListingDealRoomPage() {
               </View>
 
               <TouchableOpacity
+                disabled={qualification.canExecuteNda === false}
                 onPress={() => setShowNdaModal(true)}
-                style={styles.gateBtn}
+                style={[styles.gateBtn, qualification.canExecuteNda === false && { opacity: 0.5 }]}
               >
-                <Text style={styles.gateBtnText}>EXECUTE 1-CLICK DIGITAL NDA</Text>
+                <Text style={styles.gateBtnText}>
+                  {qualification.canExecuteNda === false
+                    ? 'QUALIFICATION PENDING FOR NDA'
+                    : 'EXECUTE DIGITAL NDA'}
+                </Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -520,18 +519,14 @@ export default function ListingDealRoomPage() {
               style={styles.input}
             />
 
-            {requirePasswordConfirm && (
-              <>
-                <Text style={styles.inputLabel}>CONFIRM ACCOUNT PASSWORD</Text>
-                <TextInput
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  placeholder="Enter your account password"
-                  secureTextEntry
-                  style={styles.input}
-                />
-              </>
-            )}
+            <Text style={styles.inputLabel}>ACCOUNT PASSWORD (MANDATORY STEP-UP)</Text>
+            <TextInput
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              placeholder="Re-enter your account password"
+              secureTextEntry
+              style={styles.input}
+            />
 
             <TouchableOpacity
               disabled={signingNda}

@@ -11,6 +11,8 @@ import {
   liquiditySchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
+  resendVerificationSchema,
   formatZodError,
 } from '../utils/validation.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
@@ -68,7 +70,18 @@ const formatUserResponse = (user) => ({
   netWorth: user.netWorth,
   liquidCapital: user.liquidCapital,
   isVerified: Boolean(user.isVerified),
+  emailVerified: Boolean(user.emailVerified),
 });
+
+function issueEmailVerificationToken() {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+  return {
+    rawToken,
+    tokenHash,
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+  };
+}
 
 export const registerUser = async (req, res) => {
   try {
@@ -91,6 +104,8 @@ export const registerUser = async (req, res) => {
       });
     }
 
+    const emailToken = issueEmailVerificationToken();
+
     // Never auto-verify public self-registrations or permit privileged roles via signup
     const user = await User.create({
       name,
@@ -102,8 +117,17 @@ export const registerUser = async (req, res) => {
       netWorth,
       liquidCapital,
       isVerified: false,
+      emailVerified: false,
+      emailVerificationTokenHash: emailToken.tokenHash,
+      emailVerificationExpiresAt: emailToken.expiresAt,
       tokenVersion: 0,
     });
+
+    if (process.env.NODE_ENV !== 'production') {
+      console.info(
+        `[Auth Dev] Verify email link: /verify-email?token=${emailToken.rawToken} (${email})`
+      );
+    }
 
     const token = generateToken(user);
     setSessionCookie(req, res, token);
@@ -246,7 +270,7 @@ export const updateLiquidity = async (req, res) => {
           ...(isAdmin ? {} : { isVerified: false }),
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-password');
 
     await recordAuditEvent({
@@ -408,6 +432,113 @@ export const resetPassword = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Unable to reset password.',
+    });
+  }
+};
+
+export const verifyEmail = async (req, res) => {
+  try {
+    const parsed = verifyEmailSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: formatZodError(parsed.error),
+      });
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(parsed.data.token).digest('hex');
+    const user = await User.findOne({
+      emailVerificationTokenHash: tokenHash,
+      emailVerificationExpiresAt: { $gt: new Date() },
+    }).select('+emailVerificationTokenHash +emailVerificationExpiresAt');
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired email verification token.',
+      });
+    }
+
+    user.emailVerified = true;
+    user.emailVerificationTokenHash = null;
+    user.emailVerificationExpiresAt = null;
+    await user.save();
+
+    await recordAuditEvent({
+      req,
+      actor: user,
+      action: 'auth.email_verified',
+      targetType: 'user',
+      targetId: user._id,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Email ownership verified cleanly.',
+      user: formatUserResponse(user),
+    });
+  } catch (error) {
+    console.error('Email verification error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to verify email address.',
+    });
+  }
+};
+
+export const resendVerificationEmail = async (req, res) => {
+  try {
+    const parsed = resendVerificationSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: formatZodError(parsed.error),
+      });
+    }
+
+    const sessionUser = await verifyRequestSession(req).catch(() => null);
+    const targetEmail = parsed.data.email || sessionUser?.email;
+
+    if (targetEmail) {
+      const user = await User.findOne({ email: targetEmail.toLowerCase() });
+      if (user && !user.emailVerified) {
+        const emailToken = issueEmailVerificationToken();
+        await User.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              emailVerificationTokenHash: emailToken.tokenHash,
+              emailVerificationExpiresAt: emailToken.expiresAt,
+            },
+          }
+        );
+
+        await recordAuditEvent({
+          req,
+          actor: user,
+          action: 'auth.email_verification_sent',
+          targetType: 'user',
+          targetId: user._id,
+        });
+
+        if (process.env.NODE_ENV !== 'production') {
+          console.info(
+            `[Auth Dev] Verify email link: /verify-email?token=${emailToken.rawToken} (${user.email})`
+          );
+        }
+      }
+    }
+
+    return res.json({
+      success: true,
+      message:
+        'If an unverified account matches that email, verification instructions have been issued.',
+    });
+  } catch (error) {
+    console.error('Resend verification error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to issue email verification instructions.',
     });
   }
 };

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Listing from '../models/Listing.js';
 import { findValidNda, hashNdaAccessToken } from '../utils/ndaService.js';
+import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
 
 export const dataRoomGatekeeper = async (req, res, next) => {
   try {
@@ -26,7 +27,7 @@ export const dataRoomGatekeeper = async (req, res, next) => {
       return next();
     }
 
-    const listing = await Listing.findById(listingId).select('seller status');
+    const listing = await Listing.findById(listingId).select('seller status askingPrice');
     if (!listing) {
       return res.status(404).json({
         success: false,
@@ -36,6 +37,23 @@ export const dataRoomGatekeeper = async (req, res, next) => {
 
     if (listing.seller && listing.seller.toString() === userId.toString()) {
       return next();
+    }
+
+    const qual = evaluateBuyerQualification({
+      user: req.user,
+      listing,
+      allowedStatuses: ['active', 'under_contract'],
+    });
+    if (!qual.qualified) {
+      return res.status(qual.statusCode || 403).json({
+        success: false,
+        code: qual.code,
+        requiresVerification: Boolean(qual.requiresVerification),
+        requiresEmailVerification: Boolean(qual.requiresEmailVerification),
+        insufficientLiquidity: Boolean(qual.insufficientLiquidity),
+        message: qual.message,
+        listingId,
+      });
     }
 
     const ndaCheck = await findValidNda({

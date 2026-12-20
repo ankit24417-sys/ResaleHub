@@ -95,6 +95,13 @@ export default function ListingDetailPage() {
 
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [ndaSigned, setNdaSigned] = useState(false);
+  const [qualificationInfo, setQualificationInfo] = useState<{
+    isAccountVerified?: boolean;
+    isEmailVerified?: boolean;
+    canExecuteNda?: boolean;
+    qualificationCode?: string | null;
+    qualificationMessage?: string | null;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<VdrTab>('overview');
@@ -104,6 +111,7 @@ export default function ListingDetailPage() {
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
   const [signature, setSignature] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [agreedLiquidity, setAgreedLiquidity] = useState(false);
   const [signingNda, setSigningNda] = useState(false);
@@ -144,6 +152,7 @@ export default function ListingDetailPage() {
       const data = await res.json();
       setListing(data.listing);
       setNdaSigned(Boolean(data.isAuthenticated && data.ndaSigned));
+      setQualificationInfo(data.qualification || null);
 
       if (data.listing?.askingPrice) {
         setOfferAmount((prev) => prev || String(data.listing.askingPrice));
@@ -203,6 +212,10 @@ export default function ListingDetailPage() {
       setNdaError('Please provide your legal electronic signature.');
       return;
     }
+    if (!confirmPassword) {
+      setNdaError('Enter your account password to complete NDA step-up authentication.');
+      return;
+    }
 
     setSigningNda(true);
     setNdaError(null);
@@ -220,6 +233,7 @@ export default function ListingDetailPage() {
           fullName,
           company,
           phone,
+          confirmPassword,
         }),
       });
 
@@ -229,6 +243,7 @@ export default function ListingDetailPage() {
         throw new Error(data.message || 'Failed to execute NDA.');
       }
 
+      setConfirmPassword('');
       showToast('Non-Disclosure Agreement executed. Virtual Data Room unlocked.');
       await fetchListingData();
     } catch (err: any) {
@@ -1010,6 +1025,42 @@ export default function ListingDetailPage() {
                   </p>
                 </div>
 
+                {qualificationInfo && qualificationInfo.canExecuteNda === false && (
+                  <div className="p-3.5 rounded-sm bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-2">
+                    <p className="font-bold uppercase tracking-wider">
+                      Qualification Gate Pending
+                    </p>
+                    <p className="leading-relaxed">
+                      {qualificationInfo.qualificationMessage ||
+                        'Verified email, admin proof-of-funds approval, and 30% minimum liquid capital are required before executing an NDA.'}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      {!qualificationInfo.isEmailVerified && (
+                        <Link
+                          href="/verify-email"
+                          className="inline-flex items-center px-3 py-1.5 rounded-sm bg-amber-900 text-white font-semibold hover:bg-amber-800"
+                        >
+                          Verify Email
+                        </Link>
+                      )}
+                      {qualificationInfo.qualificationCode === 'INSUFFICIENT_LIQUIDITY' ||
+                      !qualificationInfo.isAccountVerified ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProofAmountInput(String(activeLiquidCapital));
+                            setProofError(null);
+                            setProofModalOpen(true);
+                          }}
+                          className="inline-flex items-center px-3 py-1.5 rounded-sm border border-amber-700 text-amber-900 font-semibold hover:bg-amber-100"
+                        >
+                          Update Declared Liquidity
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                )}
+
                 {ndaError && (
                   <div className="p-3 rounded-sm bg-rose-50 border border-rose-300 text-rose-700 text-xs font-medium">
                     {ndaError}
@@ -1077,6 +1128,22 @@ export default function ListingDetailPage() {
                     <span className="text-[11px] font-mono text-folio-inkMuted mt-1 block">
                       Timestamp &amp; host binding enabled ({clientHost})
                     </span>
+                  </div>
+
+                  <div>
+                    <label htmlFor="nda-confirm-password" className={labelClass}>
+                      Step-Up Re-Authentication (Account Password)
+                    </label>
+                    <input
+                      id="nda-confirm-password"
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      placeholder="Re-enter your account password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className={inputClass}
+                    />
                   </div>
 
                   <div className="space-y-2.5 pt-1">

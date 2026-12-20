@@ -76,17 +76,19 @@ const apkDownloadUrl = (
 ).trim();
 
 const apiOrigin = new URL(normalizedApiUrl).origin;
-const cspDirectives = [
+const isProd = process.env.NODE_ENV === 'production';
+const fallbackCspDirectives = [
   "default-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : ''),
+  `script-src 'self'${isProd ? '' : " 'unsafe-inline' 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.unsplash.com",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin}` + (process.env.NODE_ENV !== 'production' ? ' ws: wss:' : ''),
+  `connect-src 'self' ${apiOrigin}${isProd ? '' : ' ws: wss:'}`,
+  ...(isProd ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
 /** @type {import('next').NextConfig} */
@@ -109,7 +111,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: cspDirectives,
+            value: fallbackCspDirectives,
           },
           {
             key: 'X-Frame-Options',
@@ -127,6 +129,22 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
           },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin',
+          },
+          {
+            key: 'Cross-Origin-Resource-Policy',
+            value: 'same-origin',
+          },
+          ...(isProd
+            ? [
+                {
+                  key: 'Strict-Transport-Security',
+                  value: 'max-age=63072000; includeSubDomains; preload',
+                },
+              ]
+            : []),
         ],
       },
     ];

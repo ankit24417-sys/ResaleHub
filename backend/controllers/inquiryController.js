@@ -128,7 +128,7 @@ export const updateInquiryStatus = async (req, res) => {
         ? { _id: id }
         : { _id: id, type: 'advisor_registration' };
 
-    const inquiry = await Inquiry.findOneAndUpdate(filter, { status }, { new: true });
+    const inquiry = await Inquiry.findOneAndUpdate(filter, { status }, { returnDocument: 'after' });
     if (!inquiry) {
       return res.status(404).json({ success: false, message: 'Inquiry not found.' });
     }
