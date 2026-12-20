@@ -21,6 +21,10 @@ import transferRoutes from './routes/transferRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import monitoringRoutes from './routes/monitoringRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
+import cronRoutes from './routes/cronRoutes.js';
+import { recordSystemError } from './services/analyticsService.js';
 
 // Fail fast at startup if JWT_SECRET is missing or weak
 getJWT_SECRET();
@@ -126,6 +130,9 @@ app.use('/api/transfers', ensureDbMiddleware, transferRoutes);
 app.use('/api/inquiries', ensureDbMiddleware, inquiryRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/admin', ensureDbMiddleware, adminRoutes);
+app.use('/api/monitoring', ensureDbMiddleware, monitoringRoutes);
+app.use('/api/feedback', ensureDbMiddleware, feedbackRoutes);
+app.use('/api/cron', ensureDbMiddleware, cronRoutes);
 
 // Global 404 handler
 app.use((req, res) => {
@@ -135,10 +142,20 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler (sanitized response in production)
-app.use((err, _req, res, _next) => {
+// Global error handler (sanitized response in production + SystemError capture)
+app.use((err, req, res, _next) => {
   const status = Number(err.status || err.statusCode) || 500;
   console.error('Unhandled Server Error:', err);
+  if (status >= 500) {
+    recordSystemError({
+      source: 'backend',
+      route: req.originalUrl || req.path || '/',
+      method: req.method,
+      statusCode: status,
+      message: err?.message || 'Internal server error',
+      stack: err?.stack || '',
+    }).catch(() => {});
+  }
   return res.status(status).json({
     success: false,
     message:

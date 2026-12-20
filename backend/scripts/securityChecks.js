@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
-import { ndaSignSchema, liquiditySchema, registerSchema } from '../utils/validation.js';
+import { ndaSignSchema, liquiditySchema, registerSchema, feedbackCreateSchema } from '../utils/validation.js';
 import { getJWT_SECRET } from '../middlewares/authMiddleware.js';
+import AnalyticsEvent, { ANALYTICS_EVENT_TYPES } from '../models/AnalyticsEvent.js';
+import { isBotUserAgent, redactSensitiveTelemetryText } from '../services/analyticsService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -98,5 +100,26 @@ assert.ok(manifest.includes('android:allowBackup="false"'), 'Release manifest mu
 
 const staleApkPath = path.join(repoRoot, 'mobile/android/app/build/outputs/apk/release/app-release.apk');
 assert.ok(!fs.existsSync(staleApkPath), 'Stale local release APK must not exist');
+
+// 5. Telemetry enums, TTL index, bot filter, redaction, and feedback validation
+assert.ok(ANALYTICS_EVENT_TYPES.includes('admin_verified'), 'AnalyticsEvent enum must include admin_verified');
+assert.ok(ANALYTICS_EVENT_TYPES.includes('listing_sold'), 'AnalyticsEvent enum must include listing_sold');
+const hasTtlIndex = AnalyticsEvent.schema
+  .indexes()
+  .some(([, opts]) => typeof opts?.expireAfterSeconds === 'number' && opts.expireAfterSeconds > 0);
+assert.ok(hasTtlIndex, 'AnalyticsEvent schema must declare a positive TTL index');
+assert.equal(isBotUserAgent('Googlebot/2.1 (+http://www.google.com/bot.html)'), true);
+assert.equal(isBotUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'), false);
+assert.ok(
+  redactSensitiveTelemetryText('Failed with Bearer secret.jwt.token and mongodb+srv://user:pass@host/db').includes('[REDACTED]')
+);
+assert.equal(
+  feedbackCreateSchema.safeParse({ rating: 5, category: 'deal_room', comment: 'Great encrypted VDR flow.' }).success,
+  true
+);
+assert.equal(
+  feedbackCreateSchema.safeParse({ rating: 6, category: 'deal_room', comment: 'Invalid star count' }).success,
+  false
+);
 
 console.log('All offline security regression checks passed.');

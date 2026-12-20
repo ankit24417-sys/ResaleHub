@@ -8,6 +8,7 @@ import { ndaSignSchema, formatZodError } from '../utils/validation.js';
 import { findValidNda, hashNdaAccessToken } from '../utils/ndaService.js';
 import { getTrustedClientIp, recordAuditEvent } from '../utils/auditLogger.js';
 import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
+import { recordAnalyticsEvent } from '../services/analyticsService.js';
 
 export const signNda = async (req, res) => {
   try {
@@ -166,19 +167,28 @@ export const signNda = async (req, res) => {
       });
     }
 
-    await recordAuditEvent({
-      req,
-      action: 'nda.signed',
-      targetType: 'nda',
-      targetId: agreement._id,
-      metadata: {
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'nda.signed',
+        targetType: 'nda',
+        targetId: agreement._id,
+        metadata: {
+          listingId,
+          termsVersion: agreement.termsVersion,
+          stepUpMethod,
+          stepUpVerifiedAt: signedAt.toISOString(),
+          userAgent,
+        },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'nda_signed',
+        path: `/listings/${listingId}`,
+        role: req.user.role,
         listingId,
-        termsVersion: agreement.termsVersion,
-        stepUpMethod,
-        stepUpVerifiedAt: signedAt.toISOString(),
-        userAgent,
-      },
-    });
+      }),
+    ]);
 
     return res.status(201).json({
       success: true,

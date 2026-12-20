@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { getFirstTouchAttribution } from '@/lib/analytics';
 
 export interface User {
   id: string;
@@ -144,11 +145,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     liquidCapital?: number;
   }) => {
     try {
+      const attr = getFirstTouchAttribution();
       const res = await fetch(`${API_BASE}/auth/register`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          utmSource: attr.utmSource,
+          utmMedium: attr.utmMedium,
+          utmCampaign: attr.utmCampaign,
+          referrerDomain: attr.referrerDomain,
+          landingPath: attr.landingPath,
+        }),
       });
 
       const data = await res.json();

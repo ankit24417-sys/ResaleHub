@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { FeedbackFooterButton } from '@/components/feedback/FeedbackModal';
 
 export const Footer = () => {
   return (
@@ -75,6 +76,10 @@ export const Footer = () => {
         <div className="mt-8 flex flex-col md:flex-row justify-between gap-4 text-xs">
           <p>© {new Date().getFullYear()} ResaleHub Technologies LLC. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/contact" className="hover:text-white transition-colors">
+              Contact Advisory
+            </Link>
+            <FeedbackFooterButton />
             <Link href="/#top" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>

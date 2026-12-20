@@ -10,6 +10,7 @@ import {
   Award,
   ArrowRight,
 } from 'lucide-react';
+import { trackGaEvent } from '@/lib/analytics';
 
 export default function ConsultantsPage() {
   const [registered, setRegistered] = useState(false);
@@ -39,6 +40,7 @@ export default function ConsultantsPage() {
         throw new Error(data.message || 'Failed to register advisor application.');
       }
       setRegistered(true);
+      trackGaEvent('generate_lead', { lead_type: 'advisor_registration' });
     } catch (err: any) {
       setSubmitError(err.message || 'Unable to submit registration.');
     } finally {

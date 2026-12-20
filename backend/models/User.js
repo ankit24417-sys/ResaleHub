@@ -70,6 +70,14 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    attribution: {
+      utmSource: { type: String, default: '', trim: true, maxlength: 120 },
+      utmMedium: { type: String, default: '', trim: true, maxlength: 120 },
+      utmCampaign: { type: String, default: '', trim: true, maxlength: 120 },
+      referrerDomain: { type: String, default: 'direct', trim: true, maxlength: 160 },
+      landingPath: { type: String, default: '/', trim: true, maxlength: 200 },
+      client: { type: String, enum: ['web', 'mobile', 'unknown'], default: 'web' },
+    },
     tokenVersion: {
       type: Number,
       default: 0,

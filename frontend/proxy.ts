@@ -23,9 +23,11 @@ function resolveBackendBaseUrl(request: NextRequest): string {
 function buildContentSecurityPolicy(nonce: string, apiOrigin: string): string {
   const isProd = process.env.NODE_ENV === 'production';
   const scriptSrc = isProd
-    ? `'self' 'nonce-${nonce}' 'strict-dynamic'`
-    : `'self' 'unsafe-inline' 'unsafe-eval'`;
-  const connectSrc = isProd ? `'self' ${apiOrigin}` : `'self' ${apiOrigin} ws: wss:`;
+    ? `'self' 'nonce-${nonce}' 'strict-dynamic' https://*.googletagmanager.com`
+    : `'self' 'unsafe-inline' 'unsafe-eval' https://*.googletagmanager.com`;
+  const connectSrc = isProd
+    ? `'self' ${apiOrigin} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`
+    : `'self' ${apiOrigin} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com ws: wss:`;
 
   const directives = [
     "default-src 'self'",
@@ -35,7 +37,7 @@ function buildContentSecurityPolicy(nonce: string, apiOrigin: string): string {
     "object-src 'none'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://images.unsplash.com",
+    "img-src 'self' data: blob: https://images.unsplash.com https://*.google-analytics.com https://*.googletagmanager.com",
     "font-src 'self' data:",
     `connect-src ${connectSrc}`,
   ];
@@ -150,6 +152,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|assets|favicon\\.ico|icon\\.png).*)',
+    '/((?!api|_next/static|_next/image|assets|favicon\\.ico|icon\\.png|robots\\.txt|sitemap\\.xml).*)',
   ],
 };

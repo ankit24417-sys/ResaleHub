@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, Linking, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { COLORS, RADII } from '@/theme/theme';
 import { resolveMobileImageSource } from '@/lib/assetsMap';
+import { FeedbackSheetMobile } from './FeedbackSheetMobile';
 
 const TRUST_CARDS = [
   { title: '100% Blind Listings', desc: 'Zero brand or location leaks prior to signed NDA' },
@@ -12,6 +13,8 @@ const TRUST_CARDS = [
 ];
 
 export function WebFooter() {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
   return (
     <View style={styles.footer}>
       <View style={styles.trustGrid}>
@@ -82,11 +85,19 @@ export function WebFooter() {
           <TouchableOpacity onPress={() => router.push('/resources' as never)}>
             <Text style={styles.bottomLink}>Digital NDA Agreement</Text>
           </TouchableOpacity>
+          <TouchableOpacity onPress={() => setFeedbackOpen(true)}>
+            <Text style={[styles.bottomLink, { color: COLORS.goldInk }]}>Share Feedback</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/resources' as never)}>
             <Text style={styles.bottomLink}>Security and NDA Standards</Text>
           </TouchableOpacity>
         </View>
       </View>
+
+      <FeedbackSheetMobile
+        visible={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+      />
     </View>
   );
 }

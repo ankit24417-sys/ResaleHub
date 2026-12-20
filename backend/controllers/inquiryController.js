@@ -6,6 +6,7 @@ import {
   formatZodError,
 } from '../utils/validation.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
+import { recordAnalyticsEvent } from '../services/analyticsService.js';
 
 export const submitFranchisorDemo = async (req, res) => {
   try {
@@ -28,13 +29,21 @@ export const submitFranchisorDemo = async (req, res) => {
       message: notes,
     });
 
-    await recordAuditEvent({
-      req,
-      action: 'inquiry.demo_submitted',
-      targetType: 'inquiry',
-      targetId: inquiry._id,
-      metadata: { organization: franchiseBrand },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'inquiry.demo_submitted',
+        targetType: 'inquiry',
+        targetId: inquiry._id,
+        metadata: { organization: franchiseBrand },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'inquiry_submitted',
+        path: '/franchisors',
+        role: 'franchisor_lead',
+      }),
+    ]);
 
     return res.status(201).json({
       success: true,
@@ -70,13 +79,21 @@ export const submitAdvisorRegistration = async (req, res) => {
       experienceYears,
     });
 
-    await recordAuditEvent({
-      req,
-      action: 'inquiry.advisor_submitted',
-      targetType: 'inquiry',
-      targetId: inquiry._id,
-      metadata: { organization: firm },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'inquiry.advisor_submitted',
+        targetType: 'inquiry',
+        targetId: inquiry._id,
+        metadata: { organization: firm },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'inquiry_submitted',
+        path: '/consultants',
+        role: 'advisor_lead',
+      }),
+    ]);
 
     return res.status(201).json({
       success: true,

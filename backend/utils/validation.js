@@ -50,6 +50,13 @@ export function validateSafeImageUrl(rawUrl) {
   return '';
 }
 
+export const sanitizeRelativePath = (raw) => {
+  if (!raw || typeof raw !== 'string') return '/';
+  const cleaned = raw.split('?')[0].split('#')[0].trim();
+  if (!cleaned.startsWith('/') || cleaned.startsWith('//')) return '/';
+  return cleaned.slice(0, 200) || '/';
+};
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(160).transform((v) => v.toLowerCase()),
@@ -59,6 +66,11 @@ export const registerSchema = z.object({
   phone: z.string().trim().max(40).optional().default(''),
   netWorth: z.coerce.number().finite().min(0).max(1_000_000_000).optional().default(0),
   liquidCapital: z.coerce.number().finite().min(0).max(1_000_000_000).optional().default(0),
+  utmSource: z.string().trim().max(120).optional().default(''),
+  utmMedium: z.string().trim().max(120).optional().default(''),
+  utmCampaign: z.string().trim().max(120).optional().default(''),
+  referrerDomain: z.string().trim().max(160).optional().default('direct'),
+  landingPath: z.string().trim().max(200).optional().default('/'),
 });
 
 export const loginSchema = z.object({
@@ -207,6 +219,33 @@ export const inquiryAdvisorSchema = z.object({
   phone: z.string().trim().min(5).max(40),
   experienceYears: z.string().trim().max(80).optional().default(''),
   specialty: z.string().trim().max(120).optional().default(''),
+});
+
+export const pageViewSchema = z.object({
+  path: z.string().trim().min(1).max(200),
+  referrerDomain: z.string().trim().max(160).optional().default('direct'),
+  utmSource: z.string().trim().max(120).optional().default(''),
+  utmMedium: z.string().trim().max(120).optional().default(''),
+  utmCampaign: z.string().trim().max(120).optional().default(''),
+});
+
+export const clientErrorSchema = z.object({
+  route: z.string().trim().max(200).optional().default('/'),
+  message: z.string().trim().min(1).max(400),
+  stackPreview: z.string().trim().max(600).optional().default(''),
+  source: z.enum(['frontend', 'mobile']).optional().default('frontend'),
+});
+
+export const feedbackCreateSchema = z.object({
+  rating: z.coerce.number().int().min(1).max(5),
+  category: z.enum(['ux', 'deal_room', 'verification', 'bug', 'feature_request']).default('ux'),
+  comment: z.string().trim().min(5, 'Please include at least 5 characters of feedback.').max(1500),
+  pagePath: z.string().trim().max(200).optional().default('/'),
+});
+
+export const feedbackStatusSchema = z.object({
+  status: z.enum(['new', 'reviewed', 'resolved']),
+  adminNotes: z.string().trim().max(500).optional(),
 });
 
 export function formatZodError(err) {

@@ -110,7 +110,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         '/auth/register',
         {
           method: 'POST',
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            ...payload,
+            utmSource: 'mobile_app',
+            utmMedium: 'expo',
+            landingPath: '/signup',
+          }),
         }
       );
       if (!data.token) {

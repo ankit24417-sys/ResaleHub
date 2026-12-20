@@ -5,6 +5,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { ShuffleMotionEffect } from '@/components/common/ShuffleMotionEffect';
 
 const sora = Sora({
@@ -35,6 +36,9 @@ export const metadata: Metadata = {
   other: {
     'darkreader-lock': 'true',
   },
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
+    : {}),
   keywords: [
     'franchise resale',
     'buy a franchise',
@@ -51,7 +55,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // Reading request headers binds per-request CSP nonce generation dynamically
-  await headers();
+  const nonce = (await headers()).get('x-nonce') || undefined;
 
   return (
     <html
@@ -63,6 +67,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="antialiased font-body bg-stone-50 text-slate-900 flex flex-col min-h-screen selection:bg-amber-500 selection:text-slate-950"
       >
+        <GoogleAnalytics nonce={nonce} />
         <AuthProvider>
           <ShuffleMotionEffect />
           <Navbar />

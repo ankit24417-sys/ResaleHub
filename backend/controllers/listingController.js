@@ -6,6 +6,7 @@ import { verifyRequestSession } from '../middlewares/authMiddleware.js';
 import { findValidNda } from '../utils/ndaService.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
 import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
+import { recordAnalyticsEvent } from '../services/analyticsService.js';
 import {
   ALLOWED_LISTING_CATEGORIES,
   escapeRegex,
@@ -502,13 +503,23 @@ export const createListing = async (req, res) => {
 
     const newListing = await Listing.create(listingPayload);
 
-    await recordAuditEvent({
-      req,
-      action: 'listing.created',
-      targetType: 'listing',
-      targetId: newListing._id,
-      metadata: { status: initialStatus, category: newListing.category },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'listing.created',
+        targetType: 'listing',
+        targetId: newListing._id,
+        metadata: { status: initialStatus, category: newListing.category },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'listing_created',
+        path: '/seller/create',
+        role: req.user.role,
+        listingCategory: newListing.category,
+        listingId: newListing._id.toString(),
+      }),
+    ]);
 
     return res.status(201).json({
       success: true,
@@ -590,13 +601,23 @@ export const downloadListingDossier = async (req, res) => {
     const lease = listing.privateData?.leaseDetails || {};
     const approval = listing.privateData?.franchisorApprovalDetails || {};
 
-    await recordAuditEvent({
-      req,
-      action: 'vdr.document_downloaded',
-      targetType: 'listing',
-      targetId: id,
-      metadata: { docIndex: idx, docType: selectedDoc.type },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'vdr.document_downloaded',
+        targetType: 'listing',
+        targetId: id,
+        metadata: { docIndex: idx, docType: selectedDoc.type },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'vdr_download',
+        path: `/listings/${id}`,
+        role: req.user.role,
+        listingCategory: listing.category,
+        listingId: id,
+      }),
+    ]);
 
     const doc = new PDFDocument({ margin: 45, size: 'A4' });
     res.setHeader('Content-Type', 'application/pdf');

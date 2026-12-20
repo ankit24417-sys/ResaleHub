@@ -166,8 +166,27 @@ interface OverviewPayload {
   inquiries: AdminInquiryRecord[];
 }
 
-type AdminTab = 'listings' | 'offers' | 'ndas' | 'transfers' | 'users';
+type AdminTab = 'listings' | 'offers' | 'ndas' | 'transfers' | 'users' | 'reports';
 type ListingStatusFilter = 'all' | 'active' | 'under_contract' | 'sold';
+
+interface MobileAdminReport {
+  funnel: {
+    totalUsers: number;
+    buyersCount: number;
+    sellersCount: number;
+    totalNdaCount: number;
+    totalOffersCount: number;
+    conversionRates: {
+      emailVerificationPct: number;
+      adminApprovalPct: number;
+      buyerToNdaPct: number;
+      ndaToOfferPct: number;
+    };
+  };
+  traffic: { periodPageViews: number; totalPageViews: number };
+  systemHealth: { dbConnected: boolean; unresolvedErrorsCount: number; errors24hCount: number };
+  feedbackSummary: { totalCount: number; newCount: number; avgRating: number };
+}
 
 function formatShortDate(val?: string | null): string {
   if (!val) return '—';
@@ -195,6 +214,7 @@ export default function AdminDashboardScreen() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('listings');
+  const [reportSummary, setReportSummary] = useState<MobileAdminReport | null>(null);
   const [listingStatusFilter, setListingStatusFilter] = useState<ListingStatusFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -213,7 +233,12 @@ export default function AdminDashboardScreen() {
     try {
       setLoading(true);
       setError(null);
-      const data = await apiFetch<OverviewPayload>('/admin/overview');
+      const [data, repData] = await Promise.all([
+        apiFetch<OverviewPayload>('/admin/overview'),
+        apiFetch<{ success: boolean; report: MobileAdminReport }>('/admin/reports?days=30').catch(
+          () => null
+        ),
+      ]);
       setKpis(data.kpis);
       setListings(data.listings || []);
       setOffers(data.offers || []);
@@ -221,6 +246,9 @@ export default function AdminDashboardScreen() {
       setTransfers(data.transfers || []);
       setUsers(data.users || []);
       setInquiries(data.inquiries || []);
+      if (repData?.success) {
+        setReportSummary(repData.report);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load admin telemetry.');
     } finally {
@@ -492,6 +520,7 @@ export default function AdminDashboardScreen() {
               { id: 'ndas' as const, label: `NDA Audit (${ndas.length})` },
               { id: 'transfers' as const, label: `Transfers (${transfers.length})` },
               { id: 'users' as const, label: `Users & Leads (${users.length + inquiries.length})` },
+              { id: 'reports' as const, label: 'Reports & Feedback' },
             ].map((t) => {
               const active = activeTab === t.id;
               return (
@@ -916,6 +945,53 @@ export default function AdminDashboardScreen() {
                   </View>
                 </View>
               ))}
+            </View>
+          ) : null}
+
+          {!loading && activeTab === 'reports' ? (
+            <View style={styles.stack12}>
+              {reportSummary ? (
+                <>
+                  <View style={styles.card}>
+                    <View style={styles.cardTopMeta}>
+                      <StatusPill label="30-DAY FUNNEL & TRAFFIC" tone="navy" />
+                      <StatusPill
+                        label={
+                          reportSummary.systemHealth.unresolvedErrorsCount === 0
+                            ? 'SYSTEM HEALTHY'
+                            : `${reportSummary.systemHealth.unresolvedErrorsCount} ERRORS`
+                        }
+                        tone={reportSummary.systemHealth.unresolvedErrorsCount === 0 ? 'emerald' : 'seal'}
+                      />
+                    </View>
+                    <Text style={styles.cardTitle}>
+                      {reportSummary.traffic.periodPageViews} Views · {reportSummary.funnel.totalUsers} Users
+                    </Text>
+                    <Text style={styles.brandSub}>
+                      Verified: {reportSummary.funnel.conversionRates.emailVerificationPct}% email ·{' '}
+                      {reportSummary.funnel.conversionRates.adminApprovalPct}% admin
+                    </Text>
+                    <Text style={styles.metaFoot}>
+                      Conversions: {reportSummary.funnel.conversionRates.buyerToNdaPct}% Buyer-to-NDA ·{' '}
+                      {reportSummary.funnel.conversionRates.ndaToOfferPct}% NDA-to-LOI
+                    </Text>
+                  </View>
+
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>
+                      Customer Feedback: {reportSummary.feedbackSummary.avgRating || '—'} / 5.0 ★
+                    </Text>
+                    <Text style={styles.brandSub}>
+                      {reportSummary.feedbackSummary.totalCount} total submissions ·{' '}
+                      {reportSummary.feedbackSummary.newCount} awaiting triage
+                    </Text>
+                  </View>
+                </>
+              ) : (
+                <View style={styles.emptyCard}>
+                  <Text style={styles.brandSub}>Reports data unavailable right now.</Text>
+                </View>
+              )}
             </View>
           ) : null}
         </View>

@@ -6,6 +6,11 @@ import {
   deleteListingAdmin,
   updateUserAdmin,
   revokeNdaAdmin,
+  getAdminReports,
+  triggerDailyReportAdmin,
+  getAdminFeedback,
+  updateFeedbackStatusAdmin,
+  resolveSystemErrorAdmin,
 } from '../controllers/adminController.js';
 
 const router = express.Router();
@@ -14,6 +19,11 @@ const router = express.Router();
 router.use(protect, requireRole('admin'));
 
 router.get('/overview', getAdminOverview);
+router.get('/reports', getAdminReports);
+router.post('/reports/daily/generate', triggerDailyReportAdmin);
+router.get('/feedback', getAdminFeedback);
+router.patch('/feedback/:id', updateFeedbackStatusAdmin);
+router.patch('/errors/:id/resolve', resolveSystemErrorAdmin);
 router.patch('/listings/:id/status', updateListingStatusAdmin);
 router.delete('/listings/:id', deleteListingAdmin);
 router.patch('/users/:id', updateUserAdmin);

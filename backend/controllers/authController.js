@@ -16,6 +16,7 @@ import {
   formatZodError,
 } from '../utils/validation.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
+import { recordAnalyticsEvent, sanitizeReferrerDomain } from '../services/analyticsService.js';
 
 const TOKEN_TTL = '12h';
 const COOKIE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -93,8 +94,21 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    const { name, email, password, role, company, phone, netWorth, liquidCapital } =
-      parsed.data;
+    const {
+      name,
+      email,
+      password,
+      role,
+      company,
+      phone,
+      netWorth,
+      liquidCapital,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      referrerDomain,
+      landingPath,
+    } = parsed.data;
 
     const userExists = await User.exists({ email });
     if (userExists) {
@@ -105,6 +119,7 @@ export const registerUser = async (req, res) => {
     }
 
     const emailToken = issueEmailVerificationToken();
+    const safeReferrer = sanitizeReferrerDomain(referrerDomain);
 
     // Never auto-verify public self-registrations or permit privileged roles via signup
     const user = await User.create({
@@ -121,6 +136,14 @@ export const registerUser = async (req, res) => {
       emailVerificationTokenHash: emailToken.tokenHash,
       emailVerificationExpiresAt: emailToken.expiresAt,
       tokenVersion: 0,
+      attribution: {
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        referrerDomain: safeReferrer,
+        landingPath,
+        client: isMobileClientRequest(req) ? 'mobile' : 'web',
+      },
     });
 
     if (process.env.NODE_ENV !== 'production') {
@@ -132,14 +155,26 @@ export const registerUser = async (req, res) => {
     const token = generateToken(user);
     setSessionCookie(req, res, token);
 
-    await recordAuditEvent({
-      req,
-      actor: user,
-      action: 'auth.register',
-      targetType: 'user',
-      targetId: user._id,
-      metadata: { role: user.role },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        actor: user,
+        action: 'auth.register',
+        targetType: 'user',
+        targetId: user._id,
+        metadata: { role: user.role, utmSource, referrerDomain: safeReferrer },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'registration',
+        path: landingPath || '/signup',
+        referrerDomain: safeReferrer,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        role: user.role,
+      }),
+    ]);
 
     return res.status(201).json({
       success: true,
@@ -464,13 +499,21 @@ export const verifyEmail = async (req, res) => {
     user.emailVerificationExpiresAt = null;
     await user.save();
 
-    await recordAuditEvent({
-      req,
-      actor: user,
-      action: 'auth.email_verified',
-      targetType: 'user',
-      targetId: user._id,
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        actor: user,
+        action: 'auth.email_verified',
+        targetType: 'user',
+        targetId: user._id,
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'email_verified',
+        path: '/verify-email',
+        role: user.role,
+      }),
+    ]);
 
     return res.json({
       success: true,

@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { TerritoryMap } from '@/components/marketplace/TerritoryMap';
+import { FeedbackModal } from '@/components/feedback/FeedbackModal';
+import { trackGaEvent } from '@/lib/analytics';
 import {
   Lock,
   Unlock,
@@ -137,6 +139,7 @@ export default function ListingDetailPage() {
   const [submittingOffer, setSubmittingOffer] = useState(false);
   const [offerSuccess, setOfferSuccess] = useState(false);
   const [offerError, setOfferError] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const fetchListingData = useCallback(async () => {
     try {
@@ -244,6 +247,10 @@ export default function ListingDetailPage() {
       }
 
       setConfirmPassword('');
+      trackGaEvent('nda_executed', {
+        listing_id: listingId,
+        category: listing?.category || 'franchise',
+      });
       showToast('Non-Disclosure Agreement executed. Virtual Data Room unlocked.');
       await fetchListingData();
     } catch (err: any) {
@@ -346,6 +353,10 @@ export default function ListingDetailPage() {
       }
 
       setOfferSuccess(true);
+      trackGaEvent('loi_submitted', {
+        listing_id: listingId,
+        category: listing?.category || 'franchise',
+      });
       setTimeout(() => {
         setOfferSuccess(false);
         setOfferModalOpen(false);
@@ -378,6 +389,7 @@ export default function ListingDetailPage() {
       a.remove();
       window.URL.revokeObjectURL(url);
 
+      trackGaEvent('vdr_dossier_downloaded', { listing_id: listingId });
       showToast(`Downloaded "${docTitle}" from encrypted VDR vault.`, 4000);
     } catch (err: any) {
       showToast(err.message || `Failed to download "${docTitle}".`, 4000);
@@ -1246,16 +1258,30 @@ export default function ListingDetailPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-folio-ruleMuted text-center">
+                <div className="pt-4 border-t border-folio-ruleMuted text-center space-y-2">
                   <p className="text-xs text-folio-inkMuted">
                     Lead Broker: Arthur Pendelton, CBI · +1 (800) 840-7372
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setFeedbackOpen(true)}
+                    className="text-xs font-semibold text-folio-clearance hover:underline"
+                  >
+                    Share Deal Room &amp; VDR Feedback
+                  </button>
                 </div>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      <FeedbackModal
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        defaultCategory="deal_room"
+        pagePath={`/listings/${listingId}`}
+      />
 
       {/* Proof of Funds Modal */}
       {proofModalOpen && (

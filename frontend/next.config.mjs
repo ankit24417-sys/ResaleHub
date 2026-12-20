@@ -9,6 +9,9 @@ const ALLOWED_FRONTEND_ENV_KEYS = new Set([
   'NEXT_PUBLIC_API_URL',
   'NEXT_PUBLIC_APK_DOWNLOAD_URL',
   'BACKEND_INTERNAL_URL',
+  'NEXT_PUBLIC_GA_MEASUREMENT_ID',
+  'NEXT_PUBLIC_GSC_VERIFICATION',
+  'NEXT_PUBLIC_SITE_URL',
 ]);
 
 // Load only explicitly allowlisted frontend variables from root .env (never backend DB/JWT/admin secrets)
@@ -75,6 +78,24 @@ const apkDownloadUrl = (
   ''
 ).trim();
 
+const gaMeasurementId = (
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+  fileEnv.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+  ''
+).trim();
+
+const gscVerification = (
+  process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+  fileEnv.NEXT_PUBLIC_GSC_VERIFICATION ||
+  ''
+).trim();
+
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  fileEnv.NEXT_PUBLIC_SITE_URL ||
+  ''
+).trim();
+
 const apiOrigin = new URL(normalizedApiUrl).origin;
 const isProd = process.env.NODE_ENV === 'production';
 const fallbackCspDirectives = [
@@ -83,11 +104,11 @@ const fallbackCspDirectives = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  `script-src 'self'${isProd ? '' : " 'unsafe-inline' 'unsafe-eval'"}`,
+  `script-src 'self'${isProd ? '' : " 'unsafe-inline' 'unsafe-eval'"} https://*.googletagmanager.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com",
+  "img-src 'self' data: blob: https://images.unsplash.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin}${isProd ? '' : ' ws: wss:'}`,
+  `connect-src 'self' ${apiOrigin} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com${isProd ? '' : ' ws: wss:'}`,
   ...(isProd ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
@@ -100,6 +121,9 @@ const nextConfig = {
     ...(apkDownloadUrl.startsWith('https://')
       ? { NEXT_PUBLIC_APK_DOWNLOAD_URL: apkDownloadUrl }
       : {}),
+    ...(gaMeasurementId ? { NEXT_PUBLIC_GA_MEASUREMENT_ID: gaMeasurementId } : {}),
+    ...(gscVerification ? { NEXT_PUBLIC_GSC_VERIFICATION: gscVerification } : {}),
+    ...(siteUrl ? { NEXT_PUBLIC_SITE_URL: siteUrl } : {}),
   },
   images: {
     remotePatterns: [],

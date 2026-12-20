@@ -5,7 +5,15 @@ import NdaAgreement from '../models/NdaAgreement.js';
 import TransferApplication from '../models/TransferApplication.js';
 import User from '../models/User.js';
 import Inquiry from '../models/Inquiry.js';
+import Feedback from '../models/Feedback.js';
+import SystemError from '../models/SystemError.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
+import {
+  getAdminAnalyticsReport,
+  recordAnalyticsEvent,
+} from '../services/analyticsService.js';
+import { generateDailyAcquisitionReport } from '../services/dailyReportService.js';
+import { feedbackStatusSchema, formatZodError } from '../utils/validation.js';
 
 const MAX_ADMIN_PAGE_SIZE = 100;
 
@@ -224,13 +232,27 @@ export const updateListingStatusAdmin = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Listing not found.' });
     }
 
-    await recordAuditEvent({
-      req,
-      action: 'admin.listing_status_updated',
-      targetType: 'listing',
-      targetId: id,
-      metadata: { status },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'admin.listing_status_updated',
+        targetType: 'listing',
+        targetId: id,
+        metadata: { status },
+      }),
+      ...(status === 'sold'
+        ? [
+            recordAnalyticsEvent({
+              req,
+              eventType: 'listing_sold',
+              path: `/listings/${id}`,
+              role: 'admin',
+              listingCategory: listing.category,
+              listingId: id,
+            }),
+          ]
+        : []),
+    ]);
 
     return res.json({
       success: true,
@@ -326,18 +348,30 @@ export const updateUserAdmin = async (req, res) => {
 
     await user.save();
 
-    await recordAuditEvent({
-      req,
-      action: 'admin.user_updated',
-      targetType: 'user',
-      targetId: id,
-      metadata: {
-        targetEmail: user.email,
-        prevRole,
-        nextRole: user.role,
-        isVerified: user.isVerified,
-      },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'admin.user_updated',
+        targetType: 'user',
+        targetId: id,
+        metadata: {
+          targetEmail: user.email,
+          prevRole,
+          nextRole: user.role,
+          isVerified: user.isVerified,
+        },
+      }),
+      ...(!prevVerified && user.isVerified
+        ? [
+            recordAnalyticsEvent({
+              req,
+              eventType: 'admin_verified',
+              path: '/admin',
+              role: user.role,
+            }),
+          ]
+        : []),
+    ]);
 
     return res.json({
       success: true,
@@ -402,6 +436,160 @@ export const revokeNdaAdmin = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Failed to update NDA record status.',
+    });
+  }
+};
+
+export const getAdminReports = async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const days = Number(req.query?.days) || 30;
+    const report = await getAdminAnalyticsReport(days);
+    return res.json({
+      success: true,
+      report,
+    });
+  } catch (error) {
+    console.error('Admin reports error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to load admin analytics report.',
+    });
+  }
+};
+
+export const triggerDailyReportAdmin = async (req, res) => {
+  try {
+    const requestedDate =
+      typeof req.body?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.body.date)
+        ? req.body.date
+        : new Date().toISOString().slice(0, 10);
+
+    const dailyReport = await generateDailyAcquisitionReport({ reportDate: requestedDate });
+    await recordAuditEvent({
+      req,
+      action: 'admin.daily_report_generated',
+      targetType: 'daily_report',
+      targetId: dailyReport._id,
+      metadata: { reportDate: dailyReport.reportDate },
+    });
+
+    return res.json({
+      success: true,
+      message: `Daily acquisition snapshot saved for ${dailyReport.reportDate}.`,
+      dailyReport,
+    });
+  } catch (error) {
+    console.error('Trigger daily report error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to generate daily acquisition snapshot.',
+    });
+  }
+};
+
+export const getAdminFeedback = async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const statusFilter =
+      typeof req.query?.status === 'string' &&
+      ['new', 'reviewed', 'resolved'].includes(req.query.status)
+        ? { status: req.query.status }
+        : {};
+    const items = await Feedback.find(statusFilter)
+      .populate('userId', 'name email role')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    return res.json({
+      success: true,
+      feedback: items,
+    });
+  } catch (error) {
+    console.error('Admin feedback list error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch customer feedback.',
+    });
+  }
+};
+
+export const updateFeedbackStatusAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, message: 'Feedback entry not found.' });
+    }
+
+    const parsed = feedbackStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: formatZodError(parsed.error),
+      });
+    }
+
+    const update = {
+      status: parsed.data.status,
+      ...(parsed.data.adminNotes !== undefined ? { adminNotes: parsed.data.adminNotes } : {}),
+    };
+
+    const updated = await Feedback.findByIdAndUpdate(id, update, {
+      returnDocument: 'after',
+    });
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Feedback entry not found.' });
+    }
+
+    await recordAuditEvent({
+      req,
+      action: 'admin.feedback_updated',
+      targetType: 'feedback',
+      targetId: id,
+      metadata: { status: updated.status },
+    });
+
+    return res.json({
+      success: true,
+      message: `Feedback marked as ${updated.status}.`,
+      feedback: updated,
+    });
+  } catch (error) {
+    console.error('Admin feedback update error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to update feedback status.',
+    });
+  }
+};
+
+export const resolveSystemErrorAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, message: 'Error record not found.' });
+    }
+
+    const resolvedFlag = req.body?.resolved !== false;
+    const errDoc = await SystemError.findByIdAndUpdate(
+      id,
+      { $set: { resolved: Boolean(resolvedFlag) } },
+      { returnDocument: 'after' }
+    );
+    if (!errDoc) {
+      return res.status(404).json({ success: false, message: 'Error record not found.' });
+    }
+
+    return res.json({
+      success: true,
+      message: errDoc.resolved ? 'Error marked resolved.' : 'Error reopened.',
+      errorRecord: errDoc,
+    });
+  } catch (error) {
+    console.error('Admin resolve error failure:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to update system error status.',
     });
   }
 };

@@ -5,6 +5,7 @@ import { offerCreateSchema, formatZodError } from '../utils/validation.js';
 import { findValidNda } from '../utils/ndaService.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
 import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
+import { recordAnalyticsEvent } from '../services/analyticsService.js';
 
 const MAX_ACTIVE_OFFERS_PER_LISTING = 3;
 
@@ -119,13 +120,23 @@ export const createOffer = async (req, res) => {
       notes,
     });
 
-    await recordAuditEvent({
-      req,
-      action: 'offer.submitted',
-      targetType: 'offer',
-      targetId: newOffer._id,
-      metadata: { listingId, offerAmount, financingType },
-    });
+    await Promise.all([
+      recordAuditEvent({
+        req,
+        action: 'offer.submitted',
+        targetType: 'offer',
+        targetId: newOffer._id,
+        metadata: { listingId, offerAmount, financingType },
+      }),
+      recordAnalyticsEvent({
+        req,
+        eventType: 'loi_submitted',
+        path: `/listings/${listingId}`,
+        role: req.user.role,
+        listingCategory: listing.category,
+        listingId,
+      }),
+    ]);
 
     return res.status(201).json({
       success: true,

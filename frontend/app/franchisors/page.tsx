@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
+import { trackGaEvent } from '@/lib/analytics';
 
 const STAGES = [
   {
@@ -74,6 +75,7 @@ export default function FranchisorsPage() {
         throw new Error(data.message || 'Failed to submit demo request.');
       }
       setSubmitted(true);
+      trackGaEvent('generate_lead', { lead_type: 'franchisor_demo' });
     } catch (err: any) {
       setError(err.message || 'Unable to submit demo request.');
     } finally {

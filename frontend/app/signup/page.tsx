@@ -17,6 +17,7 @@ import {
   AUTH_SUBMIT_BTN_CLASS,
 } from '@/components/auth/AuthCardShell';
 import { sanitizeInternalRedirect } from '@/lib/redirect';
+import { trackGaEvent } from '@/lib/analytics';
 
 function SignUpFormContent() {
   const router = useRouter();
@@ -53,6 +54,7 @@ function SignUpFormContent() {
     setLoading(false);
 
     if (res.success) {
+      trackGaEvent('sign_up', { method: 'email', role: res.user?.role || role });
       router.push(explicitRedirect || getWorkspaceHomeForRole(res.user?.role || role));
     } else {
       setError(res.message || 'Registration failed.');
