@@ -11,33 +11,57 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       - name: Secret scanning (Gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify no sensitive artifacts tracked or unsafe Android permissions/signing
         run: |
-          if git ls-files | grep -E '(^\.env$|\.apk$|\.jks$|(?<!debug)\.keystore$)'; then
+          if git ls-files | grep -P '(^\.env$|\.apk$|\.jks$|(?<!debug)\.keystore$)'; then
             echo "ERROR: Tracked secret env, APK, or release keystore found in git."
             exit 1
           fi
-          if grep -E 'SYSTEM_ALERT_WINDOW|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|allowBackup="true"' mobile/android/app/src/main/AndroidManifest.xml; then
-            echo "ERROR: Disallowed permission or allowBackup=\"true\" in release AndroidManifest.xml."
-            exit 1
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("mobile/app.json", "utf8"));
+            const android = cfg?.expo?.android || {};
+            if (android.allowBackup !== false) {
+              console.error("ERROR: mobile/app.json must set expo.android.allowBackup to false.");
+              process.exit(1);
+            }
+            const blocked = new Set(android.blockedPermissions || []);
+            for (const p of [
+              "android.permission.SYSTEM_ALERT_WINDOW",
+              "android.permission.READ_EXTERNAL_STORAGE",
+              "android.permission.WRITE_EXTERNAL_STORAGE",
+            ]) {
+              if (!blocked.has(p)) {
+                console.error("ERROR: mobile/app.json missing blockedPermission:", p);
+                process.exit(1);
+              }
+            }
+          '
+          if [ -f mobile/android/app/src/main/AndroidManifest.xml ]; then
+            if grep -E 'SYSTEM_ALERT_WINDOW|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|allowBackup="true"' mobile/android/app/src/main/AndroidManifest.xml; then
+              echo "ERROR: Disallowed permission or allowBackup=\"true\" in AndroidManifest.xml."
+              exit 1
+            fi
           fi
-          if grep -A5 "release {" mobile/android/app/build.gradle | grep -q "signingConfigs\.debug"; then
-            echo "ERROR: Debug signingConfig found in Android release build."
-            exit 1
+          if [ -f mobile/android/app/build.gradle ]; then
+            if grep -A5 "release {" mobile/android/app/build.gradle | grep -q "signingConfigs\.debug"; then
+              echo "ERROR: Debug signingConfig found in Android release build."
+              exit 1
+            fi
           fi
 
       - name: Backend dependency audit (fail on moderate+)
@@ -59,10 +83,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 

@@ -90,13 +90,28 @@ assert.equal(
 );
 assert.equal(liquiditySchema.safeParse({ liquidCapital: '1e999' }).success, false);
 
-// 4. Android manifest & stale APK hygiene assertions (P4-01, P4-05)
+// 4. Android config, optional prebuild manifest, & stale APK hygiene assertions (P4-01, P4-05)
+const mobileAppJsonPath = path.join(repoRoot, 'mobile/app.json');
+const mobileAppJson = JSON.parse(fs.readFileSync(mobileAppJsonPath, 'utf8'));
+const androidConfig = mobileAppJson?.expo?.android || {};
+assert.equal(androidConfig.allowBackup, false, 'Expo Android config must disable allowBackup');
+const blockedPerms = new Set(androidConfig.blockedPermissions || []);
+for (const forbiddenPerm of [
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
+]) {
+  assert.ok(blockedPerms.has(forbiddenPerm), `Expo Android blockedPermissions must include ${forbiddenPerm}`);
+}
+
 const manifestPath = path.join(repoRoot, 'mobile/android/app/src/main/AndroidManifest.xml');
-const manifest = fs.readFileSync(manifestPath, 'utf8');
-assert.ok(!manifest.includes('SYSTEM_ALERT_WINDOW'), 'Release manifest must not declare SYSTEM_ALERT_WINDOW');
-assert.ok(!manifest.includes('READ_EXTERNAL_STORAGE'), 'Release manifest must not declare READ_EXTERNAL_STORAGE');
-assert.ok(!manifest.includes('WRITE_EXTERNAL_STORAGE'), 'Release manifest must not declare WRITE_EXTERNAL_STORAGE');
-assert.ok(manifest.includes('android:allowBackup="false"'), 'Release manifest must disable allowBackup');
+if (fs.existsSync(manifestPath)) {
+  const manifest = fs.readFileSync(manifestPath, 'utf8');
+  assert.ok(!manifest.includes('SYSTEM_ALERT_WINDOW'), 'Release manifest must not declare SYSTEM_ALERT_WINDOW');
+  assert.ok(!manifest.includes('READ_EXTERNAL_STORAGE'), 'Release manifest must not declare READ_EXTERNAL_STORAGE');
+  assert.ok(!manifest.includes('WRITE_EXTERNAL_STORAGE'), 'Release manifest must not declare WRITE_EXTERNAL_STORAGE');
+  assert.ok(manifest.includes('android:allowBackup="false"'), 'Release manifest must disable allowBackup');
+}
 
 const staleApkPath = path.join(repoRoot, 'mobile/android/app/build/outputs/apk/release/app-release.apk');
 assert.ok(!fs.existsSync(staleApkPath), 'Stale local release APK must not exist');
