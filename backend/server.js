@@ -165,8 +165,12 @@ app.use((err, req, res, _next) => {
   });
 });
 
-// Start local HTTP listener only when NOT running in Vercel Serverless environment
-if (!process.env.VERCEL) {
+// Start local HTTP listener only when NOT running in Vercel Serverless environment or unit tests
+if (
+  !process.env.VERCEL &&
+  process.env.NODE_ENV !== 'test' &&
+  process.env.SKIP_SERVER_LISTEN !== 'true'
+) {
   connectDB()
     .then(() => {
       app.listen(PORT, () => {

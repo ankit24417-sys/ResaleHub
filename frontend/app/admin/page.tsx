@@ -49,6 +49,7 @@ const GROWTH_SECTION_IDS = new Set<AdminGrowthSection>([
   'monitoring',
   'daily_reports',
   'feedback',
+  'backups',
 ]);
 
 function isGrowthSection(tab: AdminSectionId): tab is AdminGrowthSection {

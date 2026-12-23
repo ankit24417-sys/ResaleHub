@@ -11,6 +11,8 @@ import {
   getAdminFeedback,
   updateFeedbackStatusAdmin,
   resolveSystemErrorAdmin,
+  getAdminBackups,
+  createAdminBackup,
 } from '../controllers/adminController.js';
 
 const router = express.Router();
@@ -24,6 +26,8 @@ router.post('/reports/daily/generate', triggerDailyReportAdmin);
 router.get('/feedback', getAdminFeedback);
 router.patch('/feedback/:id', updateFeedbackStatusAdmin);
 router.patch('/errors/:id/resolve', resolveSystemErrorAdmin);
+router.get('/backups', getAdminBackups);
+router.post('/backups/create', createAdminBackup);
 router.patch('/listings/:id/status', updateListingStatusAdmin);
 router.delete('/listings/:id', deleteListingAdmin);
 router.patch('/users/:id', updateUserAdmin);

@@ -8,6 +8,7 @@
     "start": "next start -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "perf:test": "node scripts/perfTest.mjs",
     "audit:deps": "npm audit --audit-level=moderate"
   },
   "dependencies": {

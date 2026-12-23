@@ -49,6 +49,8 @@ export const ListingTeaserCard = ({ listing }: ListingTeaserCardProps) => {
         <img
           src={listing.imageUrl}
           alt={listing.publicTitle}
+          loading="lazy"
+          decoding="async"
           className="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <span className="absolute left-4 top-4 rounded-full bg-slate-950/80 px-3 py-1 font-mono text-xs text-white backdrop-blur">

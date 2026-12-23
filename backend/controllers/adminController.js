@@ -13,6 +13,10 @@ import {
   recordAnalyticsEvent,
 } from '../services/analyticsService.js';
 import { generateDailyAcquisitionReport } from '../services/dailyReportService.js';
+import {
+  createDatabaseBackup,
+  getDatabaseBackupOverview,
+} from '../services/backupService.js';
 import { feedbackStatusSchema, formatZodError } from '../utils/validation.js';
 
 const MAX_ADMIN_PAGE_SIZE = 100;
@@ -590,6 +594,49 @@ export const resolveSystemErrorAdmin = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Failed to update system error status.',
+    });
+  }
+};
+
+export const getAdminBackups = async (_req, res) => {
+  try {
+    const overview = await getDatabaseBackupOverview();
+    return res.json({
+      success: true,
+      ...overview,
+    });
+  } catch (error) {
+    console.error('Admin backup overview error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to load database backup telemetry.',
+    });
+  }
+};
+
+export const createAdminBackup = async (req, res) => {
+  try {
+    const manifest = await createDatabaseBackup({ trigger: 'admin' });
+    await recordAuditEvent({
+      req,
+      action: 'admin.database_backup_created',
+      targetType: 'database',
+      targetId: manifest.id,
+      metadata: {
+        totalDocuments: manifest.totalDocuments,
+        totalBytes: manifest.totalBytes,
+      },
+    });
+    return res.status(201).json({
+      success: true,
+      message: `Database backup ${manifest.id} archived (${manifest.totalDocuments} docs).`,
+      backup: manifest,
+    });
+  } catch (error) {
+    console.error('Admin backup creation error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to create database backup.',
     });
   }
 };

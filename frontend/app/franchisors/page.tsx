@@ -613,6 +613,7 @@ export default function FranchisorsPage() {
                       name="email"
                       type="email"
                       autoComplete="email"
+                      suppressHydrationWarning
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-amber-500"

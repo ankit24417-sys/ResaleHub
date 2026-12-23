@@ -1151,6 +1151,7 @@ export default function ListingDetailPage() {
                       type="password"
                       required
                       autoComplete="current-password"
+                      suppressHydrationWarning
                       placeholder="Re-enter your account password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}

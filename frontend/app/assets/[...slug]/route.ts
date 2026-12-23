@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { NextResponse } from 'next/server';
@@ -13,9 +14,9 @@ const MIME_TYPES: Record<string, string> = {
 
 const ASSETS_ROOT = path.resolve(process.cwd(), 'assets');
 
-/** Serves static raster images stored inside frontend/assets at /assets/* paths. */
+/** Serves static raster images stored inside frontend/assets at /assets/* paths with ETag & SWR caching. */
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ slug?: string[] }> }
 ) {
   const resolvedParams = await context.params;
@@ -48,18 +49,40 @@ export async function GET(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
+    const stat = await fs.stat(realTarget);
+    const etagRaw = crypto
+      .createHash('sha1')
+      .update(`${stat.size}:${stat.mtimeMs}`)
+      .digest('hex')
+      .slice(0, 16);
+    const etag = `"${etagRaw}"`;
+
+    const cacheControl =
+      process.env.NODE_ENV === 'production'
+        ? 'public, max-age=604800, stale-while-revalidate=86400'
+        : 'no-cache, no-store, must-revalidate';
+
+    if (req.headers.get('if-none-match') === etag && process.env.NODE_ENV === 'production') {
+      return new NextResponse(null, {
+        status: 304,
+        headers: {
+          ETag: etag,
+          'Cache-Control': cacheControl,
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+
     const fileBuffer = await fs.readFile(realTarget);
 
     return new NextResponse(fileBuffer, {
       status: 200,
       headers: {
         'Content-Type': contentType,
+        ETag: etag,
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': "default-src 'none'",
-        'Cache-Control':
-          process.env.NODE_ENV === 'production'
-            ? 'public, max-age=3600, must-revalidate'
-            : 'no-cache, no-store, must-revalidate',
+        'Cache-Control': cacheControl,
       },
     });
   } catch {

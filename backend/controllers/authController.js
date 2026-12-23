@@ -17,10 +17,12 @@ import {
 } from '../utils/validation.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
 import { recordAnalyticsEvent, sanitizeReferrerDomain } from '../services/analyticsService.js';
+import { sendPasswordResetEmail, sendVerificationEmail } from '../utils/mailer.js';
 
 const TOKEN_TTL = '12h';
 const COOKIE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
+const MAX_OTP_ATTEMPTS = 5;
 const LOCK_WINDOW_MS = 15 * 60 * 1000;
 
 const generateToken = (user) => {
@@ -74,12 +76,38 @@ const formatUserResponse = (user) => ({
   emailVerified: Boolean(user.emailVerified),
 });
 
+function hashSecretValue(raw) {
+  return crypto.createHash('sha256').update(String(raw)).digest('hex');
+}
+
+function safeHashEquals(a, b) {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(String(a), 'utf8');
+  const bufB = Buffer.from(String(b), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function resolveFrontendBaseUrl(req) {
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || process.env.FRONTEND_URL || '').trim();
+  if (configured && /^https?:\/\//i.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  const origin = req?.headers?.origin;
+  if (origin && /^https?:\/\//i.test(origin)) {
+    return origin.replace(/\/+$/, '');
+  }
+  return 'http://localhost:3000';
+}
+
 function issueEmailVerificationToken() {
   const rawToken = crypto.randomBytes(32).toString('hex');
-  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const otp = crypto.randomInt(100000, 1000000).toString();
   return {
     rawToken,
-    tokenHash,
+    tokenHash: hashSecretValue(rawToken),
+    otp,
+    otpHash: hashSecretValue(otp),
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
   };
 }
@@ -134,6 +162,8 @@ export const registerUser = async (req, res) => {
       isVerified: false,
       emailVerified: false,
       emailVerificationTokenHash: emailToken.tokenHash,
+      emailVerificationOtpHash: emailToken.otpHash,
+      emailVerificationOtpAttempts: 0,
       emailVerificationExpiresAt: emailToken.expiresAt,
       tokenVersion: 0,
       attribution: {
@@ -146,11 +176,15 @@ export const registerUser = async (req, res) => {
       },
     });
 
-    if (process.env.NODE_ENV !== 'production') {
-      console.info(
-        `[Auth Dev] Verify email link: /verify-email?token=${emailToken.rawToken} (${email})`
-      );
-    }
+    const verifyLink = `${resolveFrontendBaseUrl(req)}/verify-email?token=${emailToken.rawToken}`;
+    await sendVerificationEmail({
+      to: email,
+      name,
+      link: verifyLink,
+      otp: emailToken.otp,
+    }).catch((mailErr) => {
+      console.error('Verification email delivery notice:', mailErr.message);
+    });
 
     const token = generateToken(user);
     setSessionCookie(req, res, token);
@@ -377,13 +411,17 @@ export const requestPasswordReset = async (req, res) => {
 
     if (user) {
       const rawToken = crypto.randomBytes(32).toString('hex');
-      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+      const tokenHash = hashSecretValue(rawToken);
+      const otp = crypto.randomInt(100000, 1000000).toString();
+      const otpHash = hashSecretValue(otp);
 
       await User.updateOne(
         { _id: user._id },
         {
           $set: {
             resetPasswordTokenHash: tokenHash,
+            resetPasswordOtpHash: otpHash,
+            resetPasswordOtpAttempts: 0,
             resetPasswordExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
           },
         }
@@ -397,10 +435,15 @@ export const requestPasswordReset = async (req, res) => {
         targetId: user._id,
       });
 
-      // Deliver via configured mail provider in production; never return raw token in HTTP body
-      if (process.env.NODE_ENV !== 'production') {
-        console.info(`[Auth Dev] Password reset issued for ${email}.`);
-      }
+      const resetLink = `${resolveFrontendBaseUrl(req)}/reset-password?token=${rawToken}`;
+      await sendPasswordResetEmail({
+        to: email,
+        name: user.name,
+        link: resetLink,
+        otp,
+      }).catch((mailErr) => {
+        console.error('Password reset email delivery notice:', mailErr.message);
+      });
     }
 
     return res.json({
@@ -427,23 +470,74 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    const { token, password } = parsed.data;
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const { token, email, otp, password } = parsed.data;
+    let user = null;
 
-    const user = await User.findOne({
-      resetPasswordTokenHash: tokenHash,
-      resetPasswordExpiresAt: { $gt: new Date() },
-    }).select('+password +resetPasswordTokenHash +resetPasswordExpiresAt');
+    if (token) {
+      const tokenHash = hashSecretValue(token);
+      user = await User.findOne({
+        resetPasswordTokenHash: tokenHash,
+        resetPasswordExpiresAt: { $gt: new Date() },
+      }).select(
+        '+password +resetPasswordTokenHash +resetPasswordOtpHash +resetPasswordOtpAttempts +resetPasswordExpiresAt'
+      );
+      if (!user) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or expired password reset token.',
+        });
+      }
+    } else {
+      user = await User.findOne({
+        email,
+        resetPasswordExpiresAt: { $gt: new Date() },
+      }).select(
+        '+password +resetPasswordTokenHash +resetPasswordOtpHash +resetPasswordOtpAttempts +resetPasswordExpiresAt'
+      );
 
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid or expired password reset token.',
-      });
+      if (!user || !user.resetPasswordOtpHash) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or expired password reset OTP.',
+        });
+      }
+
+      if ((user.resetPasswordOtpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+        await User.updateOne(
+          { _id: user._id },
+          { $set: { resetPasswordOtpHash: null, resetPasswordTokenHash: null } }
+        );
+        return res.status(400).json({
+          success: false,
+          message: 'Too many invalid OTP attempts. Request a new password reset.',
+        });
+      }
+
+      const providedOtpHash = hashSecretValue(otp);
+      if (!safeHashEquals(user.resetPasswordOtpHash, providedOtpHash)) {
+        const nextAttempts = (user.resetPasswordOtpAttempts || 0) + 1;
+        await User.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              resetPasswordOtpAttempts: nextAttempts,
+              ...(nextAttempts >= MAX_OTP_ATTEMPTS
+                ? { resetPasswordOtpHash: null, resetPasswordTokenHash: null }
+                : {}),
+            },
+          }
+        );
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid 6-digit reset OTP code.',
+        });
+      }
     }
 
     user.password = password;
     user.resetPasswordTokenHash = null;
+    user.resetPasswordOtpHash = null;
+    user.resetPasswordOtpAttempts = 0;
     user.resetPasswordExpiresAt = null;
     user.failedLoginAttempts = 0;
     user.lockUntil = null;
@@ -481,21 +575,74 @@ export const verifyEmail = async (req, res) => {
       });
     }
 
-    const tokenHash = crypto.createHash('sha256').update(parsed.data.token).digest('hex');
-    const user = await User.findOne({
-      emailVerificationTokenHash: tokenHash,
-      emailVerificationExpiresAt: { $gt: new Date() },
-    }).select('+emailVerificationTokenHash +emailVerificationExpiresAt');
+    const { token, email, otp } = parsed.data;
+    let user = null;
 
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid or expired email verification token.',
-      });
+    if (token) {
+      const tokenHash = hashSecretValue(token);
+      user = await User.findOne({
+        emailVerificationTokenHash: tokenHash,
+        emailVerificationExpiresAt: { $gt: new Date() },
+      }).select(
+        '+emailVerificationTokenHash +emailVerificationOtpHash +emailVerificationOtpAttempts +emailVerificationExpiresAt'
+      );
+      if (!user) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or expired email verification token.',
+        });
+      }
+    } else {
+      user = await User.findOne({
+        email,
+        emailVerificationExpiresAt: { $gt: new Date() },
+      }).select(
+        '+emailVerificationTokenHash +emailVerificationOtpHash +emailVerificationOtpAttempts +emailVerificationExpiresAt'
+      );
+
+      if (!user || !user.emailVerificationOtpHash) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or expired verification OTP code.',
+        });
+      }
+
+      if ((user.emailVerificationOtpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+        await User.updateOne(
+          { _id: user._id },
+          { $set: { emailVerificationOtpHash: null, emailVerificationTokenHash: null } }
+        );
+        return res.status(400).json({
+          success: false,
+          message: 'Too many invalid OTP attempts. Request a new verification code.',
+        });
+      }
+
+      const providedOtpHash = hashSecretValue(otp);
+      if (!safeHashEquals(user.emailVerificationOtpHash, providedOtpHash)) {
+        const nextAttempts = (user.emailVerificationOtpAttempts || 0) + 1;
+        await User.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              emailVerificationOtpAttempts: nextAttempts,
+              ...(nextAttempts >= MAX_OTP_ATTEMPTS
+                ? { emailVerificationOtpHash: null, emailVerificationTokenHash: null }
+                : {}),
+            },
+          }
+        );
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid 6-digit verification OTP code.',
+        });
+      }
     }
 
     user.emailVerified = true;
     user.emailVerificationTokenHash = null;
+    user.emailVerificationOtpHash = null;
+    user.emailVerificationOtpAttempts = 0;
     user.emailVerificationExpiresAt = null;
     await user.save();
 
@@ -551,6 +698,8 @@ export const resendVerificationEmail = async (req, res) => {
           {
             $set: {
               emailVerificationTokenHash: emailToken.tokenHash,
+              emailVerificationOtpHash: emailToken.otpHash,
+              emailVerificationOtpAttempts: 0,
               emailVerificationExpiresAt: emailToken.expiresAt,
             },
           }
@@ -564,11 +713,15 @@ export const resendVerificationEmail = async (req, res) => {
           targetId: user._id,
         });
 
-        if (process.env.NODE_ENV !== 'production') {
-          console.info(
-            `[Auth Dev] Verify email link: /verify-email?token=${emailToken.rawToken} (${user.email})`
-          );
-        }
+        const verifyLink = `${resolveFrontendBaseUrl(req)}/verify-email?token=${emailToken.rawToken}`;
+        await sendVerificationEmail({
+          to: user.email,
+          name: user.name,
+          link: verifyLink,
+          otp: emailToken.otp,
+        }).catch((mailErr) => {
+          console.error('Resend verification email notice:', mailErr.message);
+        });
       }
     }
 

@@ -90,9 +90,9 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Backend syntax & security regression tests
+      - name: Backend syntax, security regression & API integration tests
         working-directory: backend
-        run: npm ci --ignore-scripts && npm run security:check
+        run: npm ci --ignore-scripts && npm run security:check && npm run test:api
 
       - name: Frontend TypeScript & production build
         working-directory: frontend

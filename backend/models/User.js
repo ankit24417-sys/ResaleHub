@@ -65,6 +65,16 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    emailVerificationOtpHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    emailVerificationOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
     emailVerificationExpiresAt: {
       type: Date,
       default: null,
@@ -95,6 +105,16 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    resetPasswordOtpHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
     resetPasswordExpiresAt: {
       type: Date,
       default: null,
@@ -107,8 +127,12 @@ const userSchema = new mongoose.Schema(
       transform(_doc, ret) {
         delete ret.password;
         delete ret.resetPasswordTokenHash;
+        delete ret.resetPasswordOtpHash;
+        delete ret.resetPasswordOtpAttempts;
         delete ret.resetPasswordExpiresAt;
         delete ret.emailVerificationTokenHash;
+        delete ret.emailVerificationOtpHash;
+        delete ret.emailVerificationOtpAttempts;
         delete ret.emailVerificationExpiresAt;
         delete ret.__v;
         return ret;
@@ -118,8 +142,12 @@ const userSchema = new mongoose.Schema(
       transform(_doc, ret) {
         delete ret.password;
         delete ret.resetPasswordTokenHash;
+        delete ret.resetPasswordOtpHash;
+        delete ret.resetPasswordOtpAttempts;
         delete ret.resetPasswordExpiresAt;
         delete ret.emailVerificationTokenHash;
+        delete ret.emailVerificationOtpHash;
+        delete ret.emailVerificationOtpAttempts;
         delete ret.emailVerificationExpiresAt;
         delete ret.__v;
         return ret;

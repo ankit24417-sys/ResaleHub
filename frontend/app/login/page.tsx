@@ -31,7 +31,6 @@ function LoginFormContent() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showForgotHelp, setShowForgotHelp] = useState(false);
 
   useEffect(() => {
     if (tabParam === 'register' || tabParam === 'signup') {
@@ -105,6 +104,7 @@ function LoginFormContent() {
               type="email"
               required
               autoComplete="email"
+              suppressHydrationWarning
               placeholder="Type your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -124,6 +124,7 @@ function LoginFormContent() {
               type="password"
               required
               autoComplete="current-password"
+              suppressHydrationWarning
               placeholder="Type your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -131,26 +132,13 @@ function LoginFormContent() {
             />
           </div>
           <div className="mt-2 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setShowForgotHelp((prev) => !prev)}
+            <Link
+              href="/forgot-password"
               className="text-xs font-medium text-folio-inkMuted hover:text-folio-clearance transition-colors"
             >
               Forgot password?
-            </button>
+            </Link>
           </div>
-          {showForgotHelp && (
-            <p className="mt-2.5 p-3 rounded-sm bg-[#EEF5F8] border border-folio-rule text-xs text-folio-inkSoft leading-relaxed">
-              Need a password reset? Email{' '}
-              <a
-                href="mailto:advisory@resalehub.com?subject=Account%20Password%20Reset"
-                className="font-bold text-folio-clearance hover:underline"
-              >
-                advisory@resalehub.com
-              </a>{' '}
-              or call +1 (800) 840-7372 for verified account recovery.
-            </p>
-          )}
         </div>
 
         <div className="pt-1">

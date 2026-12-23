@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, Mail, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import {
   AuthCardShell,
@@ -18,7 +18,9 @@ function VerifyEmailContent() {
   const initialToken = searchParams.get('token') || '';
   const { user, updateUser } = useAuth();
 
+  const [mode, setMode] = useState<'otp' | 'token'>(initialToken ? 'token' : 'otp');
   const [token, setToken] = useState(initialToken);
+  const [otp, setOtp] = useState('');
   const [resendEmail, setResendEmail] = useState(user?.email || '');
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -37,11 +39,16 @@ function VerifyEmailContent() {
     setError(null);
     setStatusMessage(null);
     try {
+      const payload =
+        mode === 'token'
+          ? { token: token.trim() }
+          : { email: resendEmail.trim(), otp: otp.trim() };
+
       const res = await fetch('/api/auth/verify-email', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: token.trim() }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -52,7 +59,7 @@ function VerifyEmailContent() {
       }
       setStatusMessage(data.message || 'Email ownership verified.');
     } catch (err: any) {
-      setError(err.message || 'Unable to verify token.');
+      setError(err.message || 'Unable to verify email.');
     } finally {
       setLoading(false);
     }
@@ -71,7 +78,7 @@ function VerifyEmailContent() {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Unable to request verification token.');
+        throw new Error(data.message || 'Unable to request verification code.');
       }
       setStatusMessage(data.message);
     } catch (err: any) {
@@ -84,7 +91,7 @@ function VerifyEmailContent() {
   return (
     <AuthCardShell
       title="Verify Email"
-      subtitle="Confirm email ownership before executing NDAs or submitting LOIs."
+      subtitle="Confirm email ownership via 6-digit OTP or verification link before executing NDAs."
       error={error}
       maxWidthClass="max-w-[460px]"
     >
@@ -111,20 +118,90 @@ function VerifyEmailContent() {
         </div>
       ) : (
         <form onSubmit={handleVerify} className="space-y-4">
-          <div>
-            <label htmlFor="verify-token" className={AUTH_LABEL_CLASS}>
-              Verification Token
-            </label>
-            <input
-              id="verify-token"
-              type="text"
-              required
-              placeholder="Paste verification token"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm font-mono text-folio-ink"
-            />
+          <div
+            role="group"
+            aria-label="Verification method"
+            className="grid grid-cols-2 gap-1 rounded-sm border border-folio-rule bg-stone-50 p-1"
+          >
+            <button
+              type="button"
+              onClick={() => setMode('otp')}
+              className={`py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+                mode === 'otp' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              6-Digit OTP
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('token')}
+              className={`py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+                mode === 'token' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Email Link Token
+            </button>
           </div>
+
+          {mode === 'otp' ? (
+            <>
+              <div>
+                <label htmlFor="verify-email-input" className={AUTH_LABEL_CLASS}>
+                  Account Email
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="verify-email-input"
+                    type="email"
+                    required
+                    suppressHydrationWarning
+                    placeholder="you@company.com"
+                    value={resendEmail}
+                    onChange={(e) => setResendEmail(e.target.value)}
+                    className={AUTH_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="verify-otp" className={AUTH_LABEL_CLASS}>
+                  6-Digit Verification OTP
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-folio-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="verify-otp"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="\d{6}"
+                    maxLength={6}
+                    required
+                    suppressHydrationWarning
+                    placeholder="6-digit code"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className={`${AUTH_INPUT_CLASS} font-mono tracking-widest`}
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <label htmlFor="verify-token" className={AUTH_LABEL_CLASS}>
+                Verification Token
+              </label>
+              <input
+                id="verify-token"
+                type="text"
+                required
+                placeholder="Paste verification token"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                className="w-full min-h-[42px] px-3.5 py-2.5 rounded-sm border border-folio-rule bg-white text-sm font-mono text-folio-ink"
+              />
+            </div>
+          )}
 
           <button type="submit" disabled={loading} className={AUTH_SUBMIT_BTN_CLASS}>
             {loading ? 'VERIFYING...' : 'CONFIRM EMAIL'}
@@ -132,7 +209,7 @@ function VerifyEmailContent() {
 
           <div className="pt-4 border-t border-slate-100 space-y-3">
             <label htmlFor="resend-email" className={AUTH_LABEL_CLASS}>
-              Need a new verification link?
+              Need a new verification link or OTP?
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
@@ -140,6 +217,7 @@ function VerifyEmailContent() {
                 <input
                   id="resend-email"
                   type="email"
+                  suppressHydrationWarning
                   placeholder="Account email"
                   value={resendEmail}
                   onChange={(e) => setResendEmail(e.target.value)}

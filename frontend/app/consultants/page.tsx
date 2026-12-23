@@ -317,6 +317,7 @@ export default function ConsultantsPage() {
                     <input
                       type="email"
                       required
+                      suppressHydrationWarning
                       placeholder="robert@alliancebrokers.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}

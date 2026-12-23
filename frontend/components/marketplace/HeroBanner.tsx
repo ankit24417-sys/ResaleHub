@@ -12,6 +12,8 @@ export const HeroBanner = () => {
       <img
         src="/assets/images/hero-landing.jpg"
         alt="Executive conference hall overlooking a metropolitan skyline"
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="rh-hero-veil absolute inset-0" />

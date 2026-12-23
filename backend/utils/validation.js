@@ -82,14 +82,28 @@ export const liquiditySchema = z.object({
   liquidCapital: z.coerce.number().finite().min(0).max(1_000_000_000),
 });
 
+export const OTP_CODE_RE = /^\d{6}$/;
+
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().email().max(160).transform((v) => v.toLowerCase()),
 });
 
-export const resetPasswordSchema = z.object({
-  token: z.string().trim().min(32).max(128),
-  password: z.string().regex(STRONG_PASSWORD_RE, PASSWORD_POLICY_MESSAGE),
-});
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(32).max(128).optional(),
+    email: z
+      .string()
+      .trim()
+      .email()
+      .max(160)
+      .transform((v) => v.toLowerCase())
+      .optional(),
+    otp: z.string().trim().regex(OTP_CODE_RE, 'OTP must be a 6-digit numeric code.').optional(),
+    password: z.string().regex(STRONG_PASSWORD_RE, PASSWORD_POLICY_MESSAGE),
+  })
+  .refine((d) => Boolean(d.token) || (Boolean(d.email) && Boolean(d.otp)), {
+    message: 'Provide a reset token or both account email and 6-digit OTP code.',
+  });
 
 const coordinatePairSchema = z.tuple([
   z.coerce.number().finite().min(-180).max(180),
@@ -172,9 +186,21 @@ export const ndaSignSchema = z.object({
     .max(128),
 });
 
-export const verifyEmailSchema = z.object({
-  token: z.string().trim().min(16, 'Invalid verification token.').max(256),
-});
+export const verifyEmailSchema = z
+  .object({
+    token: z.string().trim().min(16, 'Invalid verification token.').max(256).optional(),
+    email: z
+      .string()
+      .trim()
+      .email()
+      .max(160)
+      .transform((v) => v.toLowerCase())
+      .optional(),
+    otp: z.string().trim().regex(OTP_CODE_RE, 'OTP must be a 6-digit numeric code.').optional(),
+  })
+  .refine((d) => Boolean(d.token) || (Boolean(d.email) && Boolean(d.otp)), {
+    message: 'Provide a verification token or both account email and 6-digit OTP code.',
+  });
 
 export const resendVerificationSchema = z.object({
   email: z

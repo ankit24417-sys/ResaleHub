@@ -128,6 +128,7 @@ function SignUpFormContent() {
               type="email"
               required
               autoComplete="email"
+              suppressHydrationWarning
               placeholder="Type your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -148,6 +149,7 @@ function SignUpFormContent() {
               required
               minLength={12}
               autoComplete="new-password"
+              suppressHydrationWarning
               placeholder="Min 12 chars (upper, lower, number, symbol)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

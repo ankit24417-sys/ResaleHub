@@ -8,6 +8,7 @@ import {
   BarChart3,
   Calendar,
   CheckCircle2,
+  Database,
   Download,
   ExternalLink,
   Globe,
@@ -127,6 +128,27 @@ export interface AdminAnalyticsReport {
     byCategory: Array<{ category: string; count: number; avgRating: number }>;
   };
   dailyReports: DailyReportRecord[];
+}
+
+interface BackupManifestSummary {
+  id: string;
+  databaseName: string;
+  trigger: string;
+  createdAt: string;
+  format: string;
+  totalDocuments: number;
+  totalBytes: number;
+  collections: Array<{ name: string; documents: number; byteSize: number; sha256: string }>;
+}
+
+interface BackupOverviewData {
+  databaseName: string;
+  storageMode: string;
+  backupRoot: string;
+  retentionDays: number;
+  totalDocuments: number;
+  collections: Array<{ name: string; documents: number }>;
+  backups: BackupManifestSummary[];
 }
 
 export interface ReportsSummaryBadges {
@@ -258,6 +280,8 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
   );
   const [feedback, setFeedback] = useState<FeedbackRecord[]>([]);
   const [feedbackLoaded, setFeedbackLoaded] = useState(false);
+  const [backupData, setBackupData] = useState<BackupOverviewData | null>(null);
+  const [backupLoaded, setBackupLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
@@ -275,15 +299,16 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
   }, [initialReport]);
 
   const loadReports = useCallback(
-    async ({ force = false, includeFeedback = false } = {}) => {
+    async ({ force = false, includeFeedback = false, includeBackups = false } = {}) => {
       const existingReport = reportByDaysRef.current[days];
       const needReport = force || !existingReport;
       const needFeedback = force || (includeFeedback && !feedbackLoaded);
-      if (!needReport && !needFeedback) return;
+      const needBackups = force || (includeBackups && !backupLoaded);
+      if (!needReport && !needFeedback && !needBackups) return;
 
       try {
         setLoading(true);
-        const [repRes, fbRes] = await Promise.all([
+        const [repRes, fbRes, bkRes] = await Promise.all([
           needReport
             ? fetch(`/api/admin/reports?days=${days}`, {
                 credentials: 'include',
@@ -292,6 +317,9 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
             : Promise.resolve(null),
           needFeedback
             ? fetch('/api/admin/feedback', { credentials: 'include', cache: 'no-store' })
+            : Promise.resolve(null),
+          needBackups
+            ? fetch('/api/admin/backups', { credentials: 'include', cache: 'no-store' })
             : Promise.resolve(null),
         ]);
 
@@ -316,25 +344,48 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
             setFeedbackLoaded(true);
           }
         }
+
+        if (bkRes) {
+          const bkJson = await bkRes.json();
+          if (bkRes.ok && bkJson.success) {
+            setBackupData({
+              databaseName: bkJson.databaseName,
+              storageMode: bkJson.storageMode,
+              backupRoot: bkJson.backupRoot,
+              retentionDays: bkJson.retentionDays,
+              totalDocuments: bkJson.totalDocuments,
+              collections: bkJson.collections || [],
+              backups: bkJson.backups || [],
+            });
+            setBackupLoaded(true);
+          }
+        }
       } catch (err: any) {
         onErrorRef.current(err.message || 'Unable to load reports telemetry.');
       } finally {
         setLoading(false);
       }
     },
-    [days, feedbackLoaded]
+    [days, feedbackLoaded, backupLoaded]
   );
 
   useEffect(() => {
     if (!activeSection) return;
-    loadReports({ includeFeedback: activeSection === 'feedback' });
+    loadReports({
+      includeFeedback: activeSection === 'feedback',
+      includeBackups: activeSection === 'backups',
+    });
   }, [activeSection, days, loadReports]);
 
   useEffect(() => {
     if (refreshVersion > 0 && activeSection) {
-      loadReports({ force: true, includeFeedback: activeSection === 'feedback' || feedbackLoaded });
+      loadReports({
+        force: true,
+        includeFeedback: activeSection === 'feedback' || feedbackLoaded,
+        includeBackups: activeSection === 'backups' || backupLoaded,
+      });
     }
-  }, [refreshVersion, activeSection, feedbackLoaded, loadReports]);
+  }, [refreshVersion, activeSection, feedbackLoaded, backupLoaded, loadReports]);
 
   const report = reportByDays[days] ?? null;
 
@@ -400,6 +451,26 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
       await loadReports({ force: true });
     } catch (err: any) {
       onErrorRef.current(err.message || 'Failed to update error record.');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleCreateDatabaseBackup = async () => {
+    try {
+      setBusyKey('create-backup');
+      const res = await fetch('/api/admin/backups/create', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to create database backup.');
+      }
+      onToast(data.message || 'Database snapshot archived.');
+      await loadReports({ force: true, includeBackups: true });
+    } catch (err: any) {
+      onErrorRef.current(err.message || 'Error creating database backup.');
     } finally {
       setBusyKey(null);
     }
@@ -586,12 +657,25 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
             </button>
           )}
 
+          {activeSection === 'backups' && (
+            <button
+              type="button"
+              onClick={handleCreateDatabaseBackup}
+              disabled={busyKey === 'create-backup'}
+              className="rh-press inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>{busyKey === 'create-backup' ? 'Archiving...' : 'Run Database Backup'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() =>
               loadReports({
                 force: true,
                 includeFeedback: activeSection === 'feedback' || feedbackLoaded,
+                includeBackups: activeSection === 'backups' || backupLoaded,
               })
             }
             aria-label="Reload analytics reports"
@@ -1322,6 +1406,109 @@ export const AdminReportsPanel = React.memo(function AdminReportsPanel({
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* SECTION: DATABASE BACKUPS */}
+      {activeSection === 'backups' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 tabular-nums">
+            <div className="bg-white p-5">
+              <p className="text-xs font-medium text-slate-500">Target Database</p>
+              <p className="mt-1.5 font-mono text-lg font-semibold text-slate-950">
+                {backupData?.databaseName || 'ReSaleHub'}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                {(backupData?.totalDocuments ?? 0).toLocaleString()} live documents tracked
+              </p>
+            </div>
+            <div className="bg-white p-5">
+              <p className="text-xs font-medium text-slate-500">Retention &amp; Verification</p>
+              <p className="mt-1.5 text-lg font-semibold text-slate-950">
+                {backupData?.retentionDays ?? 14}-day SHA-256 archives
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Storage mode: {backupData?.storageMode || 'local-archive'}
+              </p>
+            </div>
+            <div className="bg-white p-5">
+              <p className="text-xs font-medium text-slate-500">Recovery CLI</p>
+              <p className="mt-1.5 font-mono text-xs font-semibold text-slate-950">
+                npm run db:restore -- --confirm
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Verifies SHA-256 checksums before restoring EJSON collections.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="px-4 py-3.5 border-b border-slate-200">
+                <h3 className="font-heading text-sm font-semibold text-slate-950">
+                  Live Collections ({backupData?.collections.length ?? 0})
+                </h3>
+              </div>
+              <div className="divide-y divide-slate-200 text-xs tabular-nums">
+                {(backupData?.collections || []).map((col) => (
+                  <div key={col.name} className="flex items-center justify-between px-4 py-2.5">
+                    <span className="font-mono text-slate-800">{col.name}</span>
+                    <span className="font-semibold text-slate-950">
+                      {col.documents.toLocaleString()} docs
+                    </span>
+                  </div>
+                ))}
+                {!backupData && (
+                  <p className="px-4 py-6 text-center text-slate-500">Loading database stats...</p>
+                )}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <h3 className="font-heading text-sm font-semibold text-slate-950">
+                  Archived Snapshots ({backupData?.backups.length ?? 0})
+                </h3>
+                <span className="text-xs text-slate-500">Gzipped EJSON manifests</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead>
+                    <tr className="bg-stone-50 border-b border-slate-200 text-slate-600 font-semibold">
+                      <th className="py-3 px-4">Snapshot ID</th>
+                      <th className="py-3 px-4">Trigger</th>
+                      <th className="py-3 px-4">Documents</th>
+                      <th className="py-3 px-4">Size</th>
+                      <th className="py-3 px-4">Created</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {(backupData?.backups || []).map((bk) => (
+                      <tr key={bk.id} className="hover:bg-stone-50/70">
+                        <td className="py-3 px-4 font-mono font-medium text-slate-900">{bk.id}</td>
+                        <td className="py-3 px-4 capitalize text-slate-700">{bk.trigger}</td>
+                        <td className="py-3 px-4 text-slate-900 font-medium">
+                          {bk.totalDocuments.toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4 text-slate-600">
+                          {(bk.totalBytes / 1024).toFixed(1)} KB
+                        </td>
+                        <td className="py-3 px-4 text-slate-500">
+                          {new Date(bk.createdAt).toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                    {(backupData?.backups || []).length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="py-10 text-center text-slate-500">
+                          No backup snapshots archived yet. Click Run Database Backup above or run npm run db:backup.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

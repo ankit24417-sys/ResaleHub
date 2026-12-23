@@ -3,7 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { evaluateBuyerQualification } from '../utils/buyerQualification.js';
-import { ndaSignSchema, liquiditySchema, registerSchema, feedbackCreateSchema } from '../utils/validation.js';
+import {
+  ndaSignSchema,
+  liquiditySchema,
+  registerSchema,
+  feedbackCreateSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+} from '../utils/validation.js';
 import { getJWT_SECRET } from '../middlewares/authMiddleware.js';
 import AnalyticsEvent, { ANALYTICS_EVENT_TYPES } from '../models/AnalyticsEvent.js';
 import { isBotUserAgent, redactSensitiveTelemetryText } from '../services/analyticsService.js';
@@ -89,6 +96,29 @@ assert.equal(
   false
 );
 assert.equal(liquiditySchema.safeParse({ liquidCapital: '1e999' }).success, false);
+assert.equal(
+  resetPasswordSchema.safeParse({
+    email: 'buyer@example.com',
+    otp: '123456',
+    password: 'StrongPassword!123',
+  }).success,
+  true
+);
+assert.equal(
+  resetPasswordSchema.safeParse({
+    email: 'buyer@example.com',
+    otp: '1234',
+    password: 'StrongPassword!123',
+  }).success,
+  false
+);
+assert.equal(
+  verifyEmailSchema.safeParse({
+    email: 'buyer@example.com',
+    otp: '654321',
+  }).success,
+  true
+);
 
 // 4. Android config, optional prebuild manifest, & stale APK hygiene assertions (P4-01, P4-05)
 const mobileAppJsonPath = path.join(repoRoot, 'mobile/app.json');

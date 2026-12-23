@@ -8,6 +8,7 @@ import {
   Briefcase,
   Building2,
   Calendar,
+  Database,
   FileSignature,
   GitBranch,
   Globe,
@@ -28,7 +29,8 @@ export type AdminGrowthSection =
   | 'conversions'
   | 'monitoring'
   | 'daily_reports'
-  | 'feedback';
+  | 'feedback'
+  | 'backups';
 
 export type AdminSectionId =
   | 'listings'
@@ -137,6 +139,13 @@ export const ADMIN_SIDEBAR_ITEMS: AdminSidebarItem[] = [
     description: 'Buyer and seller ratings, category sentiment, and resolution queue',
     group: 'reliability',
     icon: MessageSquare,
+  },
+  {
+    id: 'backups',
+    label: 'Database Backups',
+    description: 'Create verified MongoDB snapshots and monitor collection counts',
+    group: 'reliability',
+    icon: Database,
   },
 ];
 

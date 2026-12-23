@@ -9,6 +9,9 @@
     "dev": "node --watch server.js",
     "seed:admin": "node scripts/seedAdmin.js",
     "security:check": "node scripts/securityChecks.js",
+    "test:api": "node --test tests/api.integration.test.js",
+    "db:backup": "node scripts/backupDatabase.js",
+    "db:restore": "node scripts/restoreDatabase.js",
     "audit:deps": "npm audit --audit-level=moderate"
   },
   "dependencies": {
