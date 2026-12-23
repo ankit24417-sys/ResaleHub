@@ -1,0 +1,2 @@
+# Non-secret test fixture string removed from HEAD; waived solely for historical commit 2560a3f
+2560a3f3f537ab56a1ad22de58fde51687a8be38:backend/tests/api.integration.test.js:generic-api-key:15

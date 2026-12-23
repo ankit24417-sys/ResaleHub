@@ -7,18 +7,17 @@ import path from 'node:path';
 import zlib from 'zlib';
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 
-// Ensure deterministic test JWT_SECRET before loading server modules
+// Generate ephemeral runtime test JWT secret before loading server modules (no literal secret in git)
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  process.env.JWT_SECRET = 'integration_test_jwt_secret_key_0123456789abcdef';
+  process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 }
 process.env.NODE_ENV = 'test';
 process.env.SKIP_SERVER_LISTEN = 'true';
 
 const { default: app } = await import('../server.js');
-const { protect, requireRole, getJWT_SECRET } = await import('../middlewares/authMiddleware.js');
+const { protect, requireRole } = await import('../middlewares/authMiddleware.js');
 const { csrfOriginCheck } = await import('../middlewares/securityMiddleware.js');
 const { registerUser, resetPassword, verifyEmail } = await import('../controllers/authController.js');
 const { runDailyReportCron } = await import('../controllers/cronController.js');
@@ -86,7 +85,7 @@ test('Real Express server security headers, root probe, CSRF, and 404 checks', a
 
 test('HTTP validation, cron secret auth, and RBAC enforcement without external DB', async (t) => {
   const prevCronSecret = process.env.CRON_SECRET;
-  process.env.CRON_SECRET = 'super_secret_cron_value_32_characters_ok';
+  process.env.CRON_SECRET = crypto.randomBytes(24).toString('hex');
   t.after(() => {
     if (prevCronSecret === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = prevCronSecret;
@@ -204,7 +203,7 @@ test('Mailer provider selection & backup SHA-256 tamper detection', async (t) =>
   assert.equal(fallbackStatus.configured, false);
   assert.equal(fallbackStatus.provider, 'console-dev');
 
-  process.env.RESEND_API_KEY = 're_test_key_placeholder';
+  process.env.RESEND_API_KEY = crypto.randomBytes(12).toString('hex');
   const resendStatus = getMailerStatus();
   assert.equal(resendStatus.configured, true);
   assert.equal(resendStatus.provider, 'resend');
