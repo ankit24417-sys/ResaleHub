@@ -34,5 +34,9 @@
     "typecheck": "tsc --noEmit",
     "audit:deps": "npm audit --audit-level=high"
   },
+  "overrides": {
+    "domutils": "^4.1.2",
+    "plist": "^5.0.1"
+  },
   "private": true
 }
